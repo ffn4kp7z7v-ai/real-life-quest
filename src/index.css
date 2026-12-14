@@ -1028,3 +1028,25 @@ button {
   padding: 12px;
   margin: 8px 0;
 }
+
+/* ---------- Einstellungen ---------- */
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.gear {
+  border: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.15);
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.window-body.side-left { flex-direction: row-reverse; }
+.seg.light-seg { background: #efe4cc; }
+.seg.light-seg button { color: var(--c-ink); }
+.settings { padding-bottom: 8px; }

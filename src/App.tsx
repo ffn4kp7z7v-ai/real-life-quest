@@ -21,6 +21,8 @@ import { mergeExtractions, type Extraction } from './domain/extract';
 import { addSeries, deleteSeries, syncSeries } from './data/series';
 import { muell2027 } from './data/plans/muell-2027';
 import { AddSeriesSheet, SeriesSheet } from './ui/SeriesSheet';
+import { useSettings } from './data/settings';
+import { SettingsSheet } from './ui/SettingsSheet';
 import { pickStable, theme } from './theme';
 import { CafeScreen, type LeaveEffect } from './ui/CafeScreen';
 import { CustomerSheet } from './ui/CustomerSheet';
@@ -38,6 +40,7 @@ type SheetState =
   | { type: 'snooze'; id: string }
   | { type: 'series'; id: string }
   | { type: 'addSeries' }
+  | { type: 'settings' }
   | null;
 
 type PhotoTarget = { kind: 'new' } | { kind: 'newPage' } | { kind: 'task'; taskId: string };
@@ -70,6 +73,7 @@ export default function App() {
   const now = useNow();
   const [tab, setTab] = useState<Tab>('cafe');
   const [sheet, setSheet] = useState<SheetState>(null);
+  const [settings, updateSettings] = useSettings();
   const [effect, setEffect] = useState<LeaveEffect | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const effectTimer = useRef<number | undefined>(undefined);
@@ -223,8 +227,13 @@ export default function App() {
         <div className="sign">
           <span className="sign-name">{theme.shopName}</span>
         </div>
-        <div className="coins" aria-label={`${coins} ${theme.currency.name}`}>
-          {theme.currency.emoji} {coins}
+        <div className="topbar-right">
+          <div className="coins" aria-label={`${coins} ${theme.currency.name}`}>
+            {theme.currency.emoji} {coins}
+          </div>
+          <button className="gear" onClick={() => setSheet({ type: 'settings' })} aria-label="Einstellungen">
+            ⚙️
+          </button>
         </div>
       </header>
 
@@ -245,6 +254,7 @@ export default function App() {
             }}
             onCamera={(file) => setPhotoJob({ file, target: { kind: 'new' } })}
             photoCounts={photoCounts}
+            buttonSide={settings.buttonSide}
           />
         ) : tab === 'dschungel' ? (
           <JungleScreen
@@ -326,6 +336,11 @@ export default function App() {
               showToast('🗑 Gelöscht');
             }}
           />
+        </Sheet>
+      )}
+      {sheet?.type === 'settings' && (
+        <Sheet title="Einstellungen" onClose={() => setSheet(null)}>
+          <SettingsSheet settings={settings} onChange={updateSettings} />
         </Sheet>
       )}
       {sheetSeries && (

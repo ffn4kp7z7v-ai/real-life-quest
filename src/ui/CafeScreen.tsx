@@ -23,6 +23,7 @@ interface Props {
   onNew: () => void;
   onCamera: (file: File) => void;
   photoCounts: Map<string, number>;
+  buttonSide: 'right' | 'left';
 }
 
 export function speechLine(task: Task, now: number): string {
@@ -36,14 +37,14 @@ export function speechLine(task: Task, now: number): string {
   return fill(pickStable(theme.moodLines[m], task.id), { order: order.name, title: task.title });
 }
 
-export function CafeScreen({ queue, now, effect, onServe, onSnooze, onOpen, onNew, onCamera, photoCounts }: Props) {
+export function CafeScreen({ queue, now, effect, onServe, onSnooze, onOpen, onNew, onCamera, photoCounts, buttonSide }: Props) {
   const [front, ...rest] = queue;
 
   return (
     <div className="cafe">
       <div className="shop-window">
         <div className="awning" />
-        <div className="window-body">
+        <div className={`window-body side-${buttonSide}`}>
         <div className="window-inner">
           {effect && (
             <div key={effect.key} className={`leaving leaving-${effect.kind}`} aria-live="polite">
