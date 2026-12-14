@@ -3,6 +3,8 @@ import { formatDue, formatEuro } from '../domain/format';
 import type { Task } from '../domain/types';
 import { customerOf, fill, pickStable, theme } from '../theme';
 import { PatienceBar } from './PatienceBar';
+import { BeachView } from './scene/BeachView';
+import { Roof } from './scene/Roof';
 
 export interface LeaveEffect {
   key: number;
@@ -43,9 +45,10 @@ export function CafeScreen({ queue, now, effect, onServe, onSnooze, onOpen, onNe
   return (
     <div className="cafe">
       <div className="shop-window">
-        <div className="awning" />
+        <Roof />
         <div className={`window-body side-${buttonSide}`}>
         <div className="window-inner">
+          <BeachView />
           {effect && (
             <div key={effect.key} className={`leaving leaving-${effect.kind}`} aria-live="polite">
               <div className="leaving-emoji">{customerOf(effect.customerId).emoji}</div>
@@ -67,9 +70,8 @@ export function CafeScreen({ queue, now, effect, onServe, onSnooze, onOpen, onNe
             <FrontCustomer key={front.id} task={front} now={now} photos={photoCounts.get(front.id) ?? 0} onOpen={() => onOpen(front)} />
           ) : (
             <div className="empty">
-              <div className="empty-emoji">🌴☕🌴</div>
-              <h3>{theme.emptyQueue.title}</h3>
-              <p>{theme.emptyQueue.text}</p>
+              <strong>{theme.emptyQueue.title}</strong>
+              <span>{theme.emptyQueue.text}</span>
             </div>
           )}
         </div>
@@ -93,6 +95,7 @@ export function CafeScreen({ queue, now, effect, onServe, onSnooze, onOpen, onNe
           </button>
         </div>
         </div>
+        <div className="counter-pole" />
         {front && !effect && (
           <div className="counter">
             <button className="btn btn-serve" onClick={() => onServe(front)}>
