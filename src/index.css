@@ -964,3 +964,67 @@ button {
   background: var(--c-accent);
   transition: width 0.3s ease;
 }
+
+/* ---------- Stammkunden ---------- */
+.section-title.dark { color: var(--c-ink); }
+.page .light { color: rgba(255, 246, 229, 0.75); margin-top: 0; }
+.add-series { margin-top: 10px; }
+.month { margin-bottom: 10px; }
+.month-name {
+  font-weight: 800;
+  font-size: 14px;
+  color: #7a6a52;
+  margin: 8px 0 4px;
+}
+.dates {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.dates li {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  background: #fff;
+  border-radius: 10px;
+  padding: 6px 10px;
+}
+.dates .date {
+  flex: none;
+  width: 82px;
+  font-weight: 700;
+  font-size: 14px;
+}
+.waste {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.waste-tag {
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 2px 8px;
+  background: #eee;
+}
+.waste-tag.w-hausmuell, .waste-tag.w-liter40 { background: #d9d9d9; }
+.waste-tag.w-bio { background: #d4ecc8; }
+.waste-tag.w-gelb { background: #fff1a8; }
+.waste-tag.w-papier { background: #d6e6f7; }
+.waste-tag.w-glas { background: #e2f3ef; }
+.waste-tag.shifted { background: #ffe0b2; color: #8a4b00; }
+.plan-opt {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  border: 2px solid #e0d3b6;
+  background: #fff;
+  border-radius: 14px;
+  padding: 12px;
+  margin: 8px 0;
+}

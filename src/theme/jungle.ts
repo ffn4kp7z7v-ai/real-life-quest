@@ -19,17 +19,24 @@ export const jungleTheme: Theme = {
     { id: 'orang', name: 'Olli Orang-Utan', emoji: '🦧' },
     { id: 'schmetterling', name: 'Mia Schmetterling', emoji: '🦋' },
   ],
+  regular: { id: 'waschbaer', name: 'Rudi Waschbär', emoji: '🦝' },
+  regularLines: {
+    evening: 'Morgen kommt die Müllabfuhr! {title}, bitte.',
+    today: 'Heute ist Abfuhr! Schnell noch: {title}.',
+  },
   orders: {
     rechnung: { name: 'Bananen-Smoothie', emoji: '🍌' },
     brief: { name: 'Mango-Lassi', emoji: '🥭' },
     frist: { name: 'Kokos-Espresso', emoji: '☕' },
     sonstiges: { name: 'Ananas-Törtchen', emoji: '🍍' },
+    termin: { name: 'Kokoswasser', emoji: '🥥' },
   },
   kindLabels: {
     rechnung: 'Rechnung',
     brief: 'Brief',
     frist: 'Frist',
     sonstiges: 'Sonstiges',
+    termin: 'Termin',
   },
   moodLabels: {
     entspannt: 'entspannt',

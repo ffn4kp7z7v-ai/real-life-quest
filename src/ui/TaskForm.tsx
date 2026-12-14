@@ -41,6 +41,7 @@ export function TaskForm({ initial, isEdit, auto, top, onSubmit }: Props) {
     if (!dirty.has('kind')) setKind(auto?.kind ?? 'rechnung');
     if (!dirty.has('effort')) setEffort(auto?.effort ?? 'mittel');
     if (!dirty.has('due')) setDue(inputFromTimestamp(auto?.dueAt));
+    if (!dirty.has('note')) setNote(auto?.note ?? '');
     if (!dirty.has('amount')) setAmount(auto?.amount !== undefined ? auto.amount.toFixed(2).replace('.', ',') : '');
   }, [auto, isEdit, dirty]);
 
@@ -138,7 +139,7 @@ export function TaskForm({ initial, isEdit, auto, top, onSubmit }: Props) {
         <span>Notiz (optional)</span>
         <textarea
           value={note}
-          onChange={(e) => setNote(e.target.value)}
+          onChange={(e) => touch('note', setNote)(e.target.value)}
           rows={2}
           placeholder="z. B. Kundennummer, IBAN, Ansprechpartner"
         />

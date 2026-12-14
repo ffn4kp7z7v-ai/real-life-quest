@@ -1,10 +1,12 @@
 import Dexie, { type EntityTable } from 'dexie';
 import type { Photo, Task } from '../domain/types';
+import type { Series } from '../domain/series';
 
 // Lokale Datenbank im Browser (IndexedDB). Bleibt auf dem Geraet.
 export const db = new Dexie('real-life-quest') as Dexie & {
   tasks: EntityTable<Task, 'id'>;
   photos: EntityTable<Photo, 'id'>;
+  series: EntityTable<Series, 'id'>;
 };
 
 db.version(1).stores({
@@ -15,6 +17,13 @@ db.version(1).stores({
 db.version(2).stores({
   tasks: 'id, status, dueAt, snoozedUntil, completedAt',
   photos: 'id, taskId, createdAt',
+});
+
+// Version 3: Stammkunden (wiederkehrende Termine wie die Muellabfuhr)
+db.version(3).stores({
+  tasks: 'id, status, dueAt, snoozedUntil, completedAt, seriesKey',
+  photos: 'id, taskId, createdAt',
+  series: 'id',
 });
 
 /** Bittet den Browser, die Daten nicht automatisch zu loeschen. */

@@ -192,6 +192,95 @@ function findAmount(lines: string[]): number | undefined {
   return withCurrency.length ? Math.max(...withCurrency) : undefined;
 }
 
+// ---------- Kurzer Titel (1-3 Woerter, als Aufgabe) ----------
+
+/** Thema des Schreibens. Reihenfolge: speziell vor allgemein. */
+const TOPICS: [RegExp, string][] = [
+  [/kfz-?steuer|kraftfahrzeugsteuer/i, 'Kfz-Steuer'],
+  [/grundsteuer/i, 'Grundsteuer'],
+  [/einkommen-?steuer|steuerbescheid|steuererklärung|steuererklaerung/i, 'Steuer'],
+  [/rundfunk|beitragsservice/i, 'Rundfunkbeitrag'],
+  [/nebenkosten|betriebskosten/i, 'Nebenkosten'],
+  [/\bmiete\b|mietvertrag|mieterhöhung/i, 'Miete'],
+  [/\bstrom/i, 'Strom'],
+  [/erdgas|\bgas(versorgung|rechnung|abschlag)?\b/i, 'Gas'],
+  [/abwasser|trinkwasser|wasserversorgung|\bwasser\b/i, 'Wasser'],
+  [/abfallgebühr|müllgebühr|abfallgebuehr|muellgebuehr/i, 'Müllgebühren'],
+  [/mobilfunk|handyvertrag|vodafone|telekom|\bo2\b/i, 'Handy'],
+  [/internet|\bdsl\b|glasfaser/i, 'Internet'],
+  [/bauspar/i, 'Bausparvertrag'],
+  [/familienversicherung/i, 'Familienversicherung'],
+  [/kfz-?versicherung|autoversicherung/i, 'Autoversicherung'],
+  [/haftpflicht/i, 'Haftpflicht'],
+  [/hausrat/i, 'Hausrat'],
+  [/rentenversicherung|\brente\b/i, 'Rente'],
+  [/krankenkasse|krankenversicherung|\baok\b|\btk\b|barmer|\bdak\b/i, 'Krankenkasse'],
+  [/versicherung/i, 'Versicherung'],
+  [/kita|kindergarten/i, 'Kita'],
+  [/zahnarzt/i, 'Zahnarzt'],
+  [/darlehen|kredit/i, 'Kredit'],
+  [/jobcenter|arbeitsagentur|agentur für arbeit/i, 'Jobcenter'],
+  [/mahnbescheid|gericht/i, 'Gericht'],
+];
+
+/** Gegenstand, mit dem etwas getan werden soll */
+const OBJECTS: [RegExp, string][] = [
+  [/fragebogen/i, 'Fragebogen'],
+  [/formular/i, 'Formular'],
+  [/unterlagen/i, 'Unterlagen'],
+  [/nachweis/i, 'Nachweis'],
+  [/vollmacht/i, 'Vollmacht'],
+  [/antrag/i, 'Antrag'],
+];
+
+/** Was zu tun ist (Reihenfolge = Vorrang) */
+const ACTIONS: [RegExp, string][] = [
+  [/zu zahlen|zahlbar|überweisen sie|ueberweisen sie|bitte (be)?zahlen/i, 'bezahlen'],
+  [/zurück(zu)?(senden|schicken)|senden sie[\s\S]{0,120}?zurück|schicken sie[\s\S]{0,120}?zurück|zurücksendung/i, 'zurücksenden'],
+  [/einreichen|nachreichen|vorlegen|einzureichen/i, 'einreichen'],
+  [/unterschreiben|unterschrift|unterzeichnen/i, 'unterschreiben'],
+  [/ausfüllen|auszufüllen|ausfuellen/i, 'ausfüllen'],
+  [/widerspruch|einspruch/i, 'prüfen'],
+  [/termin\b|terminvereinbarung/i, 'Termin machen'],
+];
+
+function firstMatch(list: [RegExp, string][], text: string): string | undefined {
+  return list.find(([re]) => re.test(text))?.[1];
+}
+
+/** Laengstes Hauptwort einer Zeile (deutsche Komposita sind meist das Thema) */
+function keyNoun(line: string): string | undefined {
+  const nouns = line
+    .split(/[\s:,;/()–-]+/)
+    .filter((w) => /^[A-ZÄÖÜ][a-zäöüß]{5,}$/.test(w) && !/^(Ihre?[mnrs]?|Sehr|Geehrte[rn]?|Damen|Herren|Bitte|Datum|Seite)$/.test(w));
+  return nouns.sort((a, b) => b.length - a.length)[0];
+}
+
+const UTILITIES = new Set(['Strom', 'Gas', 'Wasser', 'Handy', 'Internet']);
+
+export function shortTitle(kind: TaskKind, text: string, subject?: string, sender?: string): string {
+  const isMahnung = /mahnung|zahlungserinnerung/i.test(text);
+  if (kind === 'rechnung') {
+    const topic = (subject && firstMatch(TOPICS, subject)) ?? firstMatch(TOPICS, text);
+    if (isMahnung) return topic ? `Mahnung ${topic} bezahlen` : 'Mahnung bezahlen';
+    if (topic && UTILITIES.has(topic)) return `${topic}rechnung bezahlen`;
+    if (topic) return `${topic} bezahlen`;
+    const who = sender?.split(/\s+/)[0];
+    return who ? `Rechnung ${who} bezahlen` : 'Rechnung bezahlen';
+  }
+  const action = firstMatch(ACTIONS, text);
+  const object = firstMatch(OBJECTS, text);
+  const topic = (subject && firstMatch(TOPICS, subject)) ?? firstMatch(TOPICS, text) ?? (subject ? keyNoun(subject) : undefined);
+  if (action && action !== 'prüfen' && action !== 'bezahlen' && object) return `${object} ${action}`;
+  if (action === 'Termin machen') return topic ? `${topic}: Termin machen` : 'Termin machen';
+  if (/widerspruch|einspruch/i.test(text) && /bescheid/i.test(text)) return topic ? `${topic}-Bescheid prüfen` : 'Bescheid prüfen';
+  if (topic && action) return `${topic} ${action}`;
+  if (topic) return `${topic} prüfen`;
+  if (object) return `${object} prüfen`;
+  const who = sender?.split(/\s+/)[0];
+  return who ? `Brief ${who} prüfen` : `${KIND_TITLE[kind]} prüfen`;
+}
+
 // ---------- Art & Titel ----------
 
 function findKind(text: string): TaskKind {
@@ -255,6 +344,7 @@ const KIND_TITLE: Record<TaskKind, string> = {
   brief: 'Brief',
   frist: 'Frist',
   sonstiges: 'Aufgabe',
+  termin: 'Termin',
 };
 
 const KIND_EFFORT: Record<TaskKind, Effort> = {
@@ -262,6 +352,7 @@ const KIND_EFFORT: Record<TaskKind, Effort> = {
   brief: 'mittel',
   frist: 'mittel',
   sonstiges: 'mittel',
+  termin: 'klein',
 };
 
 function fmtDate(ts: number): string {
@@ -280,20 +371,10 @@ export function extractDraft(ocrLines: OcrLine[], now: number): Extraction {
   const sender = findSender(ocrLines);
   const subject = findSubject(lines);
 
-  let title: string;
-  if (subject && sender && subject.length < 25 && !subject.toLowerCase().includes(sender.toLowerCase())) {
-    title = `${subject} – ${sender}`;
-  } else if (subject) {
-    title = subject;
-  } else if (sender) {
-    title = `${KIND_TITLE[kind]} von ${sender}`;
-  } else {
-    title = `${KIND_TITLE[kind]} (Foto)`;
-  }
-  if (/mahnung/i.test(all) && !/mahnung/i.test(title)) title = `Mahnung: ${title}`;
-  title = title.slice(0, 80);
+  const title = shortTitle(kind, all, subject, sender);
+  const note = [subject, sender ? `von ${sender}` : undefined].filter(Boolean).join(' – ') || undefined;
 
-  const draft: Partial<TaskDraft> = { title, kind, effort: KIND_EFFORT[kind], dueAt, amount };
+  const draft: Partial<TaskDraft> = { title, kind, effort: KIND_EFFORT[kind], dueAt, amount, note };
   return { draft, sender, found: describe(draft, sender) };
 }
 
@@ -320,6 +401,7 @@ export function mergeExtractions(list: (Extraction | undefined)[]): Extraction |
     effort: pick('effort'),
     dueAt: pick('dueAt'),
     amount: pick('amount'),
+    note: pick('note'),
   };
   const sender = real.find((e) => e.sender)?.sender;
   return { draft, sender, found: describe(draft, sender) };

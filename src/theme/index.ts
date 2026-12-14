@@ -6,6 +6,7 @@ export const themes: Record<string, Theme> = { [jungleTheme.id]: jungleTheme };
 export const theme: Theme = jungleTheme;
 
 export function customerOf(id: string): Customer {
+  if (id === theme.regular.id) return theme.regular;
   return theme.customers.find((c) => c.id === id) ?? theme.customers[0];
 }
 

@@ -26,6 +26,10 @@ interface Props {
 }
 
 export function speechLine(task: Task, now: number): string {
+  if (task.seriesKey && task.dueAt) {
+    const today = new Date(task.dueAt).toDateString() === new Date(now).toDateString();
+    return fill(today ? theme.regularLines.today : theme.regularLines.evening, { title: task.title });
+  }
   if (task.returnedAt) return `${theme.returnedLine} ${task.title}.`;
   const m = mood(task, now);
   const order = theme.orders[task.kind];

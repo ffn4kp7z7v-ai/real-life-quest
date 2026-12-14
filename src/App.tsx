@@ -18,6 +18,9 @@ import { addPhotos, type PendingPhoto } from './data/photos';
 import { PhotoPicker, PhotoStrip } from './photo/PhotoStrip';
 import { RedactEditor, type RedactResult } from './photo/RedactEditor';
 import { mergeExtractions, type Extraction } from './domain/extract';
+import { addSeries, deleteSeries, syncSeries } from './data/series';
+import { muell2027 } from './data/plans/muell-2027';
+import { AddSeriesSheet, SeriesSheet } from './ui/SeriesSheet';
 import { pickStable, theme } from './theme';
 import { CafeScreen, type LeaveEffect } from './ui/CafeScreen';
 import { CustomerSheet } from './ui/CustomerSheet';
@@ -33,6 +36,8 @@ type SheetState =
   | { type: 'edit'; id: string }
   | { type: 'detail'; id: string }
   | { type: 'snooze'; id: string }
+  | { type: 'series'; id: string }
+  | { type: 'addSeries' }
   | null;
 
 type PhotoTarget = { kind: 'new' } | { kind: 'newPage' } | { kind: 'task'; taskId: string };
@@ -74,6 +79,7 @@ export default function App() {
   const [newCustomer, setNewCustomer] = useState<NewCustomer>(emptyNew);
 
   const tasks = useLiveQuery(() => db.tasks.toArray(), []);
+  const seriesList = useLiveQuery(() => db.series.toArray(), []) ?? [];
   const photoTaskIds = useLiveQuery(() => db.photos.orderBy('taskId').keys(), []);
   const photoCounts = useMemo(() => {
     const m = new Map<string, number>();
@@ -81,11 +87,14 @@ export default function App() {
     return m;
   }, [photoTaskIds]);
 
-  // Zurueckkehrende Kunden wieder in die Schlange stellen
+  // Zurueckkehrende Kunden wieder in die Schlange stellen, Stammkunden anstellen
   useEffect(() => {
-    wakeReturned(now).then((n) => {
-      if (n > 0) showToast(n === 1 ? '🐾 Ein Kunde ist aus dem Dschungel zurück!' : `🐾 ${n} Kunden sind zurück!`);
-    });
+    (async () => {
+      const n = await wakeReturned(now);
+      const { arrived } = await syncSeries(now);
+      if (arrived > 0) showToast(`${theme.regular.emoji} ${theme.regular.name} ist da: Müllabfuhr!`);
+      else if (n > 0) showToast(n === 1 ? '🐾 Ein Kunde ist aus dem Dschungel zurück!' : `🐾 ${n} Kunden sind zurück!`);
+    })();
   }, [now]);
 
   const { queue, away, done } = useMemo(() => {
@@ -197,7 +206,8 @@ export default function App() {
     setSheet({ type: 'detail', id });
   };
 
-  const sheetTask = sheet && sheet.type !== 'new' ? byId(sheet.id) : undefined;
+  const sheetTask = sheet && 'id' in sheet ? byId(sheet.id) : undefined;
+  const sheetSeries = sheet?.type === 'series' ? seriesList.find((x) => x.id === sheet.id) : undefined;
 
   return (
     <div className="app" style={theme.colors as CSSProperties}>
@@ -239,6 +249,9 @@ export default function App() {
         ) : tab === 'dschungel' ? (
           <JungleScreen
             away={away}
+            series={seriesList}
+            onOpenSeries={(x) => setSheet({ type: 'series', id: x.id })}
+            onAddSeries={() => setSheet({ type: 'addSeries' })}
             now={now}
             onOpen={(t) => setSheet({ type: 'detail', id: t.id })}
             onRecall={async (t) => {
@@ -311,6 +324,31 @@ export default function App() {
               await deleteTask(sheetTask.id);
               setSheet(null);
               showToast('🗑 Gelöscht');
+            }}
+          />
+        </Sheet>
+      )}
+      {sheetSeries && (
+        <Sheet title="Stammkunde" onClose={() => setSheet(null)}>
+          <SeriesSheet
+            series={sheetSeries}
+            now={now}
+            onDelete={async () => {
+              await deleteSeries(sheetSeries.id);
+              setSheet(null);
+              showToast('🗑 Stammkunde entfernt');
+            }}
+          />
+        </Sheet>
+      )}
+      {sheet?.type === 'addSeries' && (
+        <Sheet title="Stammkunde hinzufügen" onClose={() => setSheet(null)}>
+          <AddSeriesSheet
+            onPick={async () => {
+              const s = await addSeries(muell2027.name, muell2027.occurrences);
+              await syncSeries(Date.now());
+              setSheet({ type: 'series', id: s.id });
+              showToast(`${theme.regular.emoji} ${theme.regular.name} ist jetzt Stammkunde!`);
             }}
           />
         </Sheet>

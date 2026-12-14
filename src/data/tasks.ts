@@ -115,7 +115,14 @@ export async function reopenTask(id: string): Promise<void> {
 }
 
 export async function deleteTask(id: string): Promise<void> {
-  await db.transaction('rw', db.tasks, db.photos, async () => {
+  await db.transaction('rw', db.tasks, db.photos, db.series, async () => {
+    const task = await db.tasks.get(id);
+    // Geloeschter Stammkunden-Termin soll nicht wiederkommen
+    if (task?.seriesKey) {
+      const [seriesId] = task.seriesKey.split('|');
+      const s = await db.series.get(seriesId);
+      if (s) await db.series.update(seriesId, { dismissed: [...s.dismissed, task.seriesKey] });
+    }
     await db.photos.where('taskId').equals(id).delete();
     await db.tasks.delete(id);
   });

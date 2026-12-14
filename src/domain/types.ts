@@ -1,6 +1,6 @@
 // Kern-Datenmodell. Unabhaengig von Oberflaeche, Speicher und Thema.
 
-export type TaskKind = 'rechnung' | 'brief' | 'frist' | 'sonstiges';
+export type TaskKind = 'rechnung' | 'brief' | 'frist' | 'sonstiges' | 'termin';
 export type Effort = 'klein' | 'mittel' | 'gross';
 /** wartet = in der Schlange, weg = weggeschickt (im Dschungel), erledigt = bedient */
 export type TaskStatus = 'wartet' | 'weg' | 'erledigt';
@@ -34,8 +34,13 @@ export interface Task {
 
   /** Welche Figur des Themas diesen Kunden darstellt */
   customerId: string;
-  /** Woher die Aufgabe kam: 'manual', spaeter z. B. 'email', 'calendar' */
+  /** Woher die Aufgabe kam: 'manual', 'photo', 'series', spaeter z. B. 'email' */
   source: string;
+
+  /** Nur bei Stammkunden: "<serienId>|<YYYY-MM-DD>" */
+  seriesKey?: string;
+  /** Nur bei Stammkunden: danach geht der Kunde still wieder */
+  expiresAt?: number;
 }
 
 /** Das, was beim Anlegen/Bearbeiten eingegeben wird – egal aus welcher Quelle. */

@@ -13,6 +13,9 @@ export interface Theme {
   tagline: string;
   currency: { name: string; emoji: string };
   customers: Customer[];
+  /** Figur fuer Stammkunden (wiederkehrende Termine) */
+  regular: Customer;
+  regularLines: { evening: string; today: string };
   /** Was ein Kunde je Aufgaben-Art "bestellt" */
   orders: Record<TaskKind, { name: string; emoji: string }>;
   kindLabels: Record<TaskKind, string>;
