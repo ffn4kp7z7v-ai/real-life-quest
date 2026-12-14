@@ -103,7 +103,7 @@ export function AddSeriesSheet({ onPick }: { onPick: (planId: string) => void })
         <span className="list-emoji">🗑</span>
         <span className="list-text">
           <strong>Abfallkalender 2027</strong>
-          <span className="muted small">Abfuhrbezirk · alle Müllarten</span>
+          <span className="muted small">Dein Abfuhrplan · alle Müllarten</span>
         </span>
       </button>
       <p className="muted small">

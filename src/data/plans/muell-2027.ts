@@ -1,4 +1,4 @@
-// Abfallkalender 2027 – Abfuhrbezirk.
+// Abfallkalender 2027 (Abfuhrbezirk der Nutzerin).
 // Von Hand aus dem Foto des Papierkalenders übertragen. "!" = Feiertagsverschiebung.
 // H = Hausmüll, V = 40-Liter-Behälter (vierwöchentlich), G = Glas, P = Papier,
 // Y = Gelber Sack, B = Biotonne

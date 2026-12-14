@@ -26,6 +26,22 @@ db.version(3).stores({
   series: 'id',
 });
 
+// Version 4: Stammkunden-Namen ohne Ortsangabe
+db.version(4)
+  .stores({
+    tasks: 'id, status, dueAt, snoozedUntil, completedAt, seriesKey',
+    photos: 'id, taskId, createdAt',
+    series: 'id',
+  })
+  .upgrade((tx) =>
+    tx
+      .table('series')
+      .toCollection()
+      .modify((s: { name: string }) => {
+        if (s.name.startsWith('Müllabfuhr ')) s.name = 'Müllabfuhr';
+      }),
+  );
+
 /** Bittet den Browser, die Daten nicht automatisch zu loeschen. */
 export async function requestPersistentStorage(): Promise<void> {
   try {
