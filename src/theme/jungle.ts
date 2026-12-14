@@ -72,7 +72,12 @@ export const jungleTheme: Theme = {
   snoozedLines: ['Okay, ich schau mich solange um.', 'Ich häng kurz in der Hängematte ab.', 'Bis später!'],
   returnedLine: 'Bin zurück aus dem Dschungel!',
   emptyQueue: {
-    title: '🌅 Alles erledigt – genieß den Ausblick',
+    titles: {
+      tag: '🌴 Alles erledigt – genieß den Ausblick',
+      morgen: '🌅 Alles erledigt – genieß den Sonnenaufgang',
+      abend: '🌇 Alles erledigt – genieß den Sonnenuntergang',
+      nacht: '✨ Alles erledigt – genieß den Sternenhimmel',
+    },
     text: 'Neue Aufgabe? ＋ oder 📷',
   },
   awayPlace: 'im Dschungel',

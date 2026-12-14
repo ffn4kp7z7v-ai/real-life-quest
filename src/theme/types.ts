@@ -26,7 +26,7 @@ export interface Theme {
   servedLines: string[];
   snoozedLines: string[];
   returnedLine: string;
-  emptyQueue: { title: string; text: string };
+  emptyQueue: { titles: Record<'tag' | 'morgen' | 'abend' | 'nacht', string>; text: string };
   awayPlace: string;
   decorations: string[];
   colors: Record<string, string>;

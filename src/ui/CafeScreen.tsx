@@ -5,6 +5,7 @@ import { customerOf, fill, pickStable, theme } from '../theme';
 import { PatienceBar } from './PatienceBar';
 import { BeachView } from './scene/BeachView';
 import { Roof } from './scene/Roof';
+import { phaseAt } from './scene/daytime';
 
 export interface LeaveEffect {
   key: number;
@@ -41,14 +42,15 @@ export function speechLine(task: Task, now: number): string {
 
 export function CafeScreen({ queue, now, effect, onServe, onSnooze, onOpen, onNew, onCamera, photoCounts, buttonSide }: Props) {
   const [front, ...rest] = queue;
+  const phase = phaseAt(new Date(now));
 
   return (
     <div className="cafe">
       <div className="shop-window">
         <Roof />
         <div className={`window-body side-${buttonSide}`}>
-        <div className="window-inner">
-          <BeachView />
+        <div className={`window-inner phase-${phase}`}>
+          <BeachView phase={phase} />
           {effect && (
             <div key={effect.key} className={`leaving leaving-${effect.kind}`} aria-live="polite">
               <div className="leaving-emoji">{customerOf(effect.customerId).emoji}</div>
@@ -70,7 +72,7 @@ export function CafeScreen({ queue, now, effect, onServe, onSnooze, onOpen, onNe
             <FrontCustomer key={front.id} task={front} now={now} photos={photoCounts.get(front.id) ?? 0} onOpen={() => onOpen(front)} />
           ) : (
             <div className="empty">
-              <strong>{theme.emptyQueue.title}</strong>
+              <strong>{theme.emptyQueue.titles[phase]}</strong>
               <span>{theme.emptyQueue.text}</span>
             </div>
           )}
