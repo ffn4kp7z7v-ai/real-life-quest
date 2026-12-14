@@ -1,0 +1,144 @@
+import { mood } from '../domain/logic';
+import { formatDue, formatEuro } from '../domain/format';
+import type { Task } from '../domain/types';
+import { customerOf, fill, pickStable, theme } from '../theme';
+import { PatienceBar } from './PatienceBar';
+
+export interface LeaveEffect {
+  key: number;
+  kind: 'served' | 'snoozed';
+  customerId: string;
+  line: string;
+  coins?: number;
+  tip?: number;
+}
+
+interface Props {
+  queue: Task[];
+  now: number;
+  effect: LeaveEffect | null;
+  onServe: (t: Task) => void;
+  onSnooze: (t: Task) => void;
+  onOpen: (t: Task) => void;
+  onNew: () => void;
+}
+
+export function speechLine(task: Task, now: number): string {
+  if (task.returnedAt) return `${theme.returnedLine} ${task.title}.`;
+  const m = mood(task, now);
+  const order = theme.orders[task.kind];
+  return fill(pickStable(theme.moodLines[m], task.id), { order: order.name, title: task.title });
+}
+
+export function CafeScreen({ queue, now, effect, onServe, onSnooze, onOpen, onNew }: Props) {
+  const [front, ...rest] = queue;
+
+  return (
+    <div className="cafe">
+      <div className="shop-window">
+        <div className="awning" />
+        <div className="window-inner">
+          {effect && (
+            <div key={effect.key} className={`leaving leaving-${effect.kind}`} aria-live="polite">
+              <div className="leaving-emoji">{customerOf(effect.customerId).emoji}</div>
+              <div className="leaving-line">{effect.line}</div>
+              {effect.coins !== undefined && (
+                <div className="coin-pop">
+                  +{effect.coins} {theme.currency.emoji}
+                  {effect.tip ? (
+                    <small>
+                      {effect.tip > 0 ? `inkl. ${effect.tip} Trinkgeld` : `${effect.tip} (überfällig)`}
+                    </small>
+                  ) : null}
+                </div>
+              )}
+            </div>
+          )}
+
+          {effect ? null : front ? (
+            <FrontCustomer key={front.id} task={front} now={now} onOpen={() => onOpen(front)} />
+          ) : (
+            <div className="empty">
+              <div className="empty-emoji">🌴☕🌴</div>
+              <h3>{theme.emptyQueue.title}</h3>
+              <p>{theme.emptyQueue.text}</p>
+            </div>
+          )}
+        </div>
+        <div className="counter">
+          {front && !effect ? (
+            <>
+              <button className="btn btn-serve" onClick={() => onServe(front)}>
+                ✓ Bedienen
+              </button>
+              <button className="btn btn-snooze" onClick={() => onSnooze(front)}>
+                🌿 Wegschicken
+              </button>
+            </>
+          ) : (
+            <span className="counter-sign">{theme.tagline}</span>
+          )}
+        </div>
+      </div>
+
+      <section className="queue-section">
+        <div className="queue-head">
+          <h3>Warteschlange</h3>
+          <span className="pill">{rest.length} warten noch</span>
+        </div>
+        {rest.length === 0 ? (
+          <p className="muted small">Niemand sonst in der Schlange.</p>
+        ) : (
+          <ol className="queue">
+            {rest.map((t) => (
+              <li key={t.id}>
+                <button className={`queue-item mood-${mood(t, now)}`} onClick={() => onOpen(t)}>
+                  <span className="queue-emoji">{customerOf(t.customerId).emoji}</span>
+                  <span className="queue-order">{theme.orders[t.kind].emoji}</span>
+                  <span className="queue-text">
+                    <strong>{t.title}</strong>
+                    <span className="muted small">
+                      {formatDue(t.dueAt, now)}
+                      {t.returnedAt ? ' · zurück' : ''}
+                    </span>
+                  </span>
+                  <PatienceBar task={t} now={now} compact />
+                </button>
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
+
+      <button className="fab" onClick={onNew}>
+        ＋ Neuer Kunde
+      </button>
+    </div>
+  );
+}
+
+function FrontCustomer({ task, now, onOpen }: { task: Task; now: number; onOpen: () => void }) {
+  const c = customerOf(task.customerId);
+  const order = theme.orders[task.kind];
+  const m = mood(task, now);
+  return (
+    <button className={`front mood-${m}`} onClick={onOpen} aria-label={`Details: ${task.title}`}>
+      <div className="bubble">
+        <p>{speechLine(task, now)}</p>
+        <div className="bubble-meta">
+          <span className="tag">
+            {order.emoji} {theme.kindLabels[task.kind]}
+          </span>
+          <span className={`tag due mood-${m}`}>{formatDue(task.dueAt, now)}</span>
+          {task.amount !== undefined && <span className="tag">{formatEuro(task.amount)}</span>}
+        </div>
+      </div>
+      <div className="customer">
+        <span className="customer-emoji">{c.emoji}</span>
+        <span className="customer-mood">{theme.moodEmoji[m]}</span>
+      </div>
+      <div className="customer-name">{c.name}</div>
+      <PatienceBar task={task} now={now} />
+    </button>
+  );
+}

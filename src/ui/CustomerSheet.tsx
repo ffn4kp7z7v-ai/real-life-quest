@@ -1,0 +1,116 @@
+import { useState } from 'react';
+import { isWaiting, reward } from '../domain/logic';
+import { formatDue, formatEuro, formatMoment } from '../domain/format';
+import type { Task } from '../domain/types';
+import { customerOf, theme } from '../theme';
+import { PatienceBar } from './PatienceBar';
+
+interface Props {
+  task: Task;
+  now: number;
+  isFront: boolean;
+  onServe: () => void;
+  onSnooze: () => void;
+  onPin: () => void;
+  onRecall: () => void;
+  onEdit: () => void;
+  onDelete: () => void;
+}
+
+export function CustomerSheet({ task, now, isFront, onServe, onSnooze, onPin, onRecall, onEdit, onDelete }: Props) {
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const c = customerOf(task.customerId);
+  const order = theme.orders[task.kind];
+  const waiting = isWaiting(task, now);
+  const r = reward(task, now);
+
+  return (
+    <div className="detail">
+      <div className="detail-hero">
+        <span className="detail-emoji">{c.emoji}</span>
+        <div>
+          <div className="muted small">{c.name} bestellt</div>
+          <div className="detail-order">
+            {order.emoji} {order.name}
+          </div>
+        </div>
+      </div>
+
+      <h3 className="detail-title">{task.title}</h3>
+
+      <dl className="facts">
+        <dt>Art</dt>
+        <dd>{theme.kindLabels[task.kind]}</dd>
+        <dt>Frist</dt>
+        <dd>{formatDue(task.dueAt, now)}</dd>
+        {task.amount !== undefined && (
+          <>
+            <dt>Betrag</dt>
+            <dd>{formatEuro(task.amount)}</dd>
+          </>
+        )}
+        {task.status === 'weg' && task.snoozedUntil && (
+          <>
+            <dt>Kommt zurück</dt>
+            <dd>{formatMoment(task.snoozedUntil, now)}</dd>
+          </>
+        )}
+        {task.snoozeCount > 0 && (
+          <>
+            <dt>Weggeschickt</dt>
+            <dd>{task.snoozeCount}×</dd>
+          </>
+        )}
+        {waiting && (
+          <>
+            <dt>Belohnung jetzt</dt>
+            <dd>
+              {r.total} {theme.currency.emoji}{' '}
+              <span className="muted small">
+                ({r.base} + {r.tip} Trinkgeld)
+              </span>
+            </dd>
+          </>
+        )}
+      </dl>
+
+      {task.note && <p className="note">{task.note}</p>}
+      {task.status !== 'erledigt' && <PatienceBar task={task} now={now} />}
+
+      <div className="actions">
+        {waiting && (
+          <button className="btn btn-serve" onClick={onServe}>
+            ✓ Bedienen
+          </button>
+        )}
+        {waiting && (
+          <button className="btn btn-snooze" onClick={onSnooze}>
+            🌿 Wegschicken
+          </button>
+        )}
+        {waiting && !isFront && (
+          <button className="btn" onClick={onPin}>
+            ⬆ Ans Fenster holen
+          </button>
+        )}
+        {task.status === 'weg' && !waiting && (
+          <button className="btn btn-primary" onClick={onRecall}>
+            ↩ Jetzt zurückholen
+          </button>
+        )}
+        <button className="btn" onClick={onEdit}>
+          ✎ Bearbeiten
+        </button>
+        {confirmDelete ? (
+          <button className="btn btn-danger" onClick={onDelete}>
+            Wirklich löschen?
+          </button>
+        ) : (
+          <button className="btn btn-ghost" onClick={() => setConfirmDelete(true)}>
+            🗑 Löschen
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}

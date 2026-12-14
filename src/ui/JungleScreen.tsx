@@ -1,0 +1,44 @@
+import { formatDue, formatMoment } from '../domain/format';
+import type { Task } from '../domain/types';
+import { customerOf, theme } from '../theme';
+
+interface Props {
+  away: Task[];
+  now: number;
+  onOpen: (t: Task) => void;
+  onRecall: (t: Task) => void;
+}
+
+export function JungleScreen({ away, now, onOpen, onRecall }: Props) {
+  return (
+    <div className="page">
+      <h2 className="page-title">🌴 Im Dschungel</h2>
+      <p className="muted">Weggeschickte Kunden. Sie stellen sich zur angegebenen Zeit von selbst wieder an.</p>
+      {away.length === 0 ? (
+        <div className="card empty-card">
+          <div className="empty-emoji">🍃</div>
+          <p>Gerade ist niemand {theme.awayPlace} unterwegs.</p>
+        </div>
+      ) : (
+        <ul className="list">
+          {away.map((t) => (
+            <li key={t.id} className="card list-item">
+              <button className="list-main" onClick={() => onOpen(t)}>
+                <span className="list-emoji">{customerOf(t.customerId).emoji}</span>
+                <span className="list-text">
+                  <strong>{t.title}</strong>
+                  <span className="muted small">
+                    zurück {formatMoment(t.snoozedUntil ?? now, now)} · {formatDue(t.dueAt, now)}
+                  </span>
+                </span>
+              </button>
+              <button className="btn btn-small" onClick={() => onRecall(t)}>
+                ↩ Zurückholen
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

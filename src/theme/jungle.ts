@@ -1,0 +1,88 @@
+import type { Theme } from './types';
+
+export const jungleTheme: Theme = {
+  id: 'jungle-cafe',
+  shopName: 'Dschungel-Café',
+  tagline: 'Frisch gepresst & fristgerecht',
+  currency: { name: 'Münzen', emoji: '🪙' },
+  customers: [
+    { id: 'affe', name: 'Koko der Affe', emoji: '🐒' },
+    { id: 'papagei', name: 'Paula Papagei', emoji: '🦜' },
+    { id: 'faultier', name: 'Fritz Faultier', emoji: '🦥' },
+    { id: 'leopard', name: 'Lea Leopard', emoji: '🐆' },
+    { id: 'frosch', name: 'Fred Frosch', emoji: '🐸' },
+    { id: 'elefant', name: 'Ella Elefant', emoji: '🐘' },
+    { id: 'gorilla', name: 'Gustav Gorilla', emoji: '🦍' },
+    { id: 'schlange', name: 'Sina Schlange', emoji: '🐍' },
+    { id: 'echse', name: 'Emil Echse', emoji: '🦎' },
+    { id: 'tiger', name: 'Tilda Tiger', emoji: '🐯' },
+    { id: 'orang', name: 'Olli Orang-Utan', emoji: '🦧' },
+    { id: 'schmetterling', name: 'Mia Schmetterling', emoji: '🦋' },
+  ],
+  orders: {
+    rechnung: { name: 'Bananen-Smoothie', emoji: '🍌' },
+    brief: { name: 'Mango-Lassi', emoji: '🥭' },
+    frist: { name: 'Kokos-Espresso', emoji: '☕' },
+    sonstiges: { name: 'Ananas-Törtchen', emoji: '🍍' },
+  },
+  kindLabels: {
+    rechnung: 'Rechnung',
+    brief: 'Brief',
+    frist: 'Frist',
+    sonstiges: 'Sonstiges',
+  },
+  moodLabels: {
+    entspannt: 'entspannt',
+    wartet: 'wartet',
+    ungeduldig: 'ungeduldig',
+    grummelig: 'grummelig',
+  },
+  moodEmoji: {
+    entspannt: '😌',
+    wartet: '🙂',
+    ungeduldig: '😬',
+    grummelig: '😤',
+  },
+  moodLines: {
+    entspannt: [
+      'Einmal {order}, bitte! Kein Stress: {title}.',
+      'Hallo! Ich hätte gern einen {order}. Es geht um: {title}.',
+    ],
+    wartet: [
+      'Ein {order}, bitte. Es geht um: {title}.',
+      'Ich warte auf meinen {order}: {title}.',
+    ],
+    ungeduldig: [
+      'Mein {order} wird langsam dringend! {title}.',
+      'Huhu, die Zeit läuft! {title}.',
+    ],
+    grummelig: [
+      'Grrr… mein {order} ist überfällig! {title}!',
+      'Ich warte schon viel zu lange: {title}!',
+    ],
+  },
+  servedLines: ['Danke, lecker!', 'Perfekt, danke!', 'Mmmh, genau richtig!', 'Bis bald!'],
+  snoozedLines: ['Okay, ich schau mich solange um.', 'Ich häng kurz in der Hängematte ab.', 'Bis später!'],
+  returnedLine: 'Bin zurück aus dem Dschungel!',
+  emptyQueue: {
+    title: 'Keine Kunden in Sicht',
+    text: 'Das Café hat gerade Ruhe. Neue Aufgabe? Tippe auf „Neuer Kunde“.',
+  },
+  awayPlace: 'im Dschungel',
+  decorations: ['🌿', '🌴', '🍃', '🌺', '🌱', '🍃'],
+  colors: {
+    '--c-bg': '#173f26',
+    '--c-bg2': '#2c6b3b',
+    '--c-leaf': '#3f8f4a',
+    '--c-wood': '#8b5a2b',
+    '--c-wood-dark': '#5e3a19',
+    '--c-cream': '#fff6e5',
+    '--c-ink': '#2b2014',
+    '--c-accent': '#f4a52a',
+    '--c-accent-dark': '#c97d0b',
+    '--c-awning-a': '#f4a52a',
+    '--c-awning-b': '#fff6e5',
+    '--c-danger': '#d9534f',
+    '--c-calm': '#4caf50',
+  },
+};

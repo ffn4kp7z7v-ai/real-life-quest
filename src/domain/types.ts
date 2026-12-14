@@ -1,0 +1,55 @@
+// Kern-Datenmodell. Unabhaengig von Oberflaeche, Speicher und Thema.
+
+export type TaskKind = 'rechnung' | 'brief' | 'frist' | 'sonstiges';
+export type Effort = 'klein' | 'mittel' | 'gross';
+/** wartet = in der Schlange, weg = weggeschickt (im Dschungel), erledigt = bedient */
+export type TaskStatus = 'wartet' | 'weg' | 'erledigt';
+export type Mood = 'entspannt' | 'wartet' | 'ungeduldig' | 'grummelig';
+
+export interface Task {
+  id: string;
+  title: string;
+  kind: TaskKind;
+  effort: Effort;
+  /** Fristende als Zeitstempel (ms), immer Ende des Tages */
+  dueAt?: number;
+  /** Betrag in Euro, z. B. bei Rechnungen */
+  amount?: number;
+  note?: string;
+
+  status: TaskStatus;
+  createdAt: number;
+  updatedAt: number;
+
+  /** Wann ein weggeschickter Kunde zurueckkommt */
+  snoozedUntil?: number;
+  snoozeCount: number;
+  /** Gesetzt, wenn der Kunde aus dem Dschungel zurueckgekehrt ist */
+  returnedAt?: number;
+  /** Von Hand ans Fenster geholt */
+  pinnedAt?: number;
+
+  completedAt?: number;
+  coinsEarned?: number;
+
+  /** Welche Figur des Themas diesen Kunden darstellt */
+  customerId: string;
+  /** Woher die Aufgabe kam: 'manual', spaeter z. B. 'email', 'calendar' */
+  source: string;
+}
+
+/** Das, was beim Anlegen/Bearbeiten eingegeben wird – egal aus welcher Quelle. */
+export interface TaskDraft {
+  title: string;
+  kind: TaskKind;
+  effort: Effort;
+  dueAt?: number;
+  amount?: number;
+  note?: string;
+}
+
+export interface Reward {
+  base: number;
+  tip: number;
+  total: number;
+}
