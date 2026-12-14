@@ -39,6 +39,7 @@ export function CafeScreen({ queue, now, effect, onServe, onSnooze, onOpen, onNe
     <div className="cafe">
       <div className="shop-window">
         <div className="awning" />
+        <div className="window-body">
         <div className="window-inner">
           {effect && (
             <div key={effect.key} className={`leaving leaving-${effect.kind}`} aria-live="polite">
@@ -67,20 +68,36 @@ export function CafeScreen({ queue, now, effect, onServe, onSnooze, onOpen, onNe
             </div>
           )}
         </div>
-        <div className="counter">
-          {front && !effect ? (
-            <>
-              <button className="btn btn-serve" onClick={() => onServe(front)}>
-                ✓ Bedienen
-              </button>
-              <button className="btn btn-snooze" onClick={() => onSnooze(front)}>
-                🌿 Wegschicken
-              </button>
-            </>
-          ) : (
-            <span className="counter-sign">{theme.tagline}</span>
-          )}
+        <div className="side-rail">
+          <label className="round-btn cam" aria-label="Kunden per Foto anlegen">
+            📷
+            <input
+              type="file"
+              accept="image/*"
+              capture="environment"
+              hidden
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                e.target.value = '';
+                if (f) onCamera(f);
+              }}
+            />
+          </label>
+          <button className="round-btn plus" onClick={onNew} aria-label="Neuer Kunde">
+            ＋
+          </button>
         </div>
+        </div>
+        {front && !effect && (
+          <div className="counter">
+            <button className="btn btn-serve" onClick={() => onServe(front)}>
+              ✓ Bedienen
+            </button>
+            <button className="btn btn-snooze" onClick={() => onSnooze(front)}>
+              🌿 Wegschicken
+            </button>
+          </div>
+        )}
       </div>
 
       <section className="queue-section">
@@ -113,25 +130,6 @@ export function CafeScreen({ queue, now, effect, onServe, onSnooze, onOpen, onNe
         )}
       </section>
 
-      <div className="fab-row">
-        <label className="fab fab-cam" aria-label="Kunden per Foto anlegen">
-          📷
-          <input
-            type="file"
-            accept="image/*"
-            capture="environment"
-            hidden
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              e.target.value = '';
-              if (f) onCamera(f);
-            }}
-          />
-        </label>
-        <button className="fab" onClick={onNew}>
-          ＋ Neuer Kunde
-        </button>
-      </div>
     </div>
   );
 }

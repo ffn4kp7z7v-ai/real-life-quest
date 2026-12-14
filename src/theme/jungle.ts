@@ -66,7 +66,7 @@ export const jungleTheme: Theme = {
   returnedLine: 'Bin zurück aus dem Dschungel!',
   emptyQueue: {
     title: 'Keine Kunden in Sicht',
-    text: 'Das Café hat gerade Ruhe. Neue Aufgabe? Tippe auf „Neuer Kunde“.',
+    text: 'Das Café hat gerade Ruhe. Neue Aufgabe? Tippe rechts auf ＋ oder fotografiere einen Brief mit 📷.',
   },
   awayPlace: 'im Dschungel',
   decorations: ['🌿', '🌴', '🍃', '🌺', '🌱', '🍃'],

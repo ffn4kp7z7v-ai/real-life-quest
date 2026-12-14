@@ -6,8 +6,8 @@ import { theme } from '../theme';
 interface Props {
   initial?: Partial<TaskDraft>;
   isEdit?: boolean;
-  /** Spaeter erkannte Werte (z. B. weitere Foto-Seite): fuellt nur leere Felder */
-  prefill?: Partial<TaskDraft>;
+  /** Aus Fotos erkannte Werte. Ueberschreibt alle Felder, die nicht von Hand geaendert wurden. */
+  auto?: Partial<TaskDraft>;
   /** Inhalt ueber dem Formular, z. B. Fotos */
   top?: ReactNode;
   onSubmit: (draft: TaskDraft) => void;
@@ -20,7 +20,7 @@ const EFFORTS: { id: Effort; label: string }[] = [
   { id: 'gross', label: 'Groß' },
 ];
 
-export function TaskForm({ initial, isEdit, prefill, top, onSubmit }: Props) {
+export function TaskForm({ initial, isEdit, auto, top, onSubmit }: Props) {
   const [title, setTitle] = useState(initial?.title ?? '');
   const [kind, setKind] = useState<TaskKind>(initial?.kind ?? 'rechnung');
   const [effort, setEffort] = useState<Effort>(initial?.effort ?? 'mittel');
@@ -28,22 +28,24 @@ export function TaskForm({ initial, isEdit, prefill, top, onSubmit }: Props) {
   const [amount, setAmount] = useState(initial?.amount !== undefined ? initial.amount.toFixed(2).replace('.', ',') : '');
   const [note, setNote] = useState(initial?.note ?? '');
 
+  // Felder, die der Nutzer selbst geaendert hat, bleiben bei neuen Fotos unangetastet
+  const [dirty] = useState(() => new Set<string>());
+  const touch = <T,>(field: string, set: (v: T) => void) => (v: T) => {
+    dirty.add(field);
+    set(v);
+  };
+
   useEffect(() => {
-    if (!prefill) return;
-    if (prefill.title) {
-      setTitle((t) => {
-        if (t.trim()) return t;
-        // Formular war noch leer: auch Art und Aufwand uebernehmen
-        if (prefill.kind) setKind(prefill.kind);
-        if (prefill.effort) setEffort(prefill.effort);
-        return prefill.title!;
-      });
-    }
-    if (prefill.dueAt !== undefined) setDue((d) => d || inputFromTimestamp(prefill.dueAt));
-    if (prefill.amount !== undefined) setAmount((a) => a.trim() ? a : prefill.amount!.toFixed(2).replace('.', ','));
-  }, [prefill]);
+    if (isEdit) return;
+    if (!dirty.has('title')) setTitle(auto?.title ?? '');
+    if (!dirty.has('kind')) setKind(auto?.kind ?? 'rechnung');
+    if (!dirty.has('effort')) setEffort(auto?.effort ?? 'mittel');
+    if (!dirty.has('due')) setDue(inputFromTimestamp(auto?.dueAt));
+    if (!dirty.has('amount')) setAmount(auto?.amount !== undefined ? auto.amount.toFixed(2).replace('.', ',') : '');
+  }, [auto, isEdit, dirty]);
 
   const quickDue = (offset: number | null) => {
+    dirty.add('due');
     setDue(offset === null ? '' : inputFromTimestamp(endOfDay(offset, Date.now())));
   };
 
@@ -70,7 +72,7 @@ export function TaskForm({ initial, isEdit, prefill, top, onSubmit }: Props) {
           autoFocus={!initial && !isEdit}
           required
           value={title}
-          onChange={(e) => setTitle(e.target.value)}
+          onChange={(e) => touch('title', setTitle)(e.target.value)}
           placeholder="z. B. Stromrechnung bezahlen"
           maxLength={80}
         />
@@ -84,7 +86,7 @@ export function TaskForm({ initial, isEdit, prefill, top, onSubmit }: Props) {
               type="button"
               key={k}
               className={`chip ${kind === k ? 'on' : ''}`}
-              onClick={() => setKind(k)}
+              onClick={() => touch('kind', setKind)(k)}
             >
               {theme.orders[k].emoji} {theme.kindLabels[k]}
             </button>
@@ -103,7 +105,7 @@ export function TaskForm({ initial, isEdit, prefill, top, onSubmit }: Props) {
             Keine
           </button>
         </div>
-        <input type="date" value={due} onChange={(e) => setDue(e.target.value)} />
+        <input type="date" value={due} onChange={(e) => touch('due', setDue)(e.target.value)} />
       </div>
 
       <div className="field">
@@ -114,7 +116,7 @@ export function TaskForm({ initial, isEdit, prefill, top, onSubmit }: Props) {
               type="button"
               key={ef.id}
               className={`chip ${effort === ef.id ? 'on' : ''}`}
-              onClick={() => setEffort(ef.id)}
+              onClick={() => touch('effort', setEffort)(ef.id)}
             >
               {ef.label} · {BASE_COINS[ef.id]} {theme.currency.emoji}
             </button>
@@ -127,7 +129,7 @@ export function TaskForm({ initial, isEdit, prefill, top, onSubmit }: Props) {
         <input
           inputMode="decimal"
           value={amount}
-          onChange={(e) => setAmount(e.target.value)}
+          onChange={(e) => touch('amount', setAmount)(e.target.value)}
           placeholder="z. B. 84,50"
         />
       </label>

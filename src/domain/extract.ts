@@ -24,6 +24,7 @@ export interface OcrLine {
 
 export interface Extraction {
   draft: Partial<TaskDraft>;
+  sender?: string;
   /** Kurze Beschreibung fuer die Oberflaeche, z. B. "Frist 20.12." */
   found: string[];
 }
@@ -213,18 +214,36 @@ function findSender(lines: OcrLine[]): string | undefined {
   const bottom = Math.max(...lines.map((l) => l.bbox.y1));
   const upper = lines.filter((l) => l.bbox.y0 < top + (bottom - top) * 0.35);
   const org = upper.find((l) => ORG.test(l.text) && l.text.length <= 50);
-  if (org) return clean(org.text.split(/[·|,•]/)[0]);
+  if (org) return clean(org.text.split(/[·|,•]/)[0].replace(/\s+[-–]\s*\d.*$/, ''));
   return undefined;
 }
 
+/** Zeilen wie "Kundennummer  Diktatzeichen  Datum" sind Beschriftungen, kein Betreff */
+const LABEL_LINE = /(nummer|zeichen|datum|seite\s*\d|telefon|telefax|fax|e-?mail|www\.|iban|bic|durchwahl|ansprechpartner|bankverbindung|steuer-?nr|ust-?id|amtsgericht|sitz der)/i;
+const SALUTATION = /^\s*(sehr geehrte|liebe[rs]?\b|hallo\b|guten tag|moin\b)/i;
+
+function subjectOk(l: string): boolean {
+  const digits = (l.match(/\d/g) ?? []).length;
+  return l.length >= 6 && l.length <= 90 && digits < 8 && !LABEL_LINE.test(l) && !SALUTATION.test(l) && /[a-zäöü]{3}/i.test(l);
+}
+
 function findSubject(lines: string[]): string | undefined {
+  // 1. ausdruecklich "Betreff:"
   for (const l of lines) {
     const m = l.match(/^\s*(?:betreff|betr\.?)\s*:?\s*(.{4,80})$/i);
     if (m) return clean(m[1]);
   }
+  // 2. Im Geschaeftsbrief steht der Betreff direkt ueber der Anrede ("Sehr geehrte ...")
+  const sal = lines.findIndex((l) => SALUTATION.test(l));
+  if (sal > 0) {
+    for (let i = sal - 1; i >= Math.max(0, sal - 3); i--) {
+      if (findDates(lines[i]).length && lines[i].length < 30) continue;
+      if (subjectOk(lines[i])) return clean(lines[i]);
+    }
+  }
+  // 3. Zeile mit typischem Betreff-Wort
   for (const l of lines) {
-    const digits = (l.match(/\d/g) ?? []).length;
-    if (SUBJECT_WORDS.test(l) && l.length >= 6 && l.length <= 60 && digits < 8 && !/^(sehr geehrte|bitte|wir|sie|ihr|ihre)\b/i.test(l.trim())) {
+    if (SUBJECT_WORDS.test(l) && subjectOk(l) && l.length <= 60 && !/^(bitte|wir|sie|ihr|ihre|für|fuer)\b/i.test(l.trim())) {
       return clean(l);
     }
   }
@@ -274,13 +293,34 @@ export function extractDraft(ocrLines: OcrLine[], now: number): Extraction {
   if (/mahnung/i.test(all) && !/mahnung/i.test(title)) title = `Mahnung: ${title}`;
   title = title.slice(0, 80);
 
-  const found: string[] = [KIND_TITLE[kind]];
-  if (sender) found.push(`Absender: ${sender}`);
-  if (dueAt) found.push(`Frist ${fmtDate(dueAt)}`);
-  if (amount !== undefined) found.push(`Betrag ${amount.toLocaleString('de-DE', { style: 'currency', currency: 'EUR' })}`);
+  const draft: Partial<TaskDraft> = { title, kind, effort: KIND_EFFORT[kind], dueAt, amount };
+  return { draft, sender, found: describe(draft, sender) };
+}
 
-  return {
-    draft: { title, kind, effort: KIND_EFFORT[kind], dueAt, amount },
-    found,
+function describe(d: Partial<TaskDraft>, sender?: string): string[] {
+  const found: string[] = [];
+  if (d.kind) found.push(KIND_TITLE[d.kind]);
+  if (sender) found.push(`Absender: ${sender}`);
+  if (d.dueAt) found.push(`Frist ${fmtDate(d.dueAt)}`);
+  if (d.amount !== undefined) found.push(`Betrag ${d.amount.toLocaleString('de-DE', { style: 'currency', currency: 'EUR' })}`);
+  return found;
+}
+
+/**
+ * Fasst die Auswertungen mehrerer Fotos (Seiten) zusammen.
+ * Fuer jedes Feld gewinnt die erste Seite, die etwas dazu gefunden hat.
+ */
+export function mergeExtractions(list: (Extraction | undefined)[]): Extraction | undefined {
+  const real = list.filter((e): e is Extraction => !!e && !!e.draft.title);
+  if (!real.length) return undefined;
+  const pick = <K extends keyof TaskDraft>(k: K) => real.find((e) => e.draft[k] !== undefined)?.draft[k];
+  const draft: Partial<TaskDraft> = {
+    title: pick('title'),
+    kind: pick('kind'),
+    effort: pick('effort'),
+    dueAt: pick('dueAt'),
+    amount: pick('amount'),
   };
+  const sender = real.find((e) => e.sender)?.sender;
+  return { draft, sender, found: describe(draft, sender) };
 }

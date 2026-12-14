@@ -17,6 +17,7 @@ import type { Task, TaskDraft } from './domain/types';
 import { addPhotos, type PendingPhoto } from './data/photos';
 import { PhotoPicker, PhotoStrip } from './photo/PhotoStrip';
 import { RedactEditor, type RedactResult } from './photo/RedactEditor';
+import { mergeExtractions, type Extraction } from './domain/extract';
 import { pickStable, theme } from './theme';
 import { CafeScreen, type LeaveEffect } from './ui/CafeScreen';
 import { CustomerSheet } from './ui/CustomerSheet';
@@ -37,14 +38,12 @@ type SheetState =
 type PhotoTarget = { kind: 'new' } | { kind: 'newPage' } | { kind: 'task'; taskId: string };
 
 interface NewCustomer {
-  photos: (PendingPhoto & { key: string })[];
-  initial?: Partial<TaskDraft>;
-  prefill?: Partial<TaskDraft>;
-  found: string[];
+  /** Fotos mit ihrer jeweiligen Auswertung (undefined = ohne Texterkennung) */
+  photos: (PendingPhoto & { key: string; extraction?: Extraction })[];
   formKey: number;
 }
 
-const emptyNew = (): NewCustomer => ({ photos: [], found: [], formKey: Date.now() });
+const emptyNew = (): NewCustomer => ({ photos: [], formKey: Date.now() });
 
 /** Aktuelle Zeit, alle 30 s aktualisiert – Geduld und Rueckkehr haengen davon ab. */
 function useNow(intervalMs = 30_000): number {
@@ -157,29 +156,27 @@ export default function App() {
     const job = photoJob;
     setPhotoJob(null);
     if (!job) return;
-    const item = { ...photo, key: `${Date.now()}` };
+    const item = { ...photo, key: `${Date.now()}`, extraction };
     if (job.target.kind === 'task') {
       await addPhotos(job.target.taskId, [photo]);
       showToast('📷 Foto hinzugefügt');
     } else if (job.target.kind === 'new') {
-      setNewCustomer({ photos: [item], initial: extraction?.draft, found: extraction?.found ?? [], formKey: Date.now() });
+      setNewCustomer({ photos: [item], formKey: Date.now() });
       setSheet({ type: 'new' });
     } else {
-      setNewCustomer((n) => ({
-        ...n,
-        photos: [...n.photos, item],
-        prefill: extraction?.draft,
-        found: [...new Set([...n.found, ...(extraction?.found ?? [])])],
-      }));
+      setNewCustomer((n) => ({ ...n, photos: [...n.photos, item] }));
     }
   };
 
+  // Bei jeder Aenderung der Fotos (neu, geloescht) neu auswerten
+  const autoFill = useMemo(() => mergeExtractions(newCustomer.photos.map((p) => p.extraction)), [newCustomer.photos]);
+
   const newPhotoTop = (
     <div className="photo-section">
-      {newCustomer.photos.length > 0 && newCustomer.found.length > 0 && (
-        <p className="found">🔍 Erkannt: {newCustomer.found.join(' · ')}. Bitte kurz prüfen.</p>
+      {newCustomer.photos.length > 0 && autoFill && (
+        <p className="found">🔍 Erkannt: {autoFill.found.join(' · ')}. Bitte kurz prüfen.</p>
       )}
-      {newCustomer.photos.length > 0 && newCustomer.found.length === 0 && (
+      {newCustomer.photos.length > 0 && !autoFill && (
         <p className="found">Auf dem Foto wurde kein Text erkannt – bitte kurz eintippen.</p>
       )}
       <PhotoStrip
@@ -279,8 +276,7 @@ export default function App() {
         <Sheet title="Neuer Kunde" onClose={() => setSheet(null)}>
           <TaskForm
             key={newCustomer.formKey}
-            initial={newCustomer.initial}
-            prefill={newCustomer.prefill}
+            auto={autoFill?.draft}
             top={newPhotoTop}
             onSubmit={submitNew}
           />
