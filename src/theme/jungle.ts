@@ -24,12 +24,12 @@ export const jungleTheme: Theme = {
     evening: 'Morgen kommt die Müllabfuhr! {title}, bitte.',
     today: 'Heute ist Abfuhr! Schnell noch: {title}.',
   },
-  orders: {
-    rechnung: { name: 'Bananen-Smoothie', emoji: '🍌' },
-    brief: { name: 'Mango-Lassi', emoji: '🥭' },
-    frist: { name: 'Kokos-Espresso', emoji: '☕' },
-    sonstiges: { name: 'Ananas-Törtchen', emoji: '🍍' },
-    termin: { name: 'Kokoswasser', emoji: '🥥' },
+  kindIcons: {
+    rechnung: '💶',
+    brief: '✉️',
+    frist: '⏰',
+    sonstiges: '📌',
+    termin: '🗓️',
   },
   kindLabels: {
     rechnung: 'Rechnung',
@@ -52,19 +52,19 @@ export const jungleTheme: Theme = {
   },
   moodLines: {
     entspannt: [
-      'Einmal {order}, bitte! Kein Stress: {title}.',
-      'Hallo! Ich hätte gern einen {order}. Es geht um: {title}.',
+      'Hallo! Ich komme wegen: {title}.',
+      'Kein Stress – ich bringe dir: {title}.',
     ],
     wartet: [
-      'Ein {order}, bitte. Es geht um: {title}.',
-      'Ich warte auf meinen {order}: {title}.',
+      'Ich warte noch wegen: {title}.',
+      'Hast du kurz Zeit? Es geht um: {title}.',
     ],
     ungeduldig: [
-      'Mein {order} wird langsam dringend! {title}.',
+      'Es wird langsam dringend: {title}!',
       'Huhu, die Zeit läuft! {title}.',
     ],
     grummelig: [
-      'Grrr… mein {order} ist überfällig! {title}!',
+      'Grrr… das ist überfällig: {title}!',
       'Ich warte schon viel zu lange: {title}!',
     ],
   },

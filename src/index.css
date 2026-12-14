@@ -393,19 +393,18 @@ button {
 
 .empty {
   align-self: flex-start;
-  margin: 26px 12px 0;
+  margin: 22px 12px 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  background: rgba(255, 250, 238, 0.72);
-  border-radius: 14px;
-  padding: 6px 12px;
   color: #173f26;
-  font-size: 13px;
+  font-size: 14px;
   text-align: center;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  text-shadow: 0 0 6px rgba(255, 255, 255, 0.9), 0 0 2px rgba(255, 255, 255, 0.9);
 }
+.window-inner.phase-abend .empty { color: #2a1a0c; text-shadow: 0 0 6px rgba(255, 220, 190, 0.9); }
+.window-inner.phase-nacht .empty { color: #d9dde6; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8); }
 .empty-emoji { font-size: 44px; }
 
 /* ---------- Warteschlange ---------- */
@@ -764,6 +763,24 @@ button {
 }
 .facts dt { color: #7a6a52; font-weight: 600; }
 .facts dd { margin: 0; font-weight: 700; }
+.settings .field + .field { margin-top: 16px; }
+.note-head {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--c-muted, #7a6a55);
+  margin: 0 0 4px;
+}
+.bubble-gist {
+  margin: 4px 0 0 !important;
+  font-size: 14px;
+  font-weight: 700;
+  color: #5b3a1a;
+}
+/* Einstellung "Bewegung aus" */
+.no-motion *, .no-motion *::before, .no-motion *::after {
+  animation: none !important;
+  transition: none !important;
+}
 .note {
   background: #fff;
   border-radius: 12px;

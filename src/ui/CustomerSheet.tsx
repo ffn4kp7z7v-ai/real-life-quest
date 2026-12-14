@@ -26,7 +26,6 @@ export function CustomerSheet({ task, now, isFront, onServe, onSnooze, onPin, on
   const photos = useLiveQuery(() => db.photos.where('taskId').equals(task.id).sortBy('createdAt'), [task.id]) ?? [];
   const [confirmDelete, setConfirmDelete] = useState(false);
   const c = customerOf(task.customerId);
-  const order = theme.orders[task.kind];
   const waiting = isWaiting(task, now);
   const r = reward(task, now);
 
@@ -35,14 +34,12 @@ export function CustomerSheet({ task, now, isFront, onServe, onSnooze, onPin, on
       <div className="detail-hero">
         <span className="detail-emoji">{c.emoji}</span>
         <div>
-          <div className="muted small">{c.name} bestellt</div>
+          <div className="muted small">{c.name} kommt wegen</div>
           <div className="detail-order">
-            {order.emoji} {order.name}
+            {theme.kindIcons[task.kind]} {task.title}
           </div>
         </div>
       </div>
-
-      <h3 className="detail-title">{task.title}</h3>
 
       <dl className="facts">
         <dt>Art</dt>
@@ -80,7 +77,12 @@ export function CustomerSheet({ task, now, isFront, onServe, onSnooze, onPin, on
         )}
       </dl>
 
-      {task.note && <p className="note">{task.note}</p>}
+      {task.note && (
+        <>
+          <div className="note-head">{task.note.startsWith('📌') ? 'Das steht im Brief' : 'Notiz'}</div>
+          <p className="note">{task.note}</p>
+        </>
+      )}
 
       <div className="photo-section">
         <div className="photo-head">

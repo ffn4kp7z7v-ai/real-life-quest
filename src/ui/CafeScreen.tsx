@@ -29,6 +29,13 @@ interface Props {
   buttonSide: 'right' | 'left';
 }
 
+/** Kernaussage des Briefs (erste Zeile der Zusammenfassung), falls vorhanden */
+export function gistOf(task: Task): string | undefined {
+  const first = task.note?.split('\n')[0].trim();
+  if (!first || first.replace(/^📌\s*/, '') === task.title) return undefined;
+  return first.startsWith('📌') ? first : undefined;
+}
+
 export function speechLine(task: Task, now: number): string {
   if (task.seriesKey && task.dueAt) {
     const today = new Date(task.dueAt).toDateString() === new Date(now).toDateString();
@@ -36,8 +43,7 @@ export function speechLine(task: Task, now: number): string {
   }
   if (task.returnedAt) return `${theme.returnedLine} ${task.title}.`;
   const m = mood(task, now);
-  const order = theme.orders[task.kind];
-  return fill(pickStable(theme.moodLines[m], task.id), { order: order.name, title: task.title });
+  return fill(pickStable(theme.moodLines[m], task.id), { title: task.title });
 }
 
 export function CafeScreen({ queue, now, effect, onServe, onSnooze, onOpen, onNew, onCamera, photoCounts, buttonSide }: Props) {
@@ -123,7 +129,7 @@ export function CafeScreen({ queue, now, effect, onServe, onSnooze, onOpen, onNe
               <li key={t.id}>
                 <button className={`queue-item mood-${mood(t, now)}`} onClick={() => onOpen(t)}>
                   <span className="queue-emoji">{customerOf(t.customerId).emoji}</span>
-                  <span className="queue-order">{theme.orders[t.kind].emoji}</span>
+                  <span className="queue-order">{theme.kindIcons[t.kind]}</span>
                   <span className="queue-text">
                     <strong>{t.title}</strong>
                     <span className="muted small">
@@ -146,15 +152,16 @@ export function CafeScreen({ queue, now, effect, onServe, onSnooze, onOpen, onNe
 
 function FrontCustomer({ task, now, photos, onOpen }: { task: Task; now: number; photos: number; onOpen: () => void }) {
   const c = customerOf(task.customerId);
-  const order = theme.orders[task.kind];
   const m = mood(task, now);
+  const gist = gistOf(task);
   return (
     <button className={`front mood-${m}`} onClick={onOpen} aria-label={`Details: ${task.title}`}>
       <div className="bubble">
         <p>{speechLine(task, now)}</p>
+        {gist && <p className="bubble-gist">{gist}</p>}
         <div className="bubble-meta">
           <span className="tag">
-            {order.emoji} {theme.kindLabels[task.kind]}
+            {theme.kindIcons[task.kind]} {theme.kindLabels[task.kind]}
           </span>
           <span className={`tag due mood-${m}`}>{formatDue(task.dueAt, now)}</span>
           {task.amount !== undefined && <span className="tag">{formatEuro(task.amount)}</span>}

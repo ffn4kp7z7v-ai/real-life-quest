@@ -89,11 +89,10 @@ export function TaskForm({ initial, isEdit, auto, top, onSubmit }: Props) {
               className={`chip ${kind === k ? 'on' : ''}`}
               onClick={() => touch('kind', setKind)(k)}
             >
-              {theme.orders[k].emoji} {theme.kindLabels[k]}
+              {theme.kindIcons[k]} {theme.kindLabels[k]}
             </button>
           ))}
         </div>
-        <small className="muted">Bestellung: {theme.orders[kind].name}</small>
       </div>
 
       <div className="field">

@@ -3,6 +3,7 @@
 // Reine Funktionen ohne Abhaengigkeit zur Texterkennung selbst.
 import { DAY } from './logic';
 import type { Effort, TaskDraft, TaskKind } from './types';
+import { summarize } from './summary';
 
 export interface Box {
   x0: number;
@@ -256,6 +257,8 @@ function keyNoun(line: string): string | undefined {
   return nouns.sort((a, b) => b.length - a.length)[0];
 }
 
+const PRICE_CHANGE = /preis(anpassung|änderung|aenderung|erhöhung|erhoehung|senkung)|neuen? (arbeits|grund|verbrauchs)preis|preise? (steig|erhöh|änder|sink|anpass)|tarifanpassung/i;
+
 const UTILITIES = new Set(['Strom', 'Gas', 'Wasser', 'Handy', 'Internet']);
 
 export function shortTitle(kind: TaskKind, text: string, subject?: string, sender?: string): string {
@@ -273,6 +276,7 @@ export function shortTitle(kind: TaskKind, text: string, subject?: string, sende
   const topic = (subject && firstMatch(TOPICS, subject)) ?? firstMatch(TOPICS, text) ?? (subject ? keyNoun(subject) : undefined);
   if (action && action !== 'prüfen' && action !== 'bezahlen' && object) return `${object} ${action}`;
   if (action === 'Termin machen') return topic ? `${topic}: Termin machen` : 'Termin machen';
+  if (PRICE_CHANGE.test(text) && topic) return UTILITIES.has(topic) ? `${topic}preis prüfen` : `${topic}: neuer Preis`;
   if (/widerspruch|einspruch/i.test(text) && /bescheid/i.test(text)) return topic ? `${topic}-Bescheid prüfen` : 'Bescheid prüfen';
   if (topic && action) return `${topic} ${action}`;
   if (topic) return `${topic} prüfen`;
@@ -284,6 +288,10 @@ export function shortTitle(kind: TaskKind, text: string, subject?: string, sende
 // ---------- Art & Titel ----------
 
 function findKind(text: string): TaskKind {
+  // Preisaenderung ist eine Mitteilung, keine Rechnung (auch wenn "Abschlag" drinsteht)
+  if (PRICE_CHANGE.test(text) && !/rechnungsbetrag|zahlbar|zu zahlen/i.test(text)) {
+    return /widerspruch|kündig/i.test(text) ? 'frist' : 'brief';
+  }
   if (/(rechnung|mahnung|zahlungserinnerung|zahlungsaufforderung|lastschrift|beitragsrechnung|abschlag)/i.test(text)) return 'rechnung';
   if (/(bescheid|widerspruch|einspruch|anhörung|anhoerung|frist|vorladung|antrag|nachweis|einreichen)/i.test(text)) return 'frist';
   return 'brief';
@@ -302,8 +310,15 @@ function findSender(lines: OcrLine[]): string | undefined {
   const top = Math.min(...lines.map((l) => l.bbox.y0));
   const bottom = Math.max(...lines.map((l) => l.bbox.y1));
   const upper = lines.filter((l) => l.bbox.y0 < top + (bottom - top) * 0.35);
-  const org = upper.find((l) => ORG.test(l.text) && l.text.length <= 50);
-  if (org) return clean(org.text.split(/[·|,•]/)[0].replace(/\s+[-–]\s*\d.*$/, ''));
+  for (const l of upper) {
+    const name = l.text
+      .split(/[·|,•+]|\s{2,}/)[0]
+      .replace(/\s+[-–]\s*\d.*$/, '')
+      // Adresse abschneiden (Strasse mit Hausnummer, Postleitzahl)
+      .replace(/\s+\S*(str\.|straße|strasse|weg|platz|allee|ring|gasse)\s*\d.*$/i, '')
+      .replace(/\s+\d{5}\b.*$/, '');
+    if (ORG.test(name) && name.length <= 50) return clean(name);
+  }
   return undefined;
 }
 
@@ -367,12 +382,14 @@ export function extractDraft(ocrLines: OcrLine[], now: number): Extraction {
 
   const kind = findKind(all);
   const dueAt = findDue(lines, now);
-  const amount = kind === 'rechnung' || /€|EUR/.test(all) ? findAmount(lines) : undefined;
+  const amount = kind === 'rechnung' || (/€|EUR/.test(all) && !PRICE_CHANGE.test(all)) ? findAmount(lines) : undefined;
   const sender = findSender(ocrLines);
   const subject = findSubject(lines);
 
   const title = shortTitle(kind, all, subject, sender);
-  const note = [subject, sender ? `von ${sender}` : undefined].filter(Boolean).join(' – ') || undefined;
+  const topic = (subject && firstMatch(TOPICS, subject)) ?? firstMatch(TOPICS, all);
+  const summary = summarize(lines, { topic, dueAt, amount, todo: title, sender, now });
+  const note = summary.text || undefined;
 
   const draft: Partial<TaskDraft> = { title, kind, effort: KIND_EFFORT[kind], dueAt, amount, note };
   return { draft, sender, found: describe(draft, sender) };

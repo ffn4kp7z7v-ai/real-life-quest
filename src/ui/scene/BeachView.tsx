@@ -93,7 +93,7 @@ export function BeachView({ phase = 'tag' }: { phase?: Phase }) {
   // Sonne: morgens links tief, mittags oben, abends rechts tief.
   const sun = phase === 'morgen' ? { x: 70, y: 178, r: 18, c: '#ffe7a8' }
     : phase === 'abend' ? { x: 220, y: 180, r: 20, c: '#ffbf5e' }
-    : { x: 78, y: 62, r: 15, c: '#fff3b8' };
+    : { x: 62, y: 118, r: 15, c: '#fff3b8' };
   return (
     <svg className={`beach phase-${phase}`} viewBox="0 0 300 340" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <defs>
@@ -131,9 +131,9 @@ export function BeachView({ phase = 'tag' }: { phase?: Phase }) {
 
       {night ? (
         <g>
-          <circle cx="226" cy="58" r="30" fill="url(#moonglow)" />
-          <circle cx="226" cy="58" r="13" fill="#fdf5d6" />
-          <circle cx="232" cy="54" r="12" fill={look.sky[0]} opacity="0.92" />
+          <circle cx="250" cy="122" r="30" fill="url(#moonglow)" />
+          <circle cx="250" cy="122" r="13" fill="#fdf5d6" />
+          <circle cx="256" cy="118" r="12" fill={look.sky[0]} opacity="0.92" />
         </g>
       ) : (
         <g clipPath="url(#above-sea)">
@@ -158,7 +158,7 @@ export function BeachView({ phase = 'tag' }: { phase?: Phase }) {
       {(low || night) && (
         <g className="glitter" fill={night ? '#fdf5d6' : '#ffe2a0'} opacity={night ? 0.55 : 0.75}>
           {[0, 1, 2, 3, 4, 5, 6].map((i) => {
-            const cx = night ? 226 : sun.x;
+            const cx = night ? 250 : sun.x;
             const w = 6 + i * 5;
             return <rect key={i} x={cx - w / 2 + (i % 2 ? 3 : -3)} y={194 + i * 8} width={w} height="1.6" rx="0.8" style={{ animationDelay: `${i * 0.4}s` }} />;
           })}

@@ -20,6 +20,18 @@ export function SettingsSheet({ settings, onChange }: Props) {
         </div>
         <small className="muted">Links ist für Linkshänder mit dem Daumen leichter zu erreichen.</small>
       </div>
+      <div className="field">
+        <span>Bewegung</span>
+        <div className="seg light-seg">
+          <button className={settings.motion ? 'on' : ''} onClick={() => onChange({ motion: true })}>
+            🌊 An
+          </button>
+          <button className={!settings.motion ? 'on' : ''} onClick={() => onChange({ motion: false })}>
+            😴 Aus
+          </button>
+        </div>
+        <small className="muted">Aus: Wellen, Palmen, Sterne und Kunden stehen still.</small>
+      </div>
     </div>
   );
 }

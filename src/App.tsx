@@ -214,7 +214,7 @@ export default function App() {
   const sheetSeries = sheet?.type === 'series' ? seriesList.find((x) => x.id === sheet.id) : undefined;
 
   return (
-    <div className="app" style={theme.colors as CSSProperties}>
+    <div className={`app${settings.motion ? '' : ' no-motion'}`} style={theme.colors as CSSProperties}>
       <div className="deco" aria-hidden="true">
         {theme.decorations.map((d, i) => (
           <span key={i} className={`deco-${i}`}>

@@ -4,10 +4,12 @@ import { useCallback, useState } from 'react';
 export interface Settings {
   /** Seite der runden Knoepfe (＋ und 📷) */
   buttonSide: 'right' | 'left';
+  /** Animationen (Wellen, Palmen, Kunden) an oder aus */
+  motion: boolean;
 }
 
 const KEY = 'rlq-settings';
-const DEFAULTS: Settings = { buttonSide: 'right' };
+const DEFAULTS: Settings = { buttonSide: 'right', motion: true };
 
 function load(): Settings {
   try {

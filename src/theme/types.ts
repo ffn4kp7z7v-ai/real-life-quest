@@ -16,12 +16,12 @@ export interface Theme {
   /** Figur fuer Stammkunden (wiederkehrende Termine) */
   regular: Customer;
   regularLines: { evening: string; today: string };
-  /** Was ein Kunde je Aufgaben-Art "bestellt" */
-  orders: Record<TaskKind, { name: string; emoji: string }>;
+    /** Symbol je Art der Aufgabe */
+  kindIcons: Record<TaskKind, string>;
   kindLabels: Record<TaskKind, string>;
   moodLabels: Record<Mood, string>;
   moodEmoji: Record<Mood, string>;
-  /** Saetze am Fenster. {order} und {title} werden ersetzt. */
+  /** Saetze am Fenster. {title} wird durch das Anliegen ersetzt. */
   moodLines: Record<Mood, string[]>;
   servedLines: string[];
   snoozedLines: string[];
