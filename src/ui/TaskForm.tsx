@@ -1,10 +1,15 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { BASE_COINS, endOfDay, endOfDayFromInput, inputFromTimestamp } from '../domain/logic';
-import type { Effort, Task, TaskDraft, TaskKind } from '../domain/types';
+import type { Effort, TaskDraft, TaskKind } from '../domain/types';
 import { theme } from '../theme';
 
 interface Props {
-  initial?: Task;
+  initial?: Partial<TaskDraft>;
+  isEdit?: boolean;
+  /** Spaeter erkannte Werte (z. B. weitere Foto-Seite): fuellt nur leere Felder */
+  prefill?: Partial<TaskDraft>;
+  /** Inhalt ueber dem Formular, z. B. Fotos */
+  top?: ReactNode;
   onSubmit: (draft: TaskDraft) => void;
 }
 
@@ -15,13 +20,28 @@ const EFFORTS: { id: Effort; label: string }[] = [
   { id: 'gross', label: 'Groß' },
 ];
 
-export function TaskForm({ initial, onSubmit }: Props) {
+export function TaskForm({ initial, isEdit, prefill, top, onSubmit }: Props) {
   const [title, setTitle] = useState(initial?.title ?? '');
   const [kind, setKind] = useState<TaskKind>(initial?.kind ?? 'rechnung');
   const [effort, setEffort] = useState<Effort>(initial?.effort ?? 'mittel');
   const [due, setDue] = useState(inputFromTimestamp(initial?.dueAt));
-  const [amount, setAmount] = useState(initial?.amount !== undefined ? String(initial.amount) : '');
+  const [amount, setAmount] = useState(initial?.amount !== undefined ? initial.amount.toFixed(2).replace('.', ',') : '');
   const [note, setNote] = useState(initial?.note ?? '');
+
+  useEffect(() => {
+    if (!prefill) return;
+    if (prefill.title) {
+      setTitle((t) => {
+        if (t.trim()) return t;
+        // Formular war noch leer: auch Art und Aufwand uebernehmen
+        if (prefill.kind) setKind(prefill.kind);
+        if (prefill.effort) setEffort(prefill.effort);
+        return prefill.title!;
+      });
+    }
+    if (prefill.dueAt !== undefined) setDue((d) => d || inputFromTimestamp(prefill.dueAt));
+    if (prefill.amount !== undefined) setAmount((a) => a.trim() ? a : prefill.amount!.toFixed(2).replace('.', ','));
+  }, [prefill]);
 
   const quickDue = (offset: number | null) => {
     setDue(offset === null ? '' : inputFromTimestamp(endOfDay(offset, Date.now())));
@@ -43,10 +63,11 @@ export function TaskForm({ initial, onSubmit }: Props) {
 
   return (
     <form className="form" onSubmit={submit}>
+      {top}
       <label className="field">
         <span>Worum geht's?</span>
         <input
-          autoFocus={!initial}
+          autoFocus={!initial && !isEdit}
           required
           value={title}
           onChange={(e) => setTitle(e.target.value)}
@@ -122,7 +143,7 @@ export function TaskForm({ initial, onSubmit }: Props) {
       </label>
 
       <button className="btn btn-primary btn-block" type="submit" disabled={!title.trim()}>
-        {initial ? 'Speichern' : 'Kunden hereinlassen'}
+        {isEdit ? 'Speichern' : 'Kunden hereinlassen'}
       </button>
     </form>
   );

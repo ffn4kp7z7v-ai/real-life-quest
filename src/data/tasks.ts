@@ -115,7 +115,10 @@ export async function reopenTask(id: string): Promise<void> {
 }
 
 export async function deleteTask(id: string): Promise<void> {
-  await db.tasks.delete(id);
+  await db.transaction('rw', db.tasks, db.photos, async () => {
+    await db.photos.where('taskId').equals(id).delete();
+    await db.tasks.delete(id);
+  });
 }
 
 /** Kunden, deren Wegschick-Zeit abgelaufen ist, zurueck in die Schlange stellen. */

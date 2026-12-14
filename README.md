@@ -13,6 +13,10 @@ Kunden ans Verkaufsfenster des Dschungel-Cafés und stellen sich in eine Wartesc
   je nach Stimmung (entspannt +50 %, wartet +30 %, ungeduldig +10 %, überfällig −50 %).
 - **Wegschicken** = auf später verschieben. Der Kunde geht in den Dschungel und stellt
   sich zur gewählten Zeit von selbst wieder an.
+- **📷 Foto**: Brief oder Rechnung abfotografieren. Danach sensible Daten mit dem Finger
+  schwärzen (IBAN, BIC und Kundennummern werden automatisch vorgeschlagen). Die Texterkennung
+  läuft auf dem Handy und füllt Titel, Art, Frist und Betrag vor. Gespeichert wird nur das
+  geschwärzte Bild, und nur nicht geschwärzter Text wird ausgewertet.
 - **Kasse**: Münzen, heute bediente Kunden, Serie (Tage in Folge mit mindestens einem bedienten Kunden).
 
 Alle Daten bleiben lokal auf dem Gerät (IndexedDB). Es gibt keinen Server und kein Konto.
@@ -32,9 +36,19 @@ src/
   domain/   Spielregeln und Datenmodell (keine Abhängigkeit zu UI oder Speicher)
   data/     Lokale Datenbank (Dexie/IndexedDB) und alle Änderungen an Aufgaben
   theme/    Themen: Figuren, Bestellungen, Texte, Farben. Neues Thema = neue Datei
+  photo/    Foto: Laden, Schwärzen-Editor, Texterkennung (Tesseract, lokal)
   sources/  Schnittstelle für spätere Quellen (E-Mail, Kalender)
   ui/       Bildschirme und Komponenten (React)
 ```
+
+Die Dateien der Texterkennung werden bei `npm run dev`/`npm run build` aus `node_modules`
+nach `public/ocr/` kopiert (`scripts/copy-ocr-assets.mjs`).
+
+## Geplant
+
+- **KI-Erkennung (Variante B)**: das geschwärzte Foto wird von Claude ausgewertet (bessere Titel/Fristen).
+- **E-Mail-Anbindung**: Mails mit Rechnungen/Fristen werden automatisch zu Kunden.
+  Beides braucht einen kleinen eigenen Server.
 
 ## Veröffentlichung
 

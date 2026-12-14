@@ -21,6 +21,8 @@ interface Props {
   onSnooze: (t: Task) => void;
   onOpen: (t: Task) => void;
   onNew: () => void;
+  onCamera: (file: File) => void;
+  photoCounts: Map<string, number>;
 }
 
 export function speechLine(task: Task, now: number): string {
@@ -30,7 +32,7 @@ export function speechLine(task: Task, now: number): string {
   return fill(pickStable(theme.moodLines[m], task.id), { order: order.name, title: task.title });
 }
 
-export function CafeScreen({ queue, now, effect, onServe, onSnooze, onOpen, onNew }: Props) {
+export function CafeScreen({ queue, now, effect, onServe, onSnooze, onOpen, onNew, onCamera, photoCounts }: Props) {
   const [front, ...rest] = queue;
 
   return (
@@ -56,7 +58,7 @@ export function CafeScreen({ queue, now, effect, onServe, onSnooze, onOpen, onNe
           )}
 
           {effect ? null : front ? (
-            <FrontCustomer key={front.id} task={front} now={now} onOpen={() => onOpen(front)} />
+            <FrontCustomer key={front.id} task={front} now={now} photos={photoCounts.get(front.id) ?? 0} onOpen={() => onOpen(front)} />
           ) : (
             <div className="empty">
               <div className="empty-emoji">🌴☕🌴</div>
@@ -100,6 +102,7 @@ export function CafeScreen({ queue, now, effect, onServe, onSnooze, onOpen, onNe
                     <span className="muted small">
                       {formatDue(t.dueAt, now)}
                       {t.returnedAt ? ' · zurück' : ''}
+                      {photoCounts.get(t.id) ? ` · 📷 ${photoCounts.get(t.id)}` : ''}
                     </span>
                   </span>
                   <PatienceBar task={t} now={now} compact />
@@ -110,14 +113,30 @@ export function CafeScreen({ queue, now, effect, onServe, onSnooze, onOpen, onNe
         )}
       </section>
 
-      <button className="fab" onClick={onNew}>
-        ＋ Neuer Kunde
-      </button>
+      <div className="fab-row">
+        <label className="fab fab-cam" aria-label="Kunden per Foto anlegen">
+          📷
+          <input
+            type="file"
+            accept="image/*"
+            capture="environment"
+            hidden
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              e.target.value = '';
+              if (f) onCamera(f);
+            }}
+          />
+        </label>
+        <button className="fab" onClick={onNew}>
+          ＋ Neuer Kunde
+        </button>
+      </div>
     </div>
   );
 }
 
-function FrontCustomer({ task, now, onOpen }: { task: Task; now: number; onOpen: () => void }) {
+function FrontCustomer({ task, now, photos, onOpen }: { task: Task; now: number; photos: number; onOpen: () => void }) {
   const c = customerOf(task.customerId);
   const order = theme.orders[task.kind];
   const m = mood(task, now);
@@ -131,6 +150,7 @@ function FrontCustomer({ task, now, onOpen }: { task: Task; now: number; onOpen:
           </span>
           <span className={`tag due mood-${m}`}>{formatDue(task.dueAt, now)}</span>
           {task.amount !== undefined && <span className="tag">{formatEuro(task.amount)}</span>}
+          {photos > 0 && <span className="tag">📷 {photos}</span>}
         </div>
       </div>
       <div className="customer">

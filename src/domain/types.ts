@@ -53,3 +53,13 @@ export interface Reward {
   tip: number;
   total: number;
 }
+
+/** Ein Foto zu einem Kunden. Es wird nur die bereits geschwaerzte Fassung gespeichert. */
+export interface Photo {
+  id: string;
+  taskId: string;
+  blob: Blob;
+  width: number;
+  height: number;
+  createdAt: number;
+}

@@ -1,4 +1,8 @@
+import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
+import { db } from '../data/db';
+import { deletePhoto } from '../data/photos';
+import { PhotoPicker, PhotoStrip } from '../photo/PhotoStrip';
 import { isWaiting, reward } from '../domain/logic';
 import { formatDue, formatEuro, formatMoment } from '../domain/format';
 import type { Task } from '../domain/types';
@@ -15,9 +19,11 @@ interface Props {
   onRecall: () => void;
   onEdit: () => void;
   onDelete: () => void;
+  onAddPhoto: (file: File) => void;
 }
 
-export function CustomerSheet({ task, now, isFront, onServe, onSnooze, onPin, onRecall, onEdit, onDelete }: Props) {
+export function CustomerSheet({ task, now, isFront, onServe, onSnooze, onPin, onRecall, onEdit, onDelete, onAddPhoto }: Props) {
+  const photos = useLiveQuery(() => db.photos.where('taskId').equals(task.id).sortBy('createdAt'), [task.id]) ?? [];
   const [confirmDelete, setConfirmDelete] = useState(false);
   const c = customerOf(task.customerId);
   const order = theme.orders[task.kind];
@@ -75,6 +81,15 @@ export function CustomerSheet({ task, now, isFront, onServe, onSnooze, onPin, on
       </dl>
 
       {task.note && <p className="note">{task.note}</p>}
+
+      <div className="photo-section">
+        <div className="photo-head">
+          <strong>Fotos {photos.length > 0 && `(${photos.length})`}</strong>
+          <PhotoPicker onPick={onAddPhoto} compact />
+        </div>
+        <PhotoStrip photos={photos.map((p) => ({ key: p.id, blob: p.blob }))} onDelete={(id) => deletePhoto(id)} />
+      </div>
+
       {task.status !== 'erledigt' && <PatienceBar task={task} now={now} />}
 
       <div className="actions">

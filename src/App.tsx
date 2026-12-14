@@ -14,6 +14,9 @@ import {
 } from './data/tasks';
 import { isWaiting, sortQueue } from './domain/logic';
 import type { Task, TaskDraft } from './domain/types';
+import { addPhotos, type PendingPhoto } from './data/photos';
+import { PhotoPicker, PhotoStrip } from './photo/PhotoStrip';
+import { RedactEditor, type RedactResult } from './photo/RedactEditor';
 import { pickStable, theme } from './theme';
 import { CafeScreen, type LeaveEffect } from './ui/CafeScreen';
 import { CustomerSheet } from './ui/CustomerSheet';
@@ -30,6 +33,18 @@ type SheetState =
   | { type: 'detail'; id: string }
   | { type: 'snooze'; id: string }
   | null;
+
+type PhotoTarget = { kind: 'new' } | { kind: 'newPage' } | { kind: 'task'; taskId: string };
+
+interface NewCustomer {
+  photos: (PendingPhoto & { key: string })[];
+  initial?: Partial<TaskDraft>;
+  prefill?: Partial<TaskDraft>;
+  found: string[];
+  formKey: number;
+}
+
+const emptyNew = (): NewCustomer => ({ photos: [], found: [], formKey: Date.now() });
 
 /** Aktuelle Zeit, alle 30 s aktualisiert – Geduld und Rueckkehr haengen davon ab. */
 function useNow(intervalMs = 30_000): number {
@@ -56,7 +71,16 @@ export default function App() {
   const effectTimer = useRef<number | undefined>(undefined);
   const toastTimer = useRef<number | undefined>(undefined);
 
+  const [photoJob, setPhotoJob] = useState<{ file: File; target: PhotoTarget } | null>(null);
+  const [newCustomer, setNewCustomer] = useState<NewCustomer>(emptyNew);
+
   const tasks = useLiveQuery(() => db.tasks.toArray(), []);
+  const photoTaskIds = useLiveQuery(() => db.photos.orderBy('taskId').keys(), []);
+  const photoCounts = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const id of photoTaskIds ?? []) m.set(String(id), (m.get(String(id)) ?? 0) + 1);
+    return m;
+  }, [photoTaskIds]);
 
   // Zurueckkehrende Kunden wieder in die Schlange stellen
   useEffect(() => {
@@ -120,11 +144,56 @@ export default function App() {
   };
 
   const submitNew = async (d: TaskDraft) => {
+    const photos = newCustomer.photos;
     setSheet(null);
     setTab('cafe');
-    await createTask(d);
+    const task = await createTask(d, photos.length ? 'photo' : 'manual');
+    if (photos.length) await addPhotos(task.id, photos.map(({ blob, width, height }) => ({ blob, width, height })));
+    setNewCustomer(emptyNew());
     showToast('🚪 Ein neuer Kunde stellt sich an!');
   };
+
+  const onPhotoDone = async ({ photo, extraction }: RedactResult) => {
+    const job = photoJob;
+    setPhotoJob(null);
+    if (!job) return;
+    const item = { ...photo, key: `${Date.now()}` };
+    if (job.target.kind === 'task') {
+      await addPhotos(job.target.taskId, [photo]);
+      showToast('📷 Foto hinzugefügt');
+    } else if (job.target.kind === 'new') {
+      setNewCustomer({ photos: [item], initial: extraction?.draft, found: extraction?.found ?? [], formKey: Date.now() });
+      setSheet({ type: 'new' });
+    } else {
+      setNewCustomer((n) => ({
+        ...n,
+        photos: [...n.photos, item],
+        prefill: extraction?.draft,
+        found: [...new Set([...n.found, ...(extraction?.found ?? [])])],
+      }));
+    }
+  };
+
+  const newPhotoTop = (
+    <div className="photo-section">
+      {newCustomer.photos.length > 0 && newCustomer.found.length > 0 && (
+        <p className="found">🔍 Erkannt: {newCustomer.found.join(' · ')}. Bitte kurz prüfen.</p>
+      )}
+      {newCustomer.photos.length > 0 && newCustomer.found.length === 0 && (
+        <p className="found">Auf dem Foto wurde kein Text erkannt – bitte kurz eintippen.</p>
+      )}
+      <PhotoStrip
+        photos={newCustomer.photos.map((p) => ({ key: p.key, blob: p.blob }))}
+        onDelete={(key) => setNewCustomer((n) => ({ ...n, photos: n.photos.filter((p) => p.key !== key) }))}
+      />
+      <div className="photo-head">
+        <span className="muted small">
+          {newCustomer.photos.length ? 'Weitere Seite?' : 'Brief abfotografieren statt tippen:'}
+        </span>
+        <PhotoPicker onPick={(file) => setPhotoJob({ file, target: { kind: 'newPage' } })} compact />
+      </div>
+    </div>
+  );
 
   const submitEdit = async (id: string, d: TaskDraft) => {
     await updateTask(id, d);
@@ -163,7 +232,12 @@ export default function App() {
             onServe={serve}
             onSnooze={(t) => setSheet({ type: 'snooze', id: t.id })}
             onOpen={(t) => setSheet({ type: 'detail', id: t.id })}
-            onNew={() => setSheet({ type: 'new' })}
+            onNew={() => {
+              setNewCustomer(emptyNew());
+              setSheet({ type: 'new' });
+            }}
+            onCamera={(file) => setPhotoJob({ file, target: { kind: 'new' } })}
+            photoCounts={photoCounts}
           />
         ) : tab === 'dschungel' ? (
           <JungleScreen
@@ -203,12 +277,18 @@ export default function App() {
 
       {sheet?.type === 'new' && (
         <Sheet title="Neuer Kunde" onClose={() => setSheet(null)}>
-          <TaskForm onSubmit={submitNew} />
+          <TaskForm
+            key={newCustomer.formKey}
+            initial={newCustomer.initial}
+            prefill={newCustomer.prefill}
+            top={newPhotoTop}
+            onSubmit={submitNew}
+          />
         </Sheet>
       )}
       {sheet?.type === 'edit' && sheetTask && (
         <Sheet title="Bearbeiten" onClose={() => setSheet({ type: 'detail', id: sheetTask.id })}>
-          <TaskForm initial={sheetTask} onSubmit={(d) => submitEdit(sheetTask.id, d)} />
+          <TaskForm initial={sheetTask} isEdit onSubmit={(d) => submitEdit(sheetTask.id, d)} />
         </Sheet>
       )}
       {sheet?.type === 'detail' && sheetTask && (
@@ -230,6 +310,7 @@ export default function App() {
               showToast('↩ Kunde stellt sich wieder an');
             }}
             onEdit={() => setSheet({ type: 'edit', id: sheetTask.id })}
+            onAddPhoto={(file) => setPhotoJob({ file, target: { kind: 'task', taskId: sheetTask.id } })}
             onDelete={async () => {
               await deleteTask(sheetTask.id);
               setSheet(null);
@@ -237,6 +318,14 @@ export default function App() {
             }}
           />
         </Sheet>
+      )}
+      {photoJob && (
+        <RedactEditor
+          file={photoJob.file}
+          wantText={photoJob.target.kind !== 'task'}
+          onDone={onPhotoDone}
+          onCancel={() => setPhotoJob(null)}
+        />
       )}
       {sheet?.type === 'snooze' && sheetTask && (
         <Sheet title="Wegschicken – bis wann?" onClose={() => setSheet(null)}>
