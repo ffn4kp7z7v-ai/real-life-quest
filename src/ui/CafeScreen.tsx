@@ -51,7 +51,9 @@ export function gistOf(task: Task): string | undefined {
 export function speechLine(task: Task, now: number): string {
   if (task.seriesKey && task.dueAt) {
     const today = new Date(task.dueAt).toDateString() === new Date(now).toDateString();
-    return fill(today ? theme.regularLines.today : theme.regularLines.evening, { title: task.title });
+    const waste = task.title.endsWith('rausstellen');
+    const l = theme.regularLines;
+    return fill(waste ? (today ? l.today : l.evening) : today ? l.otherToday : l.otherEvening, { title: task.title });
   }
   if (task.returnedAt) return `${theme.returnedLine} ${task.title}.`;
   const m = mood(task, now);

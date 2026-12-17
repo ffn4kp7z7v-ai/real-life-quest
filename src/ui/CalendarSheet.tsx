@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { dayKey } from '../domain/logic';
 import { formatTime } from '../domain/format';
-import { pickupAt, itemsText, type Series } from '../domain/series';
+import { dueOf, occurrenceLabel, occurrencesOf, type Series } from '../domain/series';
 import type { Task } from '../domain/types';
 import { customerOf, theme } from '../theme';
 
@@ -47,10 +47,10 @@ export function buildEntries(tasks: Task[], series: Series[], now: number): Entr
     }
   }
   for (const s of series) {
-    for (const o of s.occurrences) {
-      const ts = pickupAt(o);
-      if (ts < now - 86400000 * 31 || s.dismissed.includes(o.date)) continue;
-      out.push({ ts, icon: theme.regular.emoji, text: itemsText(o.items), sub: s.name, seriesId: s.id });
+    for (const o of occurrencesOf(s, now - 86400000 * 31, now + 86400000 * 400)) {
+      const ts = dueOf(s, o);
+      if (s.dismissed.includes(`${s.id}|${o.date}`)) continue;
+      out.push({ ts, icon: customerOf(s.customerId).emoji, text: occurrenceLabel(s, o), sub: s.name, seriesId: s.id });
     }
   }
   return out.sort((a, b) => a.ts - b.ts);

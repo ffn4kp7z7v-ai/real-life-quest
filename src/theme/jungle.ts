@@ -23,6 +23,8 @@ export const jungleTheme: Theme = {
   regularLines: {
     evening: 'Morgen kommt die Müllabfuhr! {title}, bitte.',
     today: 'Heute ist Abfuhr! Schnell noch: {title}.',
+    otherEvening: 'Morgen ist es wieder so weit: {title}.',
+    otherToday: 'Heute wieder dran: {title}.',
   },
   kindIcons: {
     rechnung: '💶',

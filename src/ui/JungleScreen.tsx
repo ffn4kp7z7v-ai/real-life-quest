@@ -1,6 +1,6 @@
 import { formatDue, formatMoment } from '../domain/format';
 import type { Task } from '../domain/types';
-import { dayStart, itemsText, nextOccurrences, type Series } from '../domain/series';
+import { dayStart, occurrenceLabel, nextOccurrences, type Series } from '../domain/series';
 import { customerOf, theme } from '../theme';
 
 interface Props {
@@ -45,7 +45,7 @@ export function JungleScreen({ away, series, onOpenSeries, onAddSeries, now, onO
       )}
 
       <h3 className="section-title">🔁 Stammkunden</h3>
-      <p className="muted small light">Kommen regelmäßig wieder, z. B. am Abend vor der Müllabfuhr.</p>
+      <p className="muted small light">Kommen regelmäßig wieder – z. B. Müllabfuhr, Pflanzen gießen oder Miete.</p>
       <ul className="list">
         {series.map((s) => {
           const next = nextOccurrences(s, now, 1)[0];
@@ -57,7 +57,7 @@ export function JungleScreen({ away, series, onOpenSeries, onAddSeries, now, onO
                   <strong>{s.name}</strong>
                   <span className="muted small">
                     {next
-                      ? `nächster Termin ${new Date(dayStart(next.date)).toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' })}: ${itemsText(next.items)}`
+                      ? `nächster Termin ${new Date(dayStart(next.date)).toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' })}: ${occurrenceLabel(s, next)}`
                       : 'keine weiteren Termine'}
                   </span>
                 </span>

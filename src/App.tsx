@@ -18,12 +18,12 @@ import { addPhotos, type PendingPhoto } from './data/photos';
 import { PhotoPicker, PhotoStrip } from './photo/PhotoStrip';
 import { RedactEditor, type RedactResult } from './photo/RedactEditor';
 import { mergeExtractions, type Extraction } from './domain/extract';
-import { addSeries, deleteSeries, syncSeries } from './data/series';
+import { addCustomSeries, addSeries, deleteSeries, syncSeries } from './data/series';
 import { muell2027 } from './data/plans/muell-2027';
 import { AddSeriesSheet, SeriesSheet } from './ui/SeriesSheet';
 import { useSettings } from './data/settings';
 import { SettingsSheet } from './ui/SettingsSheet';
-import { pickStable, theme } from './theme';
+import { customerOf, pickStable, theme } from './theme';
 import { CafeScreen, type LeaveEffect } from './ui/CafeScreen';
 import { CustomerSheet } from './ui/CustomerSheet';
 import { JungleScreen } from './ui/JungleScreen';
@@ -100,8 +100,11 @@ export default function App() {
   useEffect(() => {
     (async () => {
       const n = await wakeReturned(now);
-      const { arrived } = await syncSeries(now);
-      if (arrived > 0) showToast(`${theme.regular.emoji} ${theme.regular.name} ist da: Müllabfuhr!`);
+      const { arrived, last } = await syncSeries(now);
+      if (arrived > 0 && last) {
+        const c = customerOf(last.customerId);
+        showToast(arrived > 1 ? `🛎 ${arrived} Stammkunden sind da!` : `${c.emoji} ${c.name} ist da: ${last.title}`);
+      }
       else if (n > 0) showToast(n === 1 ? '🐾 Ein Kunde ist aus dem Dschungel zurück!' : `🐾 ${n} Kunden sind zurück!`);
     })();
   }, [now]);
@@ -397,7 +400,14 @@ export default function App() {
       {sheet?.type === 'addSeries' && (
         <Sheet title="Stammkunde hinzufügen" onClose={() => setSheet(null)}>
           <AddSeriesSheet
-            onPick={async () => {
+            now={now}
+            onCreate={async (n) => {
+              const s = await addCustomSeries(n);
+              await syncSeries(Date.now());
+              setSheet({ type: 'series', id: s.id });
+              showToast(`${customerOf(s.customerId).emoji} „${n.title}“ ist jetzt Stammkunde!`);
+            }}
+            onPickPlan={async () => {
               const s = await addSeries(muell2027.name, muell2027.occurrences);
               await syncSeries(Date.now());
               setSheet({ type: 'series', id: s.id });

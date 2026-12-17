@@ -1243,6 +1243,52 @@ button {
   margin: 8px 0;
 }
 
+/* ---------- Stammkunde anlegen ---------- */
+.add-series .field { margin-top: 14px; }
+.add-series .field .chips { margin-top: 6px; }
+.add-series .chips { margin-top: 6px; }
+.add-src { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.add-src .plan-opt { margin: 4px 0; padding: 10px; gap: 8px; align-items: flex-start; }
+.add-src .plan-opt strong { display: block; font-size: 15px; }
+.add-src .list-text { min-width: 0; overflow-wrap: break-word; hyphens: auto; }
+.add-src .list-emoji { font-size: 24px; }
+.day-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 6px; }
+.month-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 6px; }
+.month-grid .day-btn:last-child { grid-column: span 3; }
+.day-btn {
+  border: 2px solid #e0d3b6;
+  background: #fff;
+  border-radius: 10px;
+  padding: 8px 0;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--c-ink);
+}
+.day-btn.on { border-color: var(--c-accent-dark); background: var(--c-accent); }
+.series-preview {
+  margin: 16px 0 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fff6dc;
+  border: 2px dashed #e0c98f;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ocr-progress {
+  position: relative;
+  height: 26px;
+  border-radius: 13px;
+  background: #efe4cc;
+  overflow: hidden;
+  margin-top: 6px;
+}
+.ocr-progress > div { position: absolute; inset: 0 auto 0 0; background: var(--c-accent); transition: width 0.3s; }
+.ocr-progress > span { position: relative; display: block; text-align: center; line-height: 26px; font-size: 13px; font-weight: 700; }
+.ocr-msg { background: #e8f4e0; border-radius: 10px; padding: 8px 10px; margin: 6px 0 0; }
+.series-animal { width: 56px; height: 84px; flex: none; }
+.btn:disabled { opacity: 0.45; }
+
 /* ---------- Einstellungen ---------- */
 .topbar-right {
   display: flex;

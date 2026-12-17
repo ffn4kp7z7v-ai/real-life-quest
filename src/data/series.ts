@@ -1,4 +1,5 @@
-import { appearAt, expiresAt, occurrenceTitle, pickupAt, type Occurrence, type Series } from '../domain/series';
+import { DAY } from '../domain/logic';
+import { appearAt, dueOf, expiresAt, occurrencesOf, occurrenceTitle, type Occurrence, type Rule, type Series } from '../domain/series';
 import type { Task } from '../domain/types';
 import { theme } from '../theme';
 import { db } from './db';
@@ -8,12 +9,37 @@ function newId(): string {
 }
 
 export async function addSeries(name: string, occurrences: Occurrence[], remindHour = 18): Promise<Series> {
+  return saveSeries({ name, occurrences, remindHour, customerId: theme.regular.id });
+}
+
+/** Eigener Stammkunde: mit Regel (z. B. jeden Mittwoch) oder festen Terminen */
+export async function addCustomSeries(opts: {
+  title: string;
+  rule?: Rule;
+  dates?: string[];
+  timing: 'vortag' | 'tag';
+  remindHour: number;
+}): Promise<Series> {
+  // jeder eigene Stammkunde bekommt ein eigenes Tier
+  const used = new Set((await db.series.toArray()).map((s) => s.customerId));
+  const pool = theme.customers.filter((c) => !used.has(c.id));
+  const pick = (pool.length ? pool : theme.customers)[Math.floor(Math.random() * (pool.length || theme.customers.length))];
+  return saveSeries({
+    name: opts.title,
+    title: opts.title,
+    rule: opts.rule,
+    occurrences: (opts.dates ?? []).map((date) => ({ date, items: [] })),
+    timing: opts.timing,
+    remindHour: opts.remindHour,
+    customerId: pick.id,
+  });
+}
+
+async function saveSeries(p: Omit<Series, 'id' | 'dismissed' | 'createdAt'>): Promise<Series> {
   const s: Series = {
+    ...p,
     id: newId(),
-    name,
-    occurrences: [...occurrences].sort((a, b) => a.date.localeCompare(b.date)),
-    remindHour,
-    customerId: theme.regular.id,
+    occurrences: [...p.occurrences].sort((a, b) => a.date.localeCompare(b.date)),
     dismissed: [],
     createdAt: Date.now(),
   };
@@ -31,6 +57,8 @@ export async function deleteSeries(id: string): Promise<void> {
 
 export interface SyncResult {
   arrived: number;
+  /** wer zuletzt angekommen ist (fuer die Meldung) */
+  last?: { customerId: string; title: string };
   missed: number;
 }
 
@@ -40,6 +68,7 @@ export interface SyncResult {
  */
 export async function syncSeries(now = Date.now()): Promise<SyncResult> {
   let arrived = 0;
+  let last: SyncResult['last'];
   let missed = 0;
   await db.transaction('rw', db.series, db.tasks, async () => {
     // 1. Verpasste Termine leise entfernen
@@ -52,17 +81,17 @@ export async function syncSeries(now = Date.now()): Promise<SyncResult> {
     }
     // 2. Neue Termine ab Vorabend anstellen
     for (const s of await db.series.toArray()) {
-      for (const o of s.occurrences) {
-        if (appearAt(o, s.remindHour) > now || expiresAt(o) <= now) continue;
+      for (const o of occurrencesOf(s, now - 2 * DAY, now + 2 * DAY)) {
+        if (appearAt(s, o) > now || expiresAt(s, o) <= now) continue;
         const key = `${s.id}|${o.date}`;
         if (s.dismissed.includes(key)) continue;
         if (await db.tasks.where('seriesKey').equals(key).count()) continue;
         const task: Task = {
           id: newId(),
-          title: occurrenceTitle(o),
+          title: occurrenceTitle(s, o),
           kind: 'termin',
           effort: 'klein',
-          dueAt: pickupAt(o),
+          dueAt: dueOf(s, o),
           note: o.shifted ? `${s.name} – Achtung: Feiertagsverschiebung` : s.name,
           status: 'wartet',
           createdAt: now,
@@ -71,12 +100,13 @@ export async function syncSeries(now = Date.now()): Promise<SyncResult> {
           customerId: s.customerId,
           source: 'series',
           seriesKey: key,
-          expiresAt: expiresAt(o),
+          expiresAt: expiresAt(s, o),
         };
         await db.tasks.add(task);
         arrived++;
+        last = { customerId: s.customerId, title: occurrenceTitle(s, o) };
       }
     }
   });
-  return { arrived, missed };
+  return { arrived, missed, last };
 }

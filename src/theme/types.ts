@@ -15,7 +15,7 @@ export interface Theme {
   customers: Customer[];
   /** Figur fuer Stammkunden (wiederkehrende Termine) */
   regular: Customer;
-  regularLines: { evening: string; today: string };
+  regularLines: { evening: string; today: string; otherEvening: string; otherToday: string };
     /** Symbol je Art der Aufgabe */
   kindIcons: Record<TaskKind, string>;
   kindLabels: Record<TaskKind, string>;
