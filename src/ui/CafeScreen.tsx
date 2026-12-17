@@ -359,13 +359,13 @@ export function CafeScreen(props: Props) {
 
 /** Platz in der Schlange: vorne gross, hinten kleiner und weiter weg */
 const SLOTS = [
-  // vorne: direkt am Fenster, unten vom Tresen angeschnitten
-  { x: 44, y: -26, size: 210 },
-  // dahinter die Schlange: jeder etwas kleiner, weiter hinten, schaut seitlich hervor
-  { x: 73, y: 3, size: 124 },
-  { x: 88, y: 10, size: 100 },
-  { x: 98, y: 15, size: 84 },
-  { x: 106, y: 19, size: 70 },
+  // vorne: ganz zu sehen, steht direkt am Fenster
+  { x: 34, y: 2, size: 178 },
+  // dahinter die Schlange: jeder etwas kleiner und weiter hinten, aber ganz im Fenster
+  { x: 60, y: 7, size: 132 },
+  { x: 73, y: 11, size: 110 },
+  { x: 83, y: 14, size: 92 },
+  { x: 90, y: 17, size: 78 },
 ]
 const MAX_VISIBLE = SLOTS.length;
 
