@@ -1826,11 +1826,28 @@ button {
 .letter-head { border-bottom: 1px dashed #e5dcc8; padding-bottom: 6px; margin-bottom: 8px; overflow-wrap: anywhere; }
 .letter-body { white-space: pre-wrap; font-family: inherit; margin: 0; line-height: 1.4; }
 .btn-cancel-abo { background: #fde8e4; color: #a3261a; }
-.counter.three { gap: 6px; }
-.counter.three .btn { padding-left: 4px; padding-right: 4px; font-size: 14.5px; white-space: nowrap; }
-.counter.three .btn-snooze { flex: 0.8; }
-.counter.three .btn-cancel-abo { flex: 1.35; }
 a.btn { display: flex; align-items: center; justify-content: center; text-decoration: none; box-sizing: border-box; }
 /* Deko am Fenster darf Kunden nicht verdecken (ausser beim Einrichten) */
 .cafe:not(.editing) .place.z-fenster,
 .cafe:not(.editing) .place.z-fenster .deco-item { pointer-events: none; }
+/* Abo-Kunde: Sprechblase mit Kuendigen-Knopf */
+.bubble.pop.has-abo { top: 6px; }
+.bubble.has-abo .bubble-body { padding-bottom: 2px; gap: 5px; }
+.bubble.has-abo .bubble-body > p:first-of-type { font-size: 15px; line-height: 1.3; }
+.bubble-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 12px 10px; }
+.bubble-foot .bubble-more { border: 0; background: none; font: inherit; font-weight: 800; font-size: 13px; color: #2f8f46; }
+.bubble-cancel {
+  border: 0;
+  border-radius: 10px;
+  padding: 7px 12px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  background: #fde8e4;
+  color: #a3261a;
+}
+.bubble-cancel, .bubble-foot .bubble-more { white-space: nowrap; }
+.bubble .bubble-foot .bubble-cancel { font-size: 13px; padding: 6px 10px; }
+.bubble .bubble-foot .bubble-more { font-size: 13px; padding: 0; }
+.bubble.has-abo .bubble-body { gap: 4px; }
+.bubble .bubble-foot .bubble-cancel { width: 100%; }

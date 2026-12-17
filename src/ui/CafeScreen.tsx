@@ -333,6 +333,7 @@ export function CafeScreen(props: Props) {
                 photos={photoCounts.get(selectedTask.id) ?? 0}
                 arrowX={slotOf(queue.indexOf(selectedTask)).x}
                 onOpen={() => onOpen(selectedTask)}
+                onCancelAbo={cancelable(selectedTask) ? () => onCancelAbo(cancelable(selectedTask)!) : undefined}
                 onClose={() => setSelected(null)}
               />
             )}
@@ -343,18 +344,13 @@ export function CafeScreen(props: Props) {
           {['s1', 's2', 's3', 's4'].map((id) => place(id))}
         </div>
         {front && !effect && !editing && (
-          <div className={`counter${cancelable(front) ? ' three' : ''}`}>
+          <div className="counter">
             <button className="btn btn-serve" onClick={() => onServe(front)}>
               ✓ Bedienen
             </button>
             <button className="btn btn-snooze" onClick={() => onSnooze(front)}>
-              {theme.away.icon} {cancelable(front) ? 'Später' : 'Wegschicken'}
+              {theme.away.icon} Wegschicken
             </button>
-            {cancelable(front) && (
-              <button className="btn btn-cancel-abo" onClick={() => onCancelAbo(cancelable(front)!)}>
-                ✂️ Abo kündigen
-              </button>
-            )}
           </div>
         )}
       </div>
@@ -422,19 +418,20 @@ function Crowd({ queue, now, hideFront, selected, onSelect }: {
   );
 }
 
-function Bubble({ task, now, photos, arrowX, onOpen, onClose }: {
+function Bubble({ task, now, photos, arrowX, onOpen, onCancelAbo, onClose }: {
   task: Task;
   now: number;
   photos: number;
   arrowX: number;
   onOpen: () => void;
+  onCancelAbo?: () => void;
   onClose: () => void;
 }) {
   const c = customerOf(task.customerId);
   const m = mood(task, now);
   const gist = gistOf(task);
   return (
-    <div className="bubble pop" style={{ ['--arrow-x' as string]: `${Math.min(88, Math.max(12, arrowX))}%` }}>
+    <div className={`bubble pop${onCancelAbo ? ' has-abo' : ''}`} style={{ ['--arrow-x' as string]: `${Math.min(88, Math.max(12, arrowX))}%` }}>
       <button className="bubble-close" onClick={onClose} aria-label="Schließen">
         ×
       </button>
@@ -455,6 +452,13 @@ function Bubble({ task, now, photos, arrowX, onOpen, onClose }: {
         <PatienceBar task={task} now={now} />
         <span className="bubble-more">Details ›</span>
       </button>
+      {onCancelAbo && (
+        <div className="bubble-foot">
+          <button className="bubble-cancel" onClick={onCancelAbo}>
+            ✂️ Abo kündigen
+          </button>
+        </div>
+      )}
     </div>
   );
 }

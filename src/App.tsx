@@ -436,7 +436,7 @@ export default function App() {
           customerId: sid ? (seriesList.find((x) => x.id === sid)?.customerId ?? tutCustomer(2)) : tutCustomer(2),
           text: (
             <>
-              Eingetragen! Wenn ich komme, hab ich einen Knopf dabei: <b>✂️ Abo kündigen</b>. Dann schreibe ich die Kündigung
+              Eingetragen! Ich komme am Abend vor jeder Abbuchung. Tippst du mich an, hab ich einen Knopf dabei: <b>✂️ Abo kündigen</b>. Dann schreibe ich die Kündigung
               für dich – du schickst sie nur noch ab. Schau's dir an (es wird nichts verschickt):
             </>
           ),
