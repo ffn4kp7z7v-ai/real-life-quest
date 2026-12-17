@@ -73,12 +73,12 @@ export const jungleTheme: Theme = {
   returnedLine: 'Bin zurück aus dem Dschungel!',
   emptyQueue: {
     titles: {
-      tag: '🌴 Alles erledigt – genieß den Ausblick',
-      morgen: '🌅 Alles erledigt – genieß den Sonnenaufgang',
-      abend: '🌇 Alles erledigt – genieß den Sonnenuntergang',
-      nacht: '✨ Alles erledigt – genieß den Sternenhimmel',
+      tag: 'Genieß die Aussicht',
+      morgen: 'Genieß den Sonnenaufgang',
+      abend: 'Genieß den Sonnenuntergang',
+      nacht: 'Genieß die Sterne',
     },
-    text: 'Neue Aufgabe? ＋ oder 📷',
+    text: 'Alles erledigt',
   },
   awayPlace: 'im Dschungel',
   decorations: ['🌿', '🌴', '🍃', '🌺', '🌱', '🍃'],

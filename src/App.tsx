@@ -12,7 +12,7 @@ import {
   updateTask,
   wakeReturned,
 } from './data/tasks';
-import { isWaiting, sortQueue } from './domain/logic';
+import { DAY, isWaiting, sortQueue } from './domain/logic';
 import type { Task, TaskDraft } from './domain/types';
 import { addPhotos, type PendingPhoto } from './data/photos';
 import { PhotoPicker, PhotoStrip } from './photo/PhotoStrip';
@@ -31,6 +31,7 @@ import { KasseScreen } from './ui/KasseScreen';
 import { Sheet } from './ui/Sheet';
 import { SnoozeSheet } from './ui/SnoozeSheet';
 import { TaskForm } from './ui/TaskForm';
+import { CalendarSheet, buildEntries } from './ui/CalendarSheet';
 
 type Tab = 'cafe' | 'dschungel' | 'kasse';
 type SheetState =
@@ -41,6 +42,7 @@ type SheetState =
   | { type: 'series'; id: string }
   | { type: 'addSeries' }
   | { type: 'settings' }
+  | { type: 'calendar' }
   | null;
 
 type PhotoTarget = { kind: 'new' } | { kind: 'newPage' } | { kind: 'task'; taskId: string };
@@ -111,6 +113,12 @@ export default function App() {
       done: all.filter((t) => t.status === 'erledigt'),
     };
   }, [tasks, now]);
+
+  // Fuer den Tischkalender: Ueberfaelliges und Termine der naechsten 7 Tage
+  const soon = useMemo(
+    () => buildEntries(tasks ?? [], seriesList, now).filter((e) => e.overdue || (e.ts > now && e.ts < now + 7 * DAY)).length,
+    [tasks, seriesList, now],
+  );
 
   const coins = done.reduce((s, t) => s + (t.coinsEarned ?? 0), 0);
 
@@ -229,7 +237,8 @@ export default function App() {
         </div>
         <div className="topbar-right">
           <div className="coins" aria-label={`${coins} ${theme.currency.name}`}>
-            {theme.currency.emoji} {coins}
+            <span className="coins-icon">{theme.currency.emoji}</span>
+            <span className="coins-num">{coins}</span>
           </div>
           <button className="gear" onClick={() => setSheet({ type: 'settings' })} aria-label="Einstellungen">
             ⚙️
@@ -254,6 +263,8 @@ export default function App() {
             }}
             onCamera={(file) => setPhotoJob({ file, target: { kind: 'new' } })}
             photoCounts={photoCounts}
+            onCalendar={() => setSheet({ type: 'calendar' })}
+            soon={soon}
             buttonSide={settings.buttonSide}
           />
         ) : tab === 'dschungel' ? (
@@ -335,6 +346,17 @@ export default function App() {
               setSheet(null);
               showToast('🗑 Gelöscht');
             }}
+          />
+        </Sheet>
+      )}
+      {sheet?.type === 'calendar' && (
+        <Sheet title="Kalender" onClose={() => setSheet(null)}>
+          <CalendarSheet
+            tasks={tasks ?? []}
+            series={seriesList}
+            now={now}
+            onOpenTask={(id) => setSheet({ type: 'detail', id })}
+            onOpenSeries={(id) => setSheet({ type: 'series', id })}
           />
         </Sheet>
       )}

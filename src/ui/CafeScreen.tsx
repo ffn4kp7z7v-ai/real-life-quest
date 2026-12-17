@@ -26,6 +26,9 @@ interface Props {
   onNew: () => void;
   onCamera: (file: File) => void;
   photoCounts: Map<string, number>;
+  onCalendar: () => void;
+  /** Termine in den naechsten 7 Tagen (fuer den Tischkalender) */
+  soon: number;
   buttonSide: 'right' | 'left';
 }
 
@@ -46,7 +49,7 @@ export function speechLine(task: Task, now: number): string {
   return fill(pickStable(theme.moodLines[m], task.id), { title: task.title });
 }
 
-export function CafeScreen({ queue, now, effect, onServe, onSnooze, onOpen, onNew, onCamera, photoCounts, buttonSide }: Props) {
+export function CafeScreen({ queue, now, effect, onServe, onSnooze, onOpen, onNew, onCamera, photoCounts, onCalendar, soon, buttonSide }: Props) {
   const [front, ...rest] = queue;
   const phase = phaseAt(new Date(now));
 
@@ -77,9 +80,9 @@ export function CafeScreen({ queue, now, effect, onServe, onSnooze, onOpen, onNe
           {effect ? null : front ? (
             <FrontCustomer key={front.id} task={front} now={now} photos={photoCounts.get(front.id) ?? 0} onOpen={() => onOpen(front)} />
           ) : (
-            <div className="empty">
+            <div className="hang-sign" role="status">
+              <span className="hang-small">{theme.emptyQueue.text}</span>
               <strong>{theme.emptyQueue.titles[phase]}</strong>
-              <span>{theme.emptyQueue.text}</span>
             </div>
           )}
         </div>
@@ -116,14 +119,20 @@ export function CafeScreen({ queue, now, effect, onServe, onSnooze, onOpen, onNe
         )}
       </div>
 
-      <section className="queue-section">
-        <div className="queue-head">
-          <h3>Warteschlange</h3>
-          <span className="pill">{rest.length} warten noch</span>
+      <section className="sales-table" aria-label="Verkaufstisch">
+        <div className="table-items">
+          <button className="desk-cal" onClick={onCalendar} aria-label="Kalender öffnen">
+            <span className="desk-cal-rings" aria-hidden="true" />
+            <span className="desk-cal-month">{new Date(now).toLocaleDateString('de-DE', { month: 'short' }).replace('.', '')}</span>
+            <span className="desk-cal-day">{new Date(now).getDate()}</span>
+            {soon > 0 && <span className="desk-cal-badge">{soon}</span>}
+          </button>
+          <div className="note-slip" aria-label={`${rest.length} warten noch`}>
+            <span className="note-big">{rest.length}</span>
+            <span>{rest.length === 1 ? 'wartet noch' : 'warten noch'}</span>
+          </div>
         </div>
-        {rest.length === 0 ? (
-          <p className="muted small">Niemand sonst in der Schlange.</p>
-        ) : (
+        {rest.length > 0 && (
           <ol className="queue">
             {rest.map((t) => (
               <li key={t.id}>
