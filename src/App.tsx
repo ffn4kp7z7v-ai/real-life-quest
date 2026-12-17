@@ -32,7 +32,6 @@ import { Sheet } from './ui/Sheet';
 import { SnoozeSheet } from './ui/SnoozeSheet';
 import { TaskForm } from './ui/TaskForm';
 import { CalendarSheet, buildEntries } from './ui/CalendarSheet';
-import { CoinJar } from './ui/scene/CoinJar';
 
 type Tab = 'cafe' | 'dschungel' | 'kasse';
 type SheetState =
@@ -237,7 +236,6 @@ export default function App() {
           <span className="sign-name">{theme.shopName}</span>
         </div>
         <div className="topbar-right">
-          <CoinJar coins={coins} />
           <button className="gear" onClick={() => setSheet({ type: 'settings' })} aria-label="Einstellungen">
             ⚙️
           </button>
@@ -263,6 +261,7 @@ export default function App() {
             photoCounts={photoCounts}
             onCalendar={() => setSheet({ type: 'calendar' })}
             soon={soon}
+            coins={coins}
             buttonSide={settings.buttonSide}
           />
         ) : tab === 'dschungel' ? (

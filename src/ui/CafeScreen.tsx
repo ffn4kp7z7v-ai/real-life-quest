@@ -7,6 +7,8 @@ import { PatienceBar } from './PatienceBar';
 import { BeachView } from './scene/BeachView';
 import { Roof } from './scene/Roof';
 import { phaseAt } from './scene/daytime';
+import { CoinJar } from './scene/CoinJar';
+import { DeskCalendar } from './scene/DeskCalendar';
 
 export interface LeaveEffect {
   key: number;
@@ -30,6 +32,7 @@ interface Props {
   onCalendar: () => void;
   /** Termine in den naechsten 7 Tagen (fuer den Tischkalender) */
   soon: number;
+  coins: number;
   buttonSide: 'right' | 'left';
 }
 
@@ -50,7 +53,7 @@ export function speechLine(task: Task, now: number): string {
   return fill(pickStable(theme.moodLines[m], task.id), { title: task.title });
 }
 
-export function CafeScreen({ queue, now, effect, onServe, onSnooze, onOpen, onNew, onCamera, photoCounts, onCalendar, soon, buttonSide }: Props) {
+export function CafeScreen({ queue, now, effect, onServe, onSnooze, onOpen, onNew, onCamera, photoCounts, onCalendar, soon, coins, buttonSide }: Props) {
   const [front, ...rest] = queue;
   const phase = phaseAt(new Date(now));
   // Sprechblase erst nach Antippen einer Figur
@@ -145,11 +148,10 @@ export function CafeScreen({ queue, now, effect, onServe, onSnooze, onOpen, onNe
       <section className="sales-table" aria-label="Verkaufstisch">
         <div className="table-items">
           <button className="desk-cal" onClick={onCalendar} aria-label="Kalender öffnen">
-            <span className="desk-cal-rings" aria-hidden="true" />
-            <span className="desk-cal-month">{new Date(now).toLocaleDateString('de-DE', { month: 'short' }).replace('.', '')}</span>
-            <span className="desk-cal-day">{new Date(now).getDate()}</span>
+            <DeskCalendar now={now} />
             {soon > 0 && <span className="desk-cal-badge">{soon}</span>}
           </button>
+          <CoinJar coins={coins} />
           <div className="note-slip" aria-label={`${rest.length} warten noch`}>
             <span className="note-big">{rest.length}</span>
             <span>{rest.length === 1 ? 'wartet noch' : 'warten noch'}</span>
@@ -184,11 +186,12 @@ export function CafeScreen({ queue, now, effect, onServe, onSnooze, onOpen, onNe
 
 /** Platz in der Schlange: vorne gross, hinten kleiner und weiter weg */
 const SLOTS = [
-  { x: 30, y: 5, size: 86 },
-  { x: 61, y: 15, size: 56 },
-  { x: 75, y: 20, size: 45 },
-  { x: 86, y: 24, size: 37 },
-  { x: 95, y: 27, size: 32 },
+  // vorne: direkt am Fenster, unten vom Tresen angeschnitten
+  { x: 44, y: -8, size: 124 },
+  // dahinter die Schlange am Strand
+  { x: 80, y: 16, size: 54 },
+  { x: 93, y: 22, size: 42 },
+  { x: 11, y: 21, size: 40 },
 ];
 const MAX_VISIBLE = SLOTS.length;
 
