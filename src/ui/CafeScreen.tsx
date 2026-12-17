@@ -224,8 +224,11 @@ function Crowd({ queue, now, hideFront, selected, onSelect }: {
             aria-label={`${c.name}: ${t.title}`}
           >
             <span className="figure-emoji">{c.emoji}</span>
-            {i === 0 && <span className="figure-mood">{theme.moodEmoji[m]}</span>}
-            {i === 0 && !selected && <span className="figure-hint">💬</span>}
+            {i === 0 && !selected && (
+              <span className="figure-tag" aria-hidden="true">
+                {theme.moodEmoji[m]}
+              </span>
+            )}
           </button>
         );
       })}

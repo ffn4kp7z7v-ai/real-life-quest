@@ -1309,15 +1309,32 @@ button {
 .figure.mood-ungeduldig .figure-emoji { animation: tap 0.6s ease-in-out infinite; }
 .figure.mood-grummelig .figure-emoji { animation: shake 0.5s ease-in-out infinite; }
 .figure.is-selected .figure-emoji { filter: drop-shadow(0 0 6px #fff) drop-shadow(0 5px 3px rgba(0, 0, 0, 0.28)); }
-.figure-mood { position: absolute; right: -0.18em; top: -0.08em; font-size: 0.32em; }
-.figure-hint {
+/* kleine Sprechblase ueber dem Kopf: Stimmung + "antippen" */
+.figure-tag {
   position: absolute;
-  left: -0.12em;
-  top: -0.14em;
-  font-size: 0.28em;
+  left: 50%;
+  bottom: 100%;
+  translate: -50% 0;
+  margin-bottom: 0.02em;
+  font-size: 0.24em;
+  line-height: 1;
+  padding: 0.22em 0.3em;
+  background: #fff;
+  border-radius: 999px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
   animation: hint 2.2s ease-in-out infinite;
 }
-@keyframes hint { 0%, 100% { opacity: 0.4; scale: 0.9; } 50% { opacity: 1; scale: 1.08; } }
+.figure-tag::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  margin-left: -0.18em;
+  border: 0.18em solid transparent;
+  border-top-color: #fff;
+  border-bottom: 0;
+}
+@keyframes hint { 0%, 100% { translate: -50% 0; } 50% { translate: -50% -4px; } }
 .crowd-more {
   position: absolute;
   translate: -50% 0;
