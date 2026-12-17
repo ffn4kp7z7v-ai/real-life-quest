@@ -2,7 +2,20 @@ import type { Theme } from './types';
 
 export const jungleTheme: Theme = {
   id: 'jungle-cafe',
+  scene: 'jungle',
   shopName: 'Dschungel-Café',
+  shopIn: 'im Dschungel-Café',
+  signIcon: '🌿',
+  shopTab: { label: 'Café', icon: '☕' },
+  pitch: 'Strandbar mit Meerblick, Tiere aus dem Regenwald.',
+  away: {
+    tab: 'Dschungel',
+    tabIcon: '🌴',
+    title: 'Im Dschungel',
+    go: 'geht solange in den Dschungel',
+    toast: '🌿 Ab in den Dschungel!',
+    icon: '🌿',
+  },
   tagline: 'Frisch gepresst & fristgerecht',
   currency: { name: 'Münzen', emoji: '🪙' },
   customers: [

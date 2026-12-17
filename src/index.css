@@ -73,7 +73,7 @@ button {
   align-items: center;
   justify-content: space-between;
   padding: calc(env(safe-area-inset-top) + 10px) 14px 10px;
-  background: linear-gradient(180deg, var(--c-bg), rgba(23, 63, 38, 0.85));
+  background: linear-gradient(180deg, var(--c-bg), color-mix(in srgb, var(--c-bg) 85%, transparent));
   backdrop-filter: blur(6px);
 }
 
@@ -90,7 +90,6 @@ button {
   letter-spacing: 0.3px;
   font-size: 18px;
 }
-.sign-name::before { content: '🌿 '; }
 
 .coins {
   /* kleines Holzschild statt Pille */
@@ -421,12 +420,12 @@ button {
 /* Holzschild, das bei leerer Schlange vom Dach haengt */
 .hang-sign {
   align-self: flex-start;
-  margin-top: 34px;
+  margin-top: 30px;
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 6px 16px 7px;
+  padding: 4px 11px 5px;
   border-radius: 7px;
   background:
     repeating-linear-gradient(180deg, rgba(0, 0, 0, 0) 0 8px, rgba(60, 30, 10, 0.16) 8px 9px),
@@ -434,11 +433,11 @@ button {
   color: #fff4dc;
   text-shadow: 0 1px 0 rgba(60, 30, 10, 0.6);
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 -2px 0 rgba(60, 30, 10, 0.3);
-  transform-origin: 50% -34px;
+  transform-origin: 50% -30px;
   animation: sign-swing 6s ease-in-out infinite;
 }
-.hang-sign strong { font-family: var(--hand); font-size: 24px; font-weight: 700; line-height: 1.05; }
-.hang-small { font-family: var(--hand); font-size: 15px; text-transform: none !important; letter-spacing: 0 !important; font-weight: 700; opacity: 0.85; text-transform: uppercase; letter-spacing: 1px; }
+.hang-sign strong { font-family: var(--hand); font-size: 19px; font-weight: 700; line-height: 1.05; }
+.hang-small { font-family: var(--hand); font-size: 12.5px; text-transform: none !important; letter-spacing: 0 !important; font-weight: 700; opacity: 0.85; text-transform: uppercase; letter-spacing: 1px; }
 /* Seile zum Dach */
 .hang-sign::before, .hang-sign::after {
   content: '';
@@ -1569,3 +1568,140 @@ button {
 .waiting-info { flex: none; width: 34px; border: 0; border-radius: 10px; background: #efe4cc; font-size: 22px; font-weight: 800; color: var(--c-ink); }
 /* Fensterbank liegt vor dem Fenster (Toepfe vor grossen Pflanzen) */
 .counter-pole { z-index: 6; }
+
+/* ---------- Ladenschild oben: antippen = Laden wählen ---------- */
+.sign { border: 0; display: flex; align-items: center; gap: 8px; color: inherit; -webkit-tap-highlight-color: transparent; }
+.sign-more { color: var(--c-cream); opacity: 0.75; font-size: 13px; }
+
+/* ---------- Laden wählen ---------- */
+.theme-pick { display: flex; flex-direction: column; gap: 14px; }
+.theme-card {
+  display: flex;
+  flex-direction: column;
+  border: 3px solid transparent;
+  border-radius: 18px;
+  overflow: hidden;
+  padding: 0;
+  background: #fff;
+  text-align: left;
+  color: var(--c-ink);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+}
+.theme-card.is-current { border-color: var(--c-accent); }
+.theme-view { position: relative; display: block; height: 150px; overflow: hidden; }
+.theme-view .beach { position: absolute; left: 0; right: 0; bottom: -84px; width: 100%; height: auto; }
+.theme-chars { position: absolute; left: 0; right: 0; bottom: 4px; display: flex; justify-content: center; align-items: flex-end; gap: 2px; }
+.theme-char { height: 92px; width: auto; }
+.theme-char:nth-child(2) { height: 78px; }
+.theme-char:nth-child(3) { height: 70px; }
+.theme-text { display: flex; flex-direction: column; gap: 3px; padding: 10px 14px 12px; position: relative; }
+.theme-text strong { font-size: 18px; }
+.theme-names { color: #7a6a55; }
+.theme-badge { position: absolute; top: -14px; right: 12px; background: var(--c-accent); color: #2b1a00; font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 999px; }
+.theme-card.scene-cyber .theme-text { background: #15112a; color: #e9e4ff; }
+.theme-card.scene-cyber .theme-names { color: #9a8fd0; }
+.theme-card.scene-city .theme-text { background: #f3f1ec; }
+
+/* ---------- Animationen der neuen Kulissen ---------- */
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+.blink { animation: blink 1.6s ease-in-out infinite; }
+@keyframes tram { 0% { translate: 0 0; } 45%, 100% { translate: 480px 0; } }
+.beach .tram { animation: tram 28s linear infinite; }
+@keyframes rain { from { translate: 0 -40px; } to { translate: -12px 340px; } }
+.beach .rain path { animation: rain 1.1s linear infinite; }
+.neon-text { filter: drop-shadow(0 0 2px currentColor); }
+@keyframes flicker { 0%, 100% { opacity: 1; } 92% { opacity: 1; } 93% { opacity: 0.3; } 95% { opacity: 1; } 97% { opacity: 0.5; } }
+.flicker { animation: flicker 5s linear infinite; }
+@keyframes hover { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
+.hover { animation: hover 2.4s ease-in-out infinite; }
+@keyframes rotor { 0%, 100% { scale: 1 1; } 50% { scale: 0.4 1; } }
+.rotor { animation: rotor 0.18s linear infinite; transform-box: fill-box; transform-origin: center; }
+.neon-tube { filter: drop-shadow(0 0 3px currentColor); }
+.star { animation: twinkle 3s ease-in-out infinite; }
+
+/* ---------- Neon-Bar (Cyberpunk) ---------- */
+.scene-cyber .deco span { color: #3ef2ff; text-shadow: 0 0 8px #3ef2ff; opacity: 0.4; }
+.scene-cyber .sign {
+  background: #120d22;
+  border: 2px solid #ff3ec8;
+  box-shadow: 0 0 10px rgba(255, 62, 200, 0.6), inset 0 0 8px rgba(255, 62, 200, 0.35);
+  rotate: 0deg;
+}
+.scene-cyber .sign-name { color: #ffd6f2; text-shadow: 0 0 6px #ff3ec8, 0 0 12px #ff3ec8; }
+.scene-cyber .shop-window {
+  background:
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0) 0 58px, rgba(62, 242, 255, 0.08) 58px 60px),
+    repeating-linear-gradient(180deg, #2a2638 0 44px, #1c1928 44px 46px),
+    #232030;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.5), inset 0 0 0 2px #3a3550, inset 0 30px 30px -10px rgba(0, 0, 0, 0.5);
+}
+.scene-cyber .window-inner {
+  border: 6px solid #4a4f5e;
+  border-image: none;
+  box-shadow: 0 0 0 2px #3ef2ff, 0 0 14px rgba(62, 242, 255, 0.7), inset 0 6px 12px rgba(0, 0, 0, 0.4);
+  background: #0d0a1c;
+}
+.scene-cyber .counter-pole {
+  background: linear-gradient(180deg, #8a93a3, #4a5160 60%, #2a2f38);
+  box-shadow: 0 0 0 1px #2a2f38, 0 3px 0 #ff3ec8, 0 6px 12px rgba(255, 62, 200, 0.45);
+}
+.scene-cyber .sales-table {
+  background:
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0) 0 58px, rgba(255, 255, 255, 0.04) 58px 60px),
+    linear-gradient(180deg, #34303f, #221f2c);
+  box-shadow: inset 0 2px 0 #3ef2ff, 0 0 12px rgba(62, 242, 255, 0.35), 0 10px 0 #15131c, 0 14px 14px rgba(0, 0, 0, 0.45);
+}
+.scene-cyber .hang-sign {
+  background: #120d22;
+  border: 2px solid #3ef2ff;
+  color: #d6fbff;
+  text-shadow: 0 0 5px #3ef2ff, 0 0 10px #3ef2ff;
+  box-shadow: 0 0 10px rgba(62, 242, 255, 0.6);
+}
+.scene-cyber .hang-sign::before, .scene-cyber .hang-sign::after { background: #6a7080; }
+.scene-cyber .tabbar { background: #15121f; box-shadow: 0 -2px 0 #ff3ec8, 0 -4px 14px rgba(255, 62, 200, 0.35); }
+.scene-cyber .btn-snooze { background: #2a2140; color: #d6fbff; }
+.scene-cyber .side-rail .round-btn.cam { background: #1c1830; box-shadow: 0 0 0 2px #3ef2ff, 0 4px 0 #0d0a1c; }
+
+/* ---------- Grossstadt-Kiosk ---------- */
+.scene-city .sign {
+  background: #1f4e8c;
+  border: 3px solid #f3f1ec;
+  box-shadow: 0 0 0 2px #1f4e8c, 0 3px 0 2px rgba(0, 0, 0, 0.3);
+  border-radius: 6px;
+  rotate: 0deg;
+}
+.scene-city .sign-name { color: #fff; letter-spacing: 0.6px; }
+.scene-city .shop-window {
+  /* Backsteinwand */
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0) 60px),
+    repeating-linear-gradient(180deg, transparent 0 18px, #d9cbb8 18px 20px),
+    repeating-linear-gradient(90deg, transparent 0 38px, #d9cbb8 38px 40px),
+    #a5533b;
+  background-blend-mode: normal;
+}
+.scene-city .wall { background: none; }
+.scene-city .window-inner {
+  border: 7px solid #f3f1ec;
+  border-image: none;
+  box-shadow: 0 0 0 3px #2f5d4a, inset 0 6px 12px rgba(0, 0, 0, 0.25), 0 3px 8px rgba(0, 0, 0, 0.4);
+}
+.scene-city .counter-pole {
+  background: linear-gradient(180deg, #f2efe8, #cfc9bd 60%, #a8a196);
+  box-shadow: 0 3px 4px rgba(0, 0, 0, 0.3);
+}
+.scene-city .sales-table {
+  background:
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0) 0 76px, rgba(0, 0, 0, 0.18) 76px 78px),
+    linear-gradient(180deg, #2f6b52, #24543f);
+  box-shadow: inset 0 3px 0 #f3f1ec, 0 10px 0 #1a3a2c, 0 14px 14px rgba(0, 0, 0, 0.35);
+}
+.scene-city .hang-sign {
+  background: #2b2b2b;
+  color: #f7f3ea;
+  text-shadow: none;
+  border: 3px solid #8a6a45;
+}
+.scene-city .tabbar { background: #2a3440; }
+.scene-city .btn-snooze { background: #dfe7ee; color: #1f2a36; }

@@ -23,7 +23,8 @@ import { muell2027 } from './data/plans/muell-2027';
 import { AddSeriesSheet, SeriesSheet } from './ui/SeriesSheet';
 import { useSettings } from './data/settings';
 import { SettingsSheet } from './ui/SettingsSheet';
-import { customerOf, pickStable, theme } from './theme';
+import { customerOf, pickStable, setTheme, theme } from './theme';
+import { ThemeSheet } from './ui/ThemeSheet';
 import { CafeScreen, type LeaveEffect } from './ui/CafeScreen';
 import { CustomerSheet } from './ui/CustomerSheet';
 import { JungleScreen } from './ui/JungleScreen';
@@ -49,6 +50,7 @@ type SheetState =
   | { type: 'calendar' }
   | { type: 'shop' }
   | { type: 'waiting' }
+  | { type: 'theme' }
   | null;
 
 type PhotoTarget = { kind: 'new' } | { kind: 'newPage' } | { kind: 'task'; taskId: string };
@@ -82,6 +84,11 @@ export default function App() {
   const [tab, setTab] = useState<Tab>('cafe');
   const [sheet, setSheet] = useState<SheetState>(null);
   const [settings, updateSettings] = useSettings();
+  // gewaehlten Laden fuer dieses Rendern setzen (alle Bausteine lesen `theme`)
+  setTheme(settings.theme);
+  useEffect(() => {
+    document.body.style.background = theme.colors['--c-bg'];
+  }, [settings.theme]);
   const [effect, setEffect] = useState<LeaveEffect | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const effectTimer = useRef<number | undefined>(undefined);
@@ -109,7 +116,7 @@ export default function App() {
         const c = customerOf(last.customerId);
         showToast(arrived > 1 ? `🛎 ${arrived} Stammkunden sind da!` : `${c.emoji} ${c.name} ist da: ${last.title}`);
       }
-      else if (n > 0) showToast(n === 1 ? '🐾 Ein Kunde ist aus dem Dschungel zurück!' : `🐾 ${n} Kunden sind zurück!`);
+      else if (n > 0) showToast(n === 1 ? `🐾 Ein Kunde ist ${theme.awayPlace.replace(/^im /, 'aus dem ').replace(/^in der /, 'aus der ')} zurück!` : `🐾 ${n} Kunden sind zurück!`);
     })();
   }, [now]);
 
@@ -193,7 +200,7 @@ export default function App() {
     if (wasFront && tab === 'cafe') {
       playEffect({ kind: 'snoozed', customerId: t.customerId, line: pickStable(theme.snoozedLines, t.id) });
     } else {
-      showToast('🌿 Ab in den Dschungel!');
+      showToast(theme.away.toast);
     }
   };
 
@@ -256,7 +263,7 @@ export default function App() {
   const sheetSeries = sheet?.type === 'series' ? seriesList.find((x) => x.id === sheet.id) : undefined;
 
   return (
-    <div className={`app${settings.motion ? '' : ' no-motion'}`} style={theme.colors as CSSProperties}>
+    <div className={`app scene-${theme.scene}${settings.motion ? '' : ' no-motion'}`} style={theme.colors as CSSProperties}>
       <div className="deco" aria-hidden="true">
         {theme.decorations.map((d, i) => (
           <span key={i} className={`deco-${i}`}>
@@ -266,9 +273,12 @@ export default function App() {
       </div>
 
       <header className="topbar">
-        <div className="sign">
-          <span className="sign-name">{theme.shopName}</span>
-        </div>
+        <button className="sign" onClick={() => setSheet({ type: 'theme' })} aria-label={`${theme.shopName} – anderen Laden wählen`}>
+          <span className="sign-name">
+            {theme.signIcon} {theme.shopName}
+          </span>
+          <span className="sign-more" aria-hidden="true">▾</span>
+        </button>
         <div className="topbar-right">
           {tab === 'cafe' && (
             <button
@@ -348,12 +358,12 @@ export default function App() {
       </main>
 
       <nav className="tabbar">
-        <TabButton active={tab === 'cafe'} onClick={() => setTab('cafe')} icon="☕" label="Café" badge={queue.length} />
+        <TabButton active={tab === 'cafe'} onClick={() => setTab('cafe')} icon={theme.shopTab.icon} label={theme.shopTab.label} badge={queue.length} />
         <TabButton
           active={tab === 'dschungel'}
           onClick={() => setTab('dschungel')}
-          icon="🌴"
-          label="Dschungel"
+          icon={theme.away.tabIcon}
+          label={theme.away.tab}
           badge={away.length}
         />
         <TabButton active={tab === 'kasse'} onClick={() => setTab('kasse')} icon="💰" label="Kasse" />
@@ -418,6 +428,20 @@ export default function App() {
               setSheet(null);
               setTab('cafe');
               setEditing(true);
+            }}
+          />
+        </Sheet>
+      )}
+      {sheet?.type === 'theme' && (
+        <Sheet title="Laden wählen" onClose={() => setSheet(null)}>
+          <ThemeSheet
+            current={theme.id}
+            now={now}
+            onPick={(id) => {
+              updateSettings({ theme: id });
+              setSheet(null);
+              const t = setTheme(id);
+              showToast(`${t.signIcon} Willkommen ${t.shopIn}!`);
             }}
           />
         </Sheet>

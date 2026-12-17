@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { HOUR, snoozeOptions } from '../domain/logic';
 import { formatMoment } from '../domain/format';
 import type { Task } from '../domain/types';
-import { customerOf } from '../theme';
+import { customerOf, theme } from '../theme';
 
 interface Props {
   task: Task;
@@ -26,7 +26,7 @@ export function SnoozeSheet({ task, now, onPick }: Props) {
   return (
     <div className="snooze">
       <p className="muted">
-        {c.emoji} {c.name} geht solange in den Dschungel und stellt sich danach wieder an.
+        {c.emoji} {c.name} {theme.away.go} und stellt sich danach wieder an.
       </p>
       <div className="snooze-list">
         {snoozeOptions(now).map((o) => (

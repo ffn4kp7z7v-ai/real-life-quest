@@ -1,0 +1,66 @@
+import type { Theme } from './types';
+import { jungleTheme } from './jungle';
+
+export const cityTheme: Theme = {
+  ...jungleTheme,
+  id: 'stadt-kiosk',
+  scene: 'city',
+  shopName: 'Großstadt-Kiosk',
+  shopIn: 'im Großstadt-Kiosk',
+  signIcon: '🏙️',
+  shopTab: { label: 'Kiosk', icon: '📰' },
+  pitch: 'Kiosk an der Straßenecke mit Tram und Skyline, Stadttiere.',
+  away: {
+    tab: 'Stadt',
+    tabIcon: '🏙️',
+    title: 'Unterwegs in der Stadt',
+    go: 'macht solange einen Stadtbummel',
+    toast: '🚋 Ab in die Stadt!',
+    icon: '🚋',
+  },
+  customers: [
+    { id: 'taube', name: 'Tino Taube', emoji: '🕊️' },
+    { id: 'fuchs', name: 'Frieda Fuchs', emoji: '🦊' },
+    { id: 'ratte', name: 'Rita Ratte', emoji: '🐀' },
+    { id: 'dackel', name: 'Dieter Dackel', emoji: '🐕' },
+    { id: 'stadtkatze', name: 'Mila Katze', emoji: '🐈' },
+    { id: 'eichhoernchen', name: 'Erik Eichhörnchen', emoji: '🐿️' },
+    { id: 'igel', name: 'Ida Igel', emoji: '🦔' },
+    { id: 'mops', name: 'Moritz Mops', emoji: '🐶' },
+    { id: 'hase', name: 'Hanna Hase', emoji: '🐰' },
+  ],
+  regular: { id: 'kraehe', name: 'Kalle Krähe', emoji: '🐦‍⬛' },
+  regularLines: {
+    evening: 'Krah! Morgen kommt die Müllabfuhr. {title}, bitte.',
+    today: 'Heute ist Abfuhr! Schnell noch: {title}.',
+    otherEvening: 'Morgen ist es wieder so weit: {title}.',
+    otherToday: 'Heute wieder dran: {title}.',
+  },
+  moodLines: {
+    entspannt: ['Moin! Ich komme wegen: {title}.', 'Ganz entspannt – es geht um: {title}.'],
+    wartet: ['Ich steh noch an wegen: {title}.', 'Haste kurz Zeit? {title}.'],
+    ungeduldig: ['Meine Tram fährt gleich – {title}!', 'Es wird langsam knapp: {title}!'],
+    grummelig: ['Also wirklich, das ist überfällig: {title}!', 'Ich warte schon ewig: {title}!'],
+  },
+  servedLines: ['Danke, schönen Tag noch!', 'Top, danke!', 'Passt perfekt!', 'Bis morgen!'],
+  snoozedLines: ['Okay, ich dreh solange eine Runde.', 'Ich hol mir kurz einen Kaffee.', 'Bis später!'],
+  returnedLine: 'Bin zurück aus der Stadt!',
+  emptyQueue: {
+    titles: {
+      tag: 'Genieß den Ausblick',
+      morgen: 'Genieß den Morgen',
+      abend: 'Genieß den Feierabend',
+      nacht: 'Genieß die Lichter',
+    },
+    text: 'Alles erledigt',
+  },
+  awayPlace: 'in der Stadt',
+  decorations: ['🌳', '🕊️', '🍂', '☁️', '🌳', '🍂'],
+  colors: {
+    ...jungleTheme.colors,
+    '--c-bg': '#1f2a36',
+    '--c-bg2': '#3d5266',
+    '--c-accent': '#f2b134',
+    '--c-accent-dark': '#c48610',
+  },
+};

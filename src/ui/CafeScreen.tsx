@@ -3,9 +3,12 @@ import { mood } from '../domain/logic';
 import { formatDue, formatEuro } from '../domain/format';
 import type { Task } from '../domain/types';
 import { customerOf, fill, pickStable, theme } from '../theme';
+import type { Scene } from '../theme/types';
 import { PatienceBar } from './PatienceBar';
 import { BeachView } from './scene/BeachView';
-import { Roof } from './scene/Roof';
+import { Awning, NeonRoof, Roof } from './scene/Roof';
+import { CityView } from './scene/CityView';
+import { NeonView } from './scene/NeonView';
 import { phaseAt } from './scene/daytime';
 import { CoinJar } from './scene/CoinJar';
 import { DeskCalendar } from './scene/DeskCalendar';
@@ -274,14 +277,14 @@ export function CafeScreen(props: Props) {
         </div>
       )}
       <div className="shop-window">
-        <Roof />
+        {theme.scene === 'cyber' ? <NeonRoof /> : theme.scene === 'city' ? <Awning /> : <Roof />}
         <div className="zone-decke">
           {['c1', 'c2', 'c3', 'c4'].map((id) => place(id))}
         </div>
         <div className="window-body">
           {wall('l')}
           <div className={`window-inner phase-${phase}`}>
-            <BeachView phase={phase} />
+            <WindowView phase={phase} />
             <div className="zone-fenster">
               {place('f1')}
               {place('f2')}
@@ -342,7 +345,7 @@ export function CafeScreen(props: Props) {
               ✓ Bedienen
             </button>
             <button className="btn btn-snooze" onClick={() => onSnooze(front)}>
-              🌿 Wegschicken
+              {theme.away.icon} Wegschicken
             </button>
           </div>
         )}
@@ -355,6 +358,13 @@ export function CafeScreen(props: Props) {
       </section>
     </div>
   );
+}
+
+/** Aussicht passend zum gewaehlten Laden */
+export function WindowView({ phase, scene = theme.scene }: { phase: ReturnType<typeof phaseAt>; scene?: Scene }) {
+  if (scene === 'cyber') return <NeonView phase={phase} />;
+  if (scene === 'city') return <CityView phase={phase} />;
+  return <BeachView phase={phase} />;
 }
 
 /** Platz in der Schlange: vorne gross, hinten kleiner und weiter weg */

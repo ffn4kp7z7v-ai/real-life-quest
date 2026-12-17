@@ -103,7 +103,7 @@ export function CustomerSheet({ task, now, isFront, onServe, onSnooze, onPin, on
         )}
         {waiting && (
           <button className="btn btn-snooze" onClick={onSnooze}>
-            🌿 Wegschicken
+            {theme.away.icon} Wegschicken
           </button>
         )}
         {waiting && !isFront && (

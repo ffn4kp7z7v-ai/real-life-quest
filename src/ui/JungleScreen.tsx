@@ -16,7 +16,7 @@ interface Props {
 export function JungleScreen({ away, series, onOpenSeries, onAddSeries, now, onOpen, onRecall }: Props) {
   return (
     <div className="page">
-      <h2 className="page-title">🌴 Im Dschungel</h2>
+      <h2 className="page-title">{theme.away.tabIcon} {theme.away.title}</h2>
       <p className="muted">Weggeschickte Kunden. Sie stellen sich zur angegebenen Zeit von selbst wieder an.</p>
       {away.length === 0 ? (
         <div className="card empty-card">

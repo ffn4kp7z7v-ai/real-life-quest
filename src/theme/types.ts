@@ -7,9 +7,23 @@ export interface Customer {
 }
 
 /** Alles, was ein Thema ausmacht. Neue Themen = neue Datei dieser Form. */
+export type Scene = 'jungle' | 'cyber' | 'city';
+
 export interface Theme {
   id: string;
+  /** welche Kulisse (Fensterblick, Dach, Waende) */
+  scene: Scene;
   shopName: string;
+  /** mit Artikel: "im Dschungel-Café" */
+  shopIn: string;
+  /** Symbol vor dem Ladennamen */
+  signIcon: string;
+  /** erster Reiter unten */
+  shopTab: { label: string; icon: string };
+  /** ein Satz fuer die Auswahl */
+  pitch: string;
+  /** Wohin weggeschickte Kunden gehen */
+  away: { tab: string; tabIcon: string; title: string; go: string; toast: string; icon: string };
   tagline: string;
   currency: { name: string; emoji: string };
   customers: Customer[];

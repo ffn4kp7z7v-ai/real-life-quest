@@ -1,13 +1,33 @@
+import { cityTheme } from './city';
+import { cyberTheme } from './cyber';
 import { jungleTheme } from './jungle';
 import type { Customer, Theme } from './types';
 
-// Aktuell gibt es ein Thema. Weitere Themen werden hier eingetragen.
-export const themes: Record<string, Theme> = { [jungleTheme.id]: jungleTheme };
-export const theme: Theme = jungleTheme;
+export const themes: Theme[] = [jungleTheme, cyberTheme, cityTheme];
 
-export function customerOf(id: string): Customer {
-  if (id === theme.regular.id) return theme.regular;
-  return theme.customers.find((c) => c.id === id) ?? theme.customers[0];
+/** Das gerade gewaehlte Thema. Wird von der App per setTheme gesetzt (live gebunden). */
+export let theme: Theme = jungleTheme;
+
+export function setTheme(id: string | undefined): Theme {
+  theme = themes.find((t) => t.id === id) ?? jungleTheme;
+  return theme;
+}
+
+/**
+ * Figur zu einer gespeicherten Kunden-ID im aktuellen Thema.
+ * Kunden aus einem anderen Thema werden auf die Figur an gleicher Stelle abgebildet,
+ * Stammkunden auf den Stammkunden – so "verwandeln" sich alle beim Themenwechsel.
+ */
+export function customerOf(id: string, t: Theme = theme): Customer {
+  if (id === t.regular.id) return t.regular;
+  const own = t.customers.find((c) => c.id === id);
+  if (own) return own;
+  for (const other of themes) {
+    if (other.regular.id === id) return t.regular;
+    const i = other.customers.findIndex((c) => c.id === id);
+    if (i >= 0) return t.customers[i % t.customers.length];
+  }
+  return t.customers[0];
 }
 
 /** Immer derselbe Satz fuer denselben Kunden (keine zappelnden Texte bei jedem Rendern) */

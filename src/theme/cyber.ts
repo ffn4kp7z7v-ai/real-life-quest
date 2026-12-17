@@ -1,0 +1,68 @@
+import type { Theme } from './types';
+import { jungleTheme } from './jungle';
+
+export const cyberTheme: Theme = {
+  ...jungleTheme,
+  id: 'neon-bar',
+  scene: 'cyber',
+  shopName: 'Neon-Bar',
+  shopIn: 'in der Neon-Bar',
+  signIcon: '⚡',
+  shopTab: { label: 'Bar', icon: '🍜' },
+  pitch: 'Cyberpunk-Imbiss in der Megacity, Roboter und Androiden.',
+  away: {
+    tab: 'Netz',
+    tabIcon: '🌐',
+    title: 'Im Netz unterwegs',
+    go: 'loggt sich solange ins Netz ein',
+    toast: '⚡ Ab ins Netz!',
+    icon: '⚡',
+  },
+  currency: { name: 'Credits', emoji: '🪙' },
+  customers: [
+    { id: 'robo', name: 'Robo-Rex', emoji: '🤖' },
+    { id: 'android', name: 'Ada Android', emoji: '👩‍🎤' },
+    { id: 'cyberkatze', name: 'Kira Cyberkatze', emoji: '🐱' },
+    { id: 'drohne', name: 'Dex Drohne', emoji: '🛸' },
+    { id: 'mech', name: 'Max Mech', emoji: '🦾' },
+    { id: 'hackerfuchs', name: 'Hex Hackerfuchs', emoji: '🦊' },
+    { id: 'robohund', name: 'Pixel Robohund', emoji: '🐶' },
+    { id: 'okto', name: 'Okto', emoji: '🐙' },
+    { id: 'eule', name: 'Nova Neon-Eule', emoji: '🦉' },
+  ],
+  regular: { id: 'muellbot', name: 'Trashy Recycling-Bot', emoji: '♻️' },
+  regularLines: {
+    evening: 'Bieep! Morgen Abholung. {title}, bitte.',
+    today: 'Abholung heute! Schnell: {title}.',
+    otherEvening: 'Erinnerung gespeichert: morgen {title}.',
+    otherToday: 'Heute wieder fällig: {title}.',
+  },
+  moodLines: {
+    entspannt: ['Hi! Neuer Auftrag: {title}.', 'Kein Stress – Datenpaket für dich: {title}.'],
+    wartet: ['Ich warte noch auf: {title}.', 'Ping! Hast du kurz Zeit? {title}.'],
+    ungeduldig: ['Akku wird knapp – {title}!', 'Countdown läuft: {title}!'],
+    grummelig: ['FEHLER: überfällig – {title}!', 'Systemalarm! Ich warte zu lange: {title}!'],
+  },
+  servedLines: ['Danke, Upload komplett!', 'Perfekt, 100 %!', 'Bieep – erledigt!', 'Bis zum nächsten Ping!'],
+  snoozedLines: ['Okay, ich lade solange auf.', 'Ich surf kurz im Netz.', 'Bis später, Mensch!'],
+  returnedLine: 'Bin zurück aus dem Netz!',
+  emptyQueue: {
+    titles: {
+      tag: 'Genieß den Smog',
+      morgen: 'Genieß den Morgen',
+      abend: 'Genieß die Neonlichter',
+      nacht: 'Genieß die Neonlichter',
+    },
+    text: 'Alles erledigt',
+  },
+  awayPlace: 'im Netz',
+  decorations: ['✦', '⚡', '◆', '✧', '⚡', '✦'],
+  colors: {
+    ...jungleTheme.colors,
+    '--c-bg': '#0d0b1f',
+    '--c-bg2': '#2a1450',
+    '--c-accent': '#ff3ec8',
+    '--c-accent-dark': '#b81f8c',
+    '--c-neon': '#3ef2ff',
+  },
+};

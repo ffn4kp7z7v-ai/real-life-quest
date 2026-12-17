@@ -9,10 +9,12 @@ export interface Settings {
   motion: boolean;
   /** Wo Kalender, Glas und Zettel im Laden stehen (Platz-IDs) */
   layout: Partial<Record<Fixture, string>>;
+  /** gewaehlter Laden (Thema) */
+  theme: string;
 }
 
 const KEY = 'rlq-settings';
-const DEFAULTS: Settings = { buttonSide: 'right', motion: true, layout: {} };
+const DEFAULTS: Settings = { buttonSide: 'right', motion: true, layout: {}, theme: 'jungle-cafe' };
 
 function load(): Settings {
   try {
