@@ -6,7 +6,7 @@ import { customerOf, fill, pickStable, theme } from '../theme';
 import type { Scene } from '../theme/types';
 import { PatienceBar } from './PatienceBar';
 import { BeachView } from './scene/BeachView';
-import { Awning, NeonRoof, Roof } from './scene/Roof';
+import { CafeFront, NeonRoof, PalmRoof } from './scene/Roof';
 import { CityView } from './scene/CityView';
 import { NeonView } from './scene/NeonView';
 import { phaseAt } from './scene/daytime';
@@ -280,7 +280,7 @@ export function CafeScreen(props: Props) {
         </div>
       )}
       <div className="shop-window">
-        {theme.scene === 'cyber' ? <NeonRoof /> : theme.scene === 'city' ? <Awning /> : <Roof />}
+        {theme.scene === 'cyber' ? <NeonRoof /> : theme.scene === 'city' ? <CafeFront name={theme.shopName} /> : <PalmRoof />}
         <div className="zone-decke">
           {['c1', 'c2', 'c3', 'c4'].map((id) => place(id))}
         </div>

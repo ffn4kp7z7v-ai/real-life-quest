@@ -550,6 +550,21 @@ export default function App() {
 
   return (
     <div className={`app scene-${theme.scene}${settings.motion ? '' : ' no-motion'}`} style={theme.colors as CSSProperties}>
+      {/* Bilderbuch-Strich: Tuschekontur mit leichtem Zittern fuer alle Tiere */}
+      <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
+        <filter id="storybook" x="-8%" y="-8%" width="116%" height="116%">
+          <feMorphology in="SourceAlpha" operator="dilate" radius="1.3" result="fat" />
+          <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="3" result="noise" />
+          <feDisplacementMap in="fat" in2="noise" scale="2.4" result="wobble" />
+          <feFlood floodColor="#2a1d14" />
+          <feComposite in2="wobble" operator="in" result="ink" />
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.2" result="paint" />
+          <feMerge>
+            <feMergeNode in="ink" />
+            <feMergeNode in="paint" />
+          </feMerge>
+        </filter>
+      </svg>
       <div className="deco" aria-hidden="true">
         {theme.decorations.map((d, i) => (
           <span key={i} className={`deco-${i}`}>

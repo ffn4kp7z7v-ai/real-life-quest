@@ -84,3 +84,100 @@ export function Awning() {
     </svg>
   );
 }
+
+// ---------- Dschungel-Lodge: Palmendach ueber Stroh ----------
+const FROND = ['#2f5a2a', '#3c6e33', '#4b7f3a', '#2a4f26', '#557f3f'];
+
+function fronds() {
+  const r = rng(7);
+  const out: { d: string; c: string; rib: string }[] = [];
+  // zwei Lagen Palmwedel, die vom First nach unten haengen
+  for (const layer of [0, 1]) {
+    const n = layer ? 9 : 11;
+    for (let i = 0; i < n; i++) {
+      const x0 = (i + (layer ? 0.5 : 0) + (r() - 0.5) * 0.4) * (420 / n) - 10;
+      const len = 62 + r() * 26 - layer * 6;
+      const bend = (r() - 0.5) * 50;
+      const x1 = x0 + bend;
+      const y1 = 4 + len;
+      const cx = x0 + bend * 0.2;
+      const cy = 4 + len * 0.5;
+      let d = '';
+      // Fiederblaetter links und rechts entlang der Mittelrippe
+      const steps = 11;
+      for (let k = 1; k <= steps; k++) {
+        const t = k / (steps + 1);
+        const px = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * cx + t * t * x1;
+        const py = (1 - t) * (1 - t) * 4 + 2 * (1 - t) * t * cy + t * t * y1;
+        const L = 26 * (1 - t * 0.7) + r() * 5;
+        for (const s of [-1, 1]) {
+          const ex = px + s * L * 0.75;
+          const ey = py + L * 0.62;
+          d += `M${px.toFixed(1)} ${py.toFixed(1)} Q${(px + s * L * 0.45).toFixed(1)} ${(py + 2).toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)} Q${(px + s * L * 0.3).toFixed(1)} ${(py + L * 0.3).toFixed(1)} ${px.toFixed(1)} ${(py + 2.5).toFixed(1)}Z `;
+        }
+      }
+      out.push({ d, c: FROND[Math.floor(r() * FROND.length)], rib: `M${x0} 4 Q${cx} ${cy} ${x1} ${y1}` });
+    }
+  }
+  return out;
+}
+const FRONDS = fronds();
+
+export function PalmRoof() {
+  return (
+    <svg className="roof roof-tall" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M10 0 H390 L400 44 Q200 50 0 44 Z" fill="#8c6a3c" />
+      {STRANDS.map((s, i) => (
+        <line key={i} x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2} stroke={s.c} strokeWidth={s.w} strokeLinecap="round" />
+      ))}
+      {FRONDS.map((f, i) => (
+        <g key={i}>
+          <path d={f.d} fill="#1d3a1b" transform="translate(1.5 2.5)" opacity="0.45" />
+          <path d={f.d} fill={f.c} />
+          <path d={f.rib} stroke="#c9b27a" strokeWidth="1.3" fill="none" opacity="0.8" />
+        </g>
+      ))}
+      {/* First: gebundenes Palmblatt-Buendel */}
+      <rect x="0" y="0" width="400" height="9" rx="4" fill="#5f4a24" />
+      {Array.from({ length: 14 }, (_, i) => (
+        <rect key={i} x={10 + i * 29} y="-1" width="4" height="11" rx="2" fill="#3e2f16" />
+      ))}
+    </svg>
+  );
+}
+
+// ---------- Altes Stadtcafe: Firmenschild mit Goldschrift und Markise ----------
+export function CafeFront({ name }: { name: string }) {
+  const n = 14;
+  const w = 400 / n;
+  return (
+    <svg className="roof roof-tall" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="cafeGold" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#f6e3a1" />
+          <stop offset=".55" stopColor="#c99a3b" />
+          <stop offset="1" stopColor="#8a6420" />
+        </linearGradient>
+        <linearGradient id="awnShade" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#000" stopOpacity=".05" />
+          <stop offset="1" stopColor="#000" stopOpacity=".28" />
+        </linearGradient>
+      </defs>
+      {/* Firmenschild */}
+      <rect x="0" y="0" width="400" height="40" fill="#13302a" />
+      <rect x="10" y="5" width="380" height="30" fill="none" stroke="url(#cafeGold)" strokeWidth="1.6" />
+      <text x="200" y="27" textAnchor="middle" fontFamily="Georgia, 'Times New Roman', serif" fontStyle="italic" fontSize="19" letterSpacing="2" fill="url(#cafeGold)">
+        {name}
+      </text>
+      {/* Markise */}
+      {Array.from({ length: n }, (_, i) => (
+        <g key={i}>
+          <path d={`M${i * w} 40 H${(i + 1) * w} L${(i + 1) * w + 3} 78 H${i * w + 3} Z`} fill={i % 2 ? '#efe6d4' : '#2f5d4c'} />
+          <path d={`M${i * w + 3} 78 A ${w / 2} ${w / 2.6} 0 0 0 ${(i + 1) * w + 3} 78 Z`} fill={i % 2 ? '#efe6d4' : '#2f5d4c'} />
+        </g>
+      ))}
+      <rect x="0" y="40" width="400" height="38" fill="url(#awnShade)" />
+      <rect x="0" y="40" width="400" height="4" fill="#000" opacity="0.25" />
+    </svg>
+  );
+}
