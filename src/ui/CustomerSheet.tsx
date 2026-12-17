@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { db } from '../data/db';
 import { deletePhoto } from '../data/photos';
+import { Animal } from './scene/Animal';
 import { PhotoPicker, PhotoStrip } from '../photo/PhotoStrip';
 import { isWaiting, reward } from '../domain/logic';
 import { formatDue, formatEuro, formatMoment } from '../domain/format';
@@ -32,7 +33,7 @@ export function CustomerSheet({ task, now, isFront, onServe, onSnooze, onPin, on
   return (
     <div className="detail">
       <div className="detail-hero">
-        <span className="detail-emoji">{c.emoji}</span>
+        <Animal id={task.customerId} className="detail-animal" />
         <div>
           <div className="muted small">{c.name} kommt wegen</div>
           <div className="detail-order">

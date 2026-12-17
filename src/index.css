@@ -134,14 +134,15 @@ button {
 /* ---------- Verkaufsfenster ---------- */
 .shop-window {
   position: relative;
-  /* Bambusrohre senkrecht, mit Knoten */
+  /* Innenraum: Holzbretter-Wand, durch das Fenster sieht man nach draussen */
   background:
-    repeating-linear-gradient(0deg, transparent 0 46px, rgba(92, 64, 28, 0.45) 46px 49px, transparent 49px 52px),
-    repeating-linear-gradient(90deg, #d9b57a 0 9px, #c9a265 9px 15px, #b48a4f 15px 17px, #dcbb84 17px 26px, #a57d45 26px 28px);
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0) 0 3px, rgba(0, 0, 0, 0.03) 3px 5px),
+    repeating-linear-gradient(180deg, #9a673b 0 26px, #8a5a31 26px 27px, #6e4524 27px 29px),
+    #8a5a31;
   border-radius: 6px 6px 14px 14px;
-  padding: 0 8px 10px;
+  padding: 0 10px 10px;
   margin-top: 8px;
-  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.35), inset 0 0 0 2px rgba(90, 60, 25, 0.5);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.35), inset 0 0 0 2px rgba(60, 35, 15, 0.6), inset 0 30px 30px -10px rgba(0, 0, 0, 0.35);
 }
 
 .roof {
@@ -156,8 +157,8 @@ button {
 
 .window-inner {
   position: relative;
-  margin-top: 10px;
-  min-height: 340px;
+  margin: 48px 10px 0;
+  min-height: 290px;
   border-radius: 6px;
   background: #bfe6f3;
   overflow: hidden;
@@ -165,7 +166,10 @@ button {
   display: flex;
   align-items: stretch;
   justify-content: center;
-  box-shadow: inset 0 0 0 3px rgba(90, 60, 25, 0.55), inset 0 6px 12px rgba(0, 0, 0, 0.25);
+  /* Bambus-Fensterrahmen */
+  border: 7px solid #d2ad70;
+  border-image: repeating-linear-gradient(90deg, #e0bf86 0 10px, #c49a5a 10px 12px, #d2ad70 12px 22px) 7;
+  box-shadow: inset 0 6px 12px rgba(0, 0, 0, 0.25), 0 3px 8px rgba(0, 0, 0, 0.4);
 }
 .window-inner > * { position: relative; z-index: 1; }
 .window-inner > .beach {
@@ -195,6 +199,8 @@ button {
 @keyframes foam { 0%, 100% { opacity: 0.9; translate: 0 0; } 50% { opacity: 0.4; translate: 0 3px; } }
 
 .counter-pole {
+  position: relative;
+  z-index: 3;
   height: 16px;
   margin: 8px -4px 0;
   border-radius: 8px;
@@ -610,7 +616,7 @@ button {
 .window-body .window-inner { flex: 1; min-width: 0; }
 /* Runde Knoepfe rechts im braunen Rahmen – mit dem Daumen gut erreichbar */
 .side-rail {
-  margin-top: 10px;
+  margin-top: 48px;
   width: 54px;
   display: flex;
   flex-direction: column;
@@ -1360,3 +1366,54 @@ button {
   z-index: 1;
 }
 .bubble-more { align-self: flex-end; font-weight: 800; font-size: 13px; color: #2f8f46; }
+
+/* ---------- Selbst gezeichnete Tiere ---------- */
+.figure .animal { display: block; height: 100%; width: auto; }
+.leaving-emoji .animal { display: block; height: 170px; width: auto; }
+.detail-animal { height: 96px; width: auto; flex: none; }
+
+/* ---------- Deko im Laden ---------- */
+.deco-layer { pointer-events: none; }
+.deco-haengend { position: absolute; left: 0; right: 0; top: 40px; height: 0; z-index: 4; }
+.deco-haengend .deco-item {
+  position: absolute;
+  top: 0;
+  width: 54px;
+  height: 94px;
+  translate: -50% 0;
+  transform-origin: 50% 0;
+  animation: sign-swing 5s ease-in-out infinite;
+  filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.3));
+}
+.deco-haengend .slot-h1 { left: 9%; }
+.deco-haengend .slot-h2 { left: 46%; animation-delay: -1.7s; }
+.deco-haengend .slot-h3 { left: 84%; animation-delay: -3.1s; }
+.deco-topf { position: absolute; left: 0; right: 0; bottom: 70%; height: 0; }
+.deco-topf .deco-item { position: absolute; bottom: 0; width: 50px; height: 58px; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.3)); }
+.deco-topf .slot-t1 { left: 4%; }
+.deco-topf .slot-t2 { left: 58%; }
+.side-left .deco-topf .slot-t1, .shop-window:has(.side-left) .deco-topf .slot-t1 { left: 26%; }
+.deco-fenster { position: absolute !important; inset: 0; z-index: 4 !important; }
+.deco-fenster .deco-item { position: absolute; left: -10px; bottom: -14px; height: 62%; width: auto; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.3)); }
+
+/* Glas ist ein Knopf: oeffnet den Deko-Laden */
+.jar-btn { border: 0; background: none; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.deco-balance { margin: 0 0 4px; font-size: 16px; }
+.deco-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.deco-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+.deco-preview { height: 84px; width: auto; }
+.deco-preview.k-fenster { height: 110px; }
+.deco-name { font-size: 13px; font-weight: 700; min-height: 32px; }
+.deco-buy { width: 100%; padding: 8px 6px; font-size: 14px; }
+.deco-buy:disabled { opacity: 0.55; }
+.deco-placed { display: flex; align-items: center; gap: 10px; background: #fff; border-radius: 10px; padding: 6px 10px; }
+.deco-mini { height: 40px; width: 32px; flex: none; }

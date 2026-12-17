@@ -9,6 +9,9 @@ import { Roof } from './scene/Roof';
 import { phaseAt } from './scene/daytime';
 import { CoinJar } from './scene/CoinJar';
 import { DeskCalendar } from './scene/DeskCalendar';
+import { Animal } from './scene/Animal';
+import { DecoArt } from './scene/DecoArt';
+import { itemOf, type DecoKind, type PlacedDeco } from '../domain/deco';
 
 export interface LeaveEffect {
   key: number;
@@ -33,6 +36,8 @@ interface Props {
   /** Termine in den naechsten 7 Tagen (fuer den Tischkalender) */
   soon: number;
   coins: number;
+  deco: PlacedDeco[];
+  onShop: () => void;
   buttonSide: 'right' | 'left';
 }
 
@@ -53,7 +58,7 @@ export function speechLine(task: Task, now: number): string {
   return fill(pickStable(theme.moodLines[m], task.id), { title: task.title });
 }
 
-export function CafeScreen({ queue, now, effect, onServe, onSnooze, onOpen, onNew, onCamera, photoCounts, onCalendar, soon, coins, buttonSide }: Props) {
+export function CafeScreen({ queue, now, effect, onServe, onSnooze, onOpen, onNew, onCamera, photoCounts, onCalendar, soon, coins, deco, onShop, buttonSide }: Props) {
   const [front, ...rest] = queue;
   const phase = phaseAt(new Date(now));
   // Sprechblase erst nach Antippen einer Figur
@@ -64,12 +69,14 @@ export function CafeScreen({ queue, now, effect, onServe, onSnooze, onOpen, onNe
     <div className="cafe">
       <div className="shop-window">
         <Roof />
+        <DecoLayer placed={deco} where="haengend" />
         <div className={`window-body side-${buttonSide}`}>
         <div className={`window-inner phase-${phase}`}>
           <BeachView phase={phase} />
+          <DecoLayer placed={deco} where="fenster" />
           {effect && (
             <div key={effect.key} className={`leaving leaving-${effect.kind}`} aria-live="polite">
-              <div className="leaving-emoji">{customerOf(effect.customerId).emoji}</div>
+              <div className="leaving-emoji"><Animal id={effect.customerId} /></div>
               <div className="leaving-line">{effect.line}</div>
               {effect.coins !== undefined && (
                 <div className="coin-pop">
@@ -132,7 +139,9 @@ export function CafeScreen({ queue, now, effect, onServe, onSnooze, onOpen, onNe
           </button>
         </div>
         </div>
-        <div className="counter-pole" />
+        <div className="counter-pole">
+          <DecoLayer placed={deco} where="topf" />
+        </div>
         {front && !effect && (
           <div className="counter">
             <button className="btn btn-serve" onClick={() => onServe(front)}>
@@ -151,7 +160,9 @@ export function CafeScreen({ queue, now, effect, onServe, onSnooze, onOpen, onNe
             <DeskCalendar now={now} />
             {soon > 0 && <span className="desk-cal-badge">{soon}</span>}
           </button>
-          <CoinJar coins={coins} />
+          <button className="jar-btn" onClick={onShop} aria-label="Münzglas: Deko kaufen">
+            <CoinJar coins={coins} />
+          </button>
           <div className="note-slip" aria-label={`${rest.length} warten noch`}>
             <span className="note-big">{rest.length}</span>
             <span>{rest.length === 1 ? 'wartet noch' : 'warten noch'}</span>
@@ -187,12 +198,12 @@ export function CafeScreen({ queue, now, effect, onServe, onSnooze, onOpen, onNe
 /** Platz in der Schlange: vorne gross, hinten kleiner und weiter weg */
 const SLOTS = [
   // vorne: direkt am Fenster, unten vom Tresen angeschnitten
-  { x: 44, y: -8, size: 124 },
+  { x: 44, y: -26, size: 210 },
   // dahinter die Schlange: jeder etwas kleiner, weiter hinten, schaut seitlich hervor
-  { x: 72, y: 9, size: 78 },
-  { x: 87, y: 16, size: 62 },
-  { x: 97, y: 21, size: 52 },
-  { x: 105, y: 25, size: 44 },
+  { x: 73, y: 3, size: 124 },
+  { x: 88, y: 10, size: 100 },
+  { x: 98, y: 15, size: 84 },
+  { x: 106, y: 19, size: 70 },
 ]
 const MAX_VISIBLE = SLOTS.length;
 
@@ -219,11 +230,11 @@ function Crowd({ queue, now, hideFront, selected, onSelect }: {
           <button
             key={t.id}
             className={`figure mood-${m}${i === 0 ? ' is-front' : ''}${selected === t.id ? ' is-selected' : ''}`}
-            style={{ left: `${slot.x}%`, bottom: `${slot.y}%`, fontSize: slot.size, zIndex: 10 - i }}
+            style={{ left: `${slot.x}%`, bottom: `${slot.y}%`, height: slot.size, zIndex: 10 - i }}
             onClick={() => onSelect(t.id)}
             aria-label={`${c.name}: ${t.title}`}
           >
-            <span className="figure-emoji">{c.emoji}</span>
+            <Animal id={t.customerId} className="animal figure-emoji" />
           </button>
         );
       })}
@@ -264,6 +275,19 @@ function Bubble({ task, now, photos, arrowX, onOpen, onClose }: {
         <PatienceBar task={task} now={now} />
         <span className="bubble-more">Details ›</span>
       </button>
+    </div>
+  );
+}
+
+/** Gekaufte Deko an ihrem Platz: haengend unter dem Dach, Toepfe auf der Fensterbank, grosse Pflanze im Fenster */
+function DecoLayer({ placed, where }: { placed: PlacedDeco[]; where: DecoKind }) {
+  const mine = placed.filter((p) => itemOf(p.itemId)?.kind === where);
+  if (!mine.length) return null;
+  return (
+    <div className={`deco-layer deco-${where}`} aria-hidden="true">
+      {mine.map((p) => (
+        <DecoArt key={p.id} id={p.itemId} className={`deco-item slot-${p.slot}`} />
+      ))}
     </div>
   );
 }

@@ -1,12 +1,14 @@
 import Dexie, { type EntityTable } from 'dexie';
 import type { Photo, Task } from '../domain/types';
 import type { Series } from '../domain/series';
+import type { PlacedDeco } from '../domain/deco';
 
 // Lokale Datenbank im Browser (IndexedDB). Bleibt auf dem Geraet.
 export const db = new Dexie('real-life-quest') as Dexie & {
   tasks: EntityTable<Task, 'id'>;
   photos: EntityTable<Photo, 'id'>;
   series: EntityTable<Series, 'id'>;
+  deco: EntityTable<PlacedDeco, 'id'>;
 };
 
 db.version(1).stores({
@@ -41,6 +43,14 @@ db.version(4)
         if (s.name.startsWith('Müllabfuhr ')) s.name = 'Müllabfuhr';
       }),
   );
+
+// Version 5: gekaufte Deko im Laden
+db.version(5).stores({
+  tasks: 'id, status, dueAt, snoozedUntil, completedAt, seriesKey',
+  photos: 'id, taskId, createdAt',
+  series: 'id',
+  deco: 'id, slot',
+});
 
 /** Bittet den Browser, die Daten nicht automatisch zu loeschen. */
 export async function requestPersistentStorage(): Promise<void> {

@@ -32,6 +32,7 @@ import { Sheet } from './ui/Sheet';
 import { SnoozeSheet } from './ui/SnoozeSheet';
 import { TaskForm } from './ui/TaskForm';
 import { CalendarSheet, buildEntries } from './ui/CalendarSheet';
+import { DecoShop } from './ui/DecoShop';
 
 type Tab = 'cafe' | 'dschungel' | 'kasse';
 type SheetState =
@@ -43,6 +44,7 @@ type SheetState =
   | { type: 'addSeries' }
   | { type: 'settings' }
   | { type: 'calendar' }
+  | { type: 'shop' }
   | null;
 
 type PhotoTarget = { kind: 'new' } | { kind: 'newPage' } | { kind: 'task'; taskId: string };
@@ -86,6 +88,7 @@ export default function App() {
 
   const tasks = useLiveQuery(() => db.tasks.toArray(), []);
   const seriesList = useLiveQuery(() => db.series.toArray(), []) ?? [];
+  const deco = useLiveQuery(() => db.deco.toArray(), []) ?? [];
   const photoTaskIds = useLiveQuery(() => db.photos.orderBy('taskId').keys(), []);
   const photoCounts = useMemo(() => {
     const m = new Map<string, number>();
@@ -120,7 +123,9 @@ export default function App() {
     [tasks, seriesList, now],
   );
 
-  const coins = done.reduce((s, t) => s + (t.coinsEarned ?? 0), 0);
+  const earned = done.reduce((s, t) => s + (t.coinsEarned ?? 0), 0);
+  // Im Glas: verdient minus fuer Deko ausgegeben
+  const coins = earned - deco.reduce((s, d) => s + d.price, 0);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -262,6 +267,8 @@ export default function App() {
             onCalendar={() => setSheet({ type: 'calendar' })}
             soon={soon}
             coins={coins}
+            deco={deco}
+            onShop={() => setSheet({ type: 'shop' })}
             buttonSide={settings.buttonSide}
           />
         ) : tab === 'dschungel' ? (
@@ -342,6 +349,18 @@ export default function App() {
               await deleteTask(sheetTask.id);
               setSheet(null);
               showToast('🗑 Gelöscht');
+            }}
+          />
+        </Sheet>
+      )}
+      {sheet?.type === 'shop' && (
+        <Sheet title="Deko für den Laden" onClose={() => setSheet(null)}>
+          <DecoShop
+            balance={coins}
+            placed={deco}
+            onDone={(msg) => {
+              setSheet(null);
+              showToast(msg);
             }}
           />
         </Sheet>
