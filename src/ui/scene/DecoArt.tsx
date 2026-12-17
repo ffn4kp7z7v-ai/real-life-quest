@@ -1,5 +1,7 @@
 // Gezeichnete Deko-Teile. Haengend: viewBox 60x100 (Schnur oben), Topf: 60x70, Fenster: 100x160.
 import type { ReactNode } from 'react';
+import { DECO_CITY } from './decoCity';
+import { DECO_CYBER } from './decoCyber';
 
 function Flower5({ x, y, r, petal, center, rot = 0 }: { x: number; y: number; r: number; petal: string; center: string; rot?: number }) {
   return (
@@ -224,7 +226,7 @@ const ART: Record<string, { view: string; draw: () => ReactNode }> = {
 };
 
 export function DecoArt({ id, className }: { id: string; className?: string }) {
-  const a = ART[id];
+  const a = ART[id] ?? DECO_CYBER[id] ?? DECO_CITY[id];
   if (!a) return null;
   return (
     <svg className={className} viewBox={a.view} aria-hidden="true">

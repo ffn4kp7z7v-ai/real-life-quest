@@ -1,3 +1,5 @@
+import type { Scene } from '../theme/types';
+
 // Einrichtung des Ladens: gekaufte Deko und feste Moebel (Kalender, Glas, Zettel)
 // stehen auf Plaetzen, die man frei tauschen kann.
 
@@ -14,12 +16,15 @@ export interface DecoItem {
   price: number;
   /** wo es stehen oder haengen darf */
   zones: Zone[];
+  /** in welchem Laden es im Deko-Shop angeboten wird */
+  scenes: Scene[];
 }
 
 const HANG: Zone[] = ['decke', 'wand'];
 const STAND: Zone[] = ['bank', 'tisch'];
 
-export const DECO_ITEMS: DecoItem[] = [
+type Raw = Omit<DecoItem, 'scenes'>;
+const J: Raw[] = [
   { id: 'hibiskus', name: 'Hibiskus-Blüte zum Aufhängen', kind: 'haengend', price: 20, zones: HANG },
   { id: 'frangipani', name: 'Frangipani-Blüten zum Aufhängen', kind: 'haengend', price: 20, zones: HANG },
   { id: 'orchidee', name: 'Orchideen-Ranke zum Aufhängen', kind: 'haengend', price: 20, zones: HANG },
@@ -33,12 +38,44 @@ export const DECO_ITEMS: DecoItem[] = [
   { id: 'monstera', name: 'Große Monstera fürs Fenster', kind: 'fenster', price: 50, zones: ['fenster'] },
   { id: 'palme', name: 'Große Zimmerpalme fürs Fenster', kind: 'fenster', price: 50, zones: ['fenster'] },
 ];
+const CY: Raw[] = [
+  { id: 'neonroehre', name: 'Neon-Röhre', kind: 'haengend', price: 25, zones: HANG },
+  { id: 'kabel', name: 'LED-Kabelgewirr', kind: 'haengend', price: 20, zones: HANG },
+  { id: 'neonherz', name: 'Neon-Herz', kind: 'wandbild', price: 30, zones: ['wand'] },
+  { id: 'offen', name: 'Neon-Schild „OFFEN“', kind: 'wandbild', price: 40, zones: ['wand'] },
+  { id: 'monitor', name: 'Wand-Monitor mit Code', kind: 'wandbild', price: 60, zones: ['wand'] },
+  { id: 'holopflanze', name: 'Hologramm-Pflanze', kind: 'topf', price: 30, zones: STAND },
+  { id: 'lavalampe', name: 'Neon-Lavalampe', kind: 'topf', price: 30, zones: STAND },
+  { id: 'winkekatze', name: 'Winke-Robokatze', kind: 'topf', price: 35, zones: STAND },
+  { id: 'holobaum', name: 'Großer Hologramm-Baum', kind: 'fenster', price: 50, zones: ['fenster'] },
+  { id: 'neonpalme', name: 'Neon-Palme', kind: 'fenster', price: 50, zones: ['fenster'] },
+];
+const CI: Raw[] = [
+  { id: 'blumenampel', name: 'Blumenampel', kind: 'haengend', price: 20, zones: HANG },
+  { id: 'efeu', name: 'Efeu-Ranke', kind: 'haengend', price: 20, zones: HANG },
+  { id: 'gluehbirne', name: 'Industrie-Lampe', kind: 'haengend', price: 25, zones: ['decke'] },
+  { id: 'gemaelde_skyline', name: 'Gemälde: Skyline im Abendrot', kind: 'wandbild', price: 40, zones: ['wand'] },
+  { id: 'gemaelde_blumen', name: 'Gemälde: Blumenstillleben', kind: 'wandbild', price: 40, zones: ['wand'] },
+  { id: 'gemaelde_abstrakt', name: 'Gemälde: Abstrakte Formen', kind: 'wandbild', price: 45, zones: ['wand'] },
+  { id: 'wanduhr', name: 'Bahnhofsuhr', kind: 'wandbild', price: 35, zones: ['wand'] },
+  { id: 'geranie', name: 'Geranien im Kasten', kind: 'topf', price: 30, zones: STAND },
+  { id: 'kraeuter', name: 'Kräutertopf', kind: 'topf', price: 25, zones: STAND },
+  { id: 'tischlampe', name: 'Tischlampe', kind: 'topf', price: 35, zones: STAND },
+  { id: 'ficus', name: 'Großer Ficus', kind: 'fenster', price: 50, zones: ['fenster'] },
+  { id: 'stehlampe', name: 'Stehlampe', kind: 'fenster', price: 50, zones: ['fenster'] },
+];
+
+export const DECO_ITEMS: DecoItem[] = [
+  ...J.map((i) => ({ ...i, scenes: ['jungle'] as Scene[] })),
+  ...CY.map((i) => ({ ...i, scenes: ['cyber'] as Scene[] })),
+  ...CI.map((i) => ({ ...i, scenes: ['city'] as Scene[] })),
+];
 
 export const KIND_LABEL: Record<DecoKind, string> = {
   haengend: 'Zum Aufhängen (Decke oder Wand)',
   wandbild: 'Für die Wand',
   topf: 'Zum Hinstellen (Fensterbank oder Tisch)',
-  fenster: 'Große Pflanze fürs Fenster',
+  fenster: 'Groß, für die Fensterecke',
 };
 
 /** Feste Teile, die man nur umstellen (nicht kaufen) kann */

@@ -1705,3 +1705,9 @@ button {
 }
 .scene-city .tabbar { background: #2a3440; }
 .scene-city .btn-snooze { background: #dfe7ee; color: #1f2a36; }
+/* Deko-Animationen */
+@keyframes wave { 0%, 100% { rotate: -14deg; } 50% { rotate: 14deg; } }
+.wave { animation: wave 1.2s ease-in-out infinite; }
+@keyframes spin { to { rotate: 360deg; } }
+.clock-sec { animation: spin 60s steps(60) infinite; }
+.clock-min { animation: spin 3600s linear infinite; }

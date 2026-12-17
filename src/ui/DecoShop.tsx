@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { buyDeco, removeDeco } from '../data/deco';
 import { DECO_ITEMS, KIND_LABEL, itemOf, type DecoKind, type PlacedDeco, type Zone } from '../domain/deco';
 import { DecoArt } from './scene/DecoArt';
+import { theme } from '../theme';
 
 interface Props {
   balance: number;
@@ -40,7 +41,7 @@ export function DecoShop({ balance, placed, freeFor, onDone, onArrange }: Props)
           <section key={kind}>
             <h4 className="cal-sub">{KIND_LABEL[kind]}</h4>
             <div className="deco-grid">
-              {DECO_ITEMS.filter((i) => i.kind === kind).map((item) => {
+              {DECO_ITEMS.filter((i) => i.kind === kind && i.scenes.includes(theme.scene)).map((item) => {
                 const missing = item.price - balance;
                 const free = freeFor(item.zones);
                 return (
