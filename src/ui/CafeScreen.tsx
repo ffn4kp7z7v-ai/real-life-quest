@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { mood } from '../domain/logic';
 import { formatDue, formatEuro } from '../domain/format';
 import type { Task } from '../domain/types';
@@ -52,6 +53,9 @@ export function speechLine(task: Task, now: number): string {
 export function CafeScreen({ queue, now, effect, onServe, onSnooze, onOpen, onNew, onCamera, photoCounts, onCalendar, soon, buttonSide }: Props) {
   const [front, ...rest] = queue;
   const phase = phaseAt(new Date(now));
+  // Sprechblase erst nach Antippen einer Figur
+  const [selected, setSelected] = useState<string | null>(null);
+  const selectedTask = queue.find((t) => t.id === selected);
 
   return (
     <div className="cafe">
@@ -77,13 +81,32 @@ export function CafeScreen({ queue, now, effect, onServe, onSnooze, onOpen, onNe
             </div>
           )}
 
-          {effect ? null : front ? (
-            <FrontCustomer key={front.id} task={front} now={now} photos={photoCounts.get(front.id) ?? 0} onOpen={() => onOpen(front)} />
+          {front ? (
+            <Crowd
+              queue={queue}
+              now={now}
+              hideFront={!!effect}
+              selected={selected}
+              onSelect={(id) => setSelected((cur) => (cur === id ? null : id))}
+            />
           ) : (
-            <div className="hang-sign" role="status">
-              <span className="hang-small">{theme.emptyQueue.text}</span>
-              <strong>{theme.emptyQueue.titles[phase]}</strong>
-            </div>
+            !effect && (
+              <div className="hang-sign" role="status">
+                <span className="hang-small">{theme.emptyQueue.text}</span>
+                <strong>{theme.emptyQueue.titles[phase]}</strong>
+              </div>
+            )
+          )}
+          {selectedTask && !effect && (
+            <Bubble
+              key={selectedTask.id}
+              task={selectedTask}
+              now={now}
+              photos={photoCounts.get(selectedTask.id) ?? 0}
+              arrowX={slotOf(queue.indexOf(selectedTask)).x}
+              onOpen={() => onOpen(selectedTask)}
+              onClose={() => setSelected(null)}
+            />
           )}
         </div>
         <div className="side-rail">
@@ -159,30 +182,92 @@ export function CafeScreen({ queue, now, effect, onServe, onSnooze, onOpen, onNe
   );
 }
 
-function FrontCustomer({ task, now, photos, onOpen }: { task: Task; now: number; photos: number; onOpen: () => void }) {
+/** Platz in der Schlange: vorne gross, hinten kleiner und weiter weg */
+const SLOTS = [
+  { x: 30, y: 5, size: 86 },
+  { x: 61, y: 15, size: 56 },
+  { x: 75, y: 20, size: 45 },
+  { x: 86, y: 24, size: 37 },
+  { x: 95, y: 27, size: 32 },
+];
+const MAX_VISIBLE = SLOTS.length;
+
+export function slotOf(i: number) {
+  return SLOTS[Math.max(0, Math.min(i, SLOTS.length - 1))];
+}
+
+function Crowd({ queue, now, hideFront, selected, onSelect }: {
+  queue: Task[];
+  now: number;
+  hideFront: boolean;
+  selected: string | null;
+  onSelect: (id: string) => void;
+}) {
+  const visible = queue.slice(0, MAX_VISIBLE);
+  const more = queue.length - visible.length;
+  return (
+    <div className="crowd">
+      {visible.map((t, i) => {
+        if (i === 0 && hideFront) return null;
+        const c = customerOf(t.customerId);
+        const m = mood(t, now);
+        const slot = slotOf(i);
+        return (
+          <button
+            key={t.id}
+            className={`figure mood-${m}${i === 0 ? ' is-front' : ''}${selected === t.id ? ' is-selected' : ''}`}
+            style={{ left: `${slot.x}%`, bottom: `${slot.y}%`, fontSize: slot.size, zIndex: 10 - i }}
+            onClick={() => onSelect(t.id)}
+            aria-label={`${c.name}: ${t.title}`}
+          >
+            <span className="figure-emoji">{c.emoji}</span>
+            {i === 0 && <span className="figure-mood">{theme.moodEmoji[m]}</span>}
+            {i === 0 && !selected && <span className="figure-hint">💬</span>}
+          </button>
+        );
+      })}
+      {more > 0 && (
+        <span className="crowd-more" style={{ left: `${slotOf(MAX_VISIBLE - 1).x}%`, bottom: `${slotOf(MAX_VISIBLE - 1).y + 14}%` }}>
+          +{more}
+        </span>
+      )}
+    </div>
+  );
+}
+
+function Bubble({ task, now, photos, arrowX, onOpen, onClose }: {
+  task: Task;
+  now: number;
+  photos: number;
+  arrowX: number;
+  onOpen: () => void;
+  onClose: () => void;
+}) {
   const c = customerOf(task.customerId);
   const m = mood(task, now);
   const gist = gistOf(task);
   return (
-    <button className={`front mood-${m}`} onClick={onOpen} aria-label={`Details: ${task.title}`}>
-      <div className="bubble">
+    <div className="bubble pop" style={{ ['--arrow-x' as string]: `${Math.min(88, Math.max(12, arrowX))}%` }}>
+      <button className="bubble-close" onClick={onClose} aria-label="Schließen">
+        ×
+      </button>
+      <button className="bubble-body" onClick={onOpen}>
+        <span className="bubble-name">
+          {c.emoji} {c.name}
+        </span>
         <p>{speechLine(task, now)}</p>
         {gist && <p className="bubble-gist">{gist}</p>}
-        <div className="bubble-meta">
+        <span className="bubble-meta">
           <span className="tag">
             {theme.kindIcons[task.kind]} {theme.kindLabels[task.kind]}
           </span>
           <span className={`tag due mood-${m}`}>{formatDue(task.dueAt, now)}</span>
           {task.amount !== undefined && <span className="tag">{formatEuro(task.amount)}</span>}
           {photos > 0 && <span className="tag">📷 {photos}</span>}
-        </div>
-      </div>
-      <div className="customer">
-        <span className="customer-emoji">{c.emoji}</span>
-        <span className="customer-mood">{theme.moodEmoji[m]}</span>
-      </div>
-      <div className="customer-name">{c.name}</div>
-      <PatienceBar task={task} now={now} />
-    </button>
+        </span>
+        <PatienceBar task={task} now={now} />
+        <span className="bubble-more">Details ›</span>
+      </button>
+    </div>
   );
 }

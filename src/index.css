@@ -191,9 +191,6 @@ button {
 .beach .shooting { animation: shooting 14s linear infinite; }
 .beach .glitter rect { animation: glitter 2.6s ease-in-out infinite; }
 .beach .lantern, .beach .fireflies circle { animation: firefly 3s ease-in-out infinite; }
-.window-inner.phase-nacht .customer-name,
-.window-inner.phase-nacht .patience-label { color: #fff6e5; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7); }
-.window-inner.phase-abend .customer-name { color: #2a1a0c; }
 @keyframes foam { 0%, 100% { opacity: 0.9; translate: 0 0; } 50% { opacity: 0.4; translate: 0 3px; } }
 
 .counter-pole {
@@ -433,8 +430,8 @@ button {
   transform-origin: 50% -34px;
   animation: sign-swing 6s ease-in-out infinite;
 }
-.hang-sign strong { font-size: 16px; letter-spacing: 0.2px; }
-.hang-small { font-size: 11px; font-weight: 700; opacity: 0.85; text-transform: uppercase; letter-spacing: 1px; }
+.hang-sign strong { font-family: var(--hand); font-size: 24px; font-weight: 700; line-height: 1.05; }
+.hang-small { font-family: var(--hand); font-size: 15px; text-transform: none !important; letter-spacing: 0 !important; font-weight: 700; opacity: 0.85; text-transform: uppercase; letter-spacing: 1px; }
 /* Seile zum Dach */
 .hang-sign::before, .hang-sign::after {
   content: '';
@@ -529,8 +526,8 @@ button {
   padding: 12px 14px 10px;
   background: linear-gradient(180deg, #fff6b8, #f7e98c);
   color: #3a2e14;
-  font-family: 'Bradley Hand', 'Segoe Print', 'Comic Sans MS', cursive;
-  font-size: 17px;
+  font-family: var(--hand);
+  font-size: 22px;
   font-weight: 700;
   box-shadow: 0 6px 8px rgba(0, 0, 0, 0.3);
   rotate: 3deg;
@@ -548,7 +545,7 @@ button {
   background: rgba(255, 255, 255, 0.55);
   rotate: -4deg;
 }
-.note-big { font-size: 26px; }
+.note-big { font-size: 32px; line-height: 0.9; }
 .sales-table .queue { margin-top: 14px; }
 .pill {
   background: rgba(255, 255, 255, 0.15);
@@ -1285,3 +1282,113 @@ button {
 .seg.light-seg { background: #efe4cc; }
 .seg.light-seg button { color: var(--c-ink); }
 .settings { padding-bottom: 8px; }
+
+/* ---------- Handschrift ---------- */
+:root { --hand: 'Caveat', 'Bradley Hand', 'Noteworthy', cursive; }
+
+/* ---------- Trinkgeld-Glas ---------- */
+.coin-jar {
+  position: relative;
+  width: 54px;
+  height: 56px;
+  margin-right: 4px;
+}
+.coin-jar svg { width: 100%; height: 100%; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.35)); }
+.jar-note {
+  position: absolute;
+  left: 50%;
+  top: 13px;
+  translate: -50% 0;
+  rotate: -6deg;
+  min-width: 34px;
+  padding: 0 6px;
+  text-align: center;
+  background: linear-gradient(180deg, #fff6b8, #f4e27c);
+  color: #3a2e14;
+  font-family: var(--hand);
+  font-weight: 700;
+  font-size: 19px;
+  line-height: 1.2;
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.3);
+}
+
+/* ---------- Kunden als Figuren in der Schlange ---------- */
+.crowd { position: absolute !important; inset: 0; z-index: 1; }
+.figure {
+  all: unset;
+  position: absolute;
+  translate: -50% 0;
+  line-height: 1;
+  cursor: pointer;
+  transition: left 0.6s ease, bottom 0.6s ease, font-size 0.6s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.figure-emoji {
+  display: block;
+  filter: drop-shadow(0 5px 3px rgba(0, 0, 0, 0.28));
+  animation: bob 2.6s ease-in-out infinite;
+}
+.figure:not(.is-front) .figure-emoji { animation-duration: 3.4s; animation-delay: -1s; }
+.figure.is-front { animation: walk-in 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+.figure.mood-ungeduldig .figure-emoji { animation: tap 0.6s ease-in-out infinite; }
+.figure.mood-grummelig .figure-emoji { animation: shake 0.5s ease-in-out infinite; }
+.figure.is-selected .figure-emoji { filter: drop-shadow(0 0 6px #fff) drop-shadow(0 5px 3px rgba(0, 0, 0, 0.28)); }
+.figure-mood { position: absolute; right: -0.18em; top: -0.08em; font-size: 0.32em; }
+.figure-hint {
+  position: absolute;
+  left: -0.12em;
+  top: -0.14em;
+  font-size: 0.28em;
+  animation: hint 2.2s ease-in-out infinite;
+}
+@keyframes hint { 0%, 100% { opacity: 0.4; scale: 0.9; } 50% { opacity: 1; scale: 1.08; } }
+.crowd-more {
+  position: absolute;
+  translate: -50% 0;
+  font-family: var(--hand);
+  font-weight: 700;
+  font-size: 20px;
+  color: #fff;
+  background: rgba(40, 30, 20, 0.55);
+  border-radius: 999px;
+  padding: 0 8px;
+}
+
+/* Sprechblase erst nach Antippen */
+.bubble.pop {
+  position: absolute !important;
+  top: 30px;
+  left: 10px;
+  right: 10px;
+  width: auto;
+  z-index: 20 !important;
+  margin: 0;
+  padding: 0;
+  animation: bubble-pop 0.22s ease-out;
+}
+.bubble.pop::after { left: var(--arrow-x, 50%); }
+@keyframes bubble-pop { from { opacity: 0; scale: 0.92; } }
+.bubble-body {
+  all: unset;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px 10px;
+  cursor: pointer;
+  width: calc(100% - 24px);
+}
+.bubble-body p { margin: 0 !important; }
+.bubble-name { font-weight: 800; color: #5b3a1a; font-size: 14px; padding-right: 24px; }
+.bubble-close {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  border: 0;
+  background: transparent;
+  font-size: 22px;
+  line-height: 1;
+  color: #8a7a62;
+  padding: 4px 6px;
+  z-index: 1;
+}
+.bubble-more { align-self: flex-end; font-weight: 800; font-size: 13px; color: #2f8f46; }
