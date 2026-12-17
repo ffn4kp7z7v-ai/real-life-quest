@@ -11,10 +11,15 @@ export interface Settings {
   layout: Partial<Record<Fixture, string>>;
   /** gewaehlter Laden (Thema) */
   theme: string;
+  /** Tutorial: aktueller Schritt und ob es durch ist */
+  tutorialStep: number;
+  tutorialDone: boolean;
+  /** Name fuer Kuendigungsschreiben (nur auf diesem Handy) */
+  name: string;
 }
 
 const KEY = 'rlq-settings';
-const DEFAULTS: Settings = { buttonSide: 'right', motion: true, layout: {}, theme: 'jungle-cafe' };
+const DEFAULTS: Settings = { buttonSide: 'right', motion: true, layout: {}, theme: 'jungle-cafe', tutorialStep: 0, tutorialDone: false, name: '' };
 
 function load(): Settings {
   try {

@@ -172,7 +172,7 @@ function parseAmount(s: string): number {
   return Number(s.replace(/[.\s]/g, '').replace(',', '.'));
 }
 
-function findAmount(lines: string[]): number | undefined {
+export function findAmount(lines: string[]): number | undefined {
   const withCurrency: number[] = [];
   let best: { amount: number; prio: number } | undefined;
   for (let i = 0; i < lines.length; i++) {

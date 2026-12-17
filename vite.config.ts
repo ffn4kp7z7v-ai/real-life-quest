@@ -21,6 +21,12 @@ export default defineConfig({
             handler: 'CacheFirst',
             options: { cacheName: 'ocr-v1', expiration: { maxEntries: 10 } },
           },
+          {
+            // PDF-Leser: wird erst beim ersten PDF geladen, danach offline verfuegbar
+            urlPattern: ({ url }) => url.pathname.includes('pdf.worker'),
+            handler: 'CacheFirst',
+            options: { cacheName: 'pdf-v1', expiration: { maxEntries: 2 } },
+          },
         ],
       },
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],

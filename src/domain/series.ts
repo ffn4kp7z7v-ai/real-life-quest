@@ -54,9 +54,24 @@ export interface Series {
   /** Uhrzeit, ab der der Kunde ansteht */
   remindHour: number;
   customerId: string;
+  /** regelmaessige Zahlung / Abo mit Vertragsdaten (fuer "Abo kuendigen") */
+  contract?: Contract;
   /** Termine, deren Kunde von Hand geloescht wurde (kommt nicht wieder) */
   dismissed: string[];
   createdAt: number;
+}
+
+export interface Contract {
+  /** Anbieter, z. B. "Streamingdienst" */
+  provider: string;
+  /** Art, z. B. "Streaming" */
+  category?: string;
+  amount?: number;
+  customerNo?: string;
+  /** Adresse fuer die Kuendigung */
+  email?: string;
+  /** gekuendigt am (Zeitpunkt) */
+  cancelledAt?: number;
 }
 
 export const WEEKDAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];

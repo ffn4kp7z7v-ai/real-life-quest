@@ -19,6 +19,8 @@ export async function addCustomSeries(opts: {
   dates?: string[];
   timing: 'vortag' | 'tag';
   remindHour: number;
+  contract?: Series['contract'];
+  customerId?: string;
 }): Promise<Series> {
   // jeder eigene Stammkunde bekommt ein eigenes Tier
   const used = new Set((await db.series.toArray()).map((s) => s.customerId));
@@ -31,7 +33,8 @@ export async function addCustomSeries(opts: {
     occurrences: (opts.dates ?? []).map((date) => ({ date, items: [] })),
     timing: opts.timing,
     remindHour: opts.remindHour,
-    customerId: pick.id,
+    customerId: opts.customerId ?? pick.id,
+    ...(opts.contract ? { contract: opts.contract } : {}),
   });
 }
 
@@ -45,6 +48,10 @@ async function saveSeries(p: Omit<Series, 'id' | 'dismissed' | 'createdAt'>): Pr
   };
   await db.series.add(s);
   return s;
+}
+
+export async function updateSeries(id: string, patch: Partial<Series>): Promise<void> {
+  await db.series.update(id, patch);
 }
 
 export async function deleteSeries(id: string): Promise<void> {
@@ -89,9 +96,10 @@ export async function syncSeries(now = Date.now()): Promise<SyncResult> {
         const task: Task = {
           id: newId(),
           title: occurrenceTitle(s, o),
-          kind: 'termin',
+          kind: s.contract ? 'rechnung' : 'termin',
           effort: 'klein',
           dueAt: dueOf(s, o),
+          amount: s.contract?.amount,
           note: o.shifted ? `${s.name} – Achtung: Feiertagsverschiebung` : s.name,
           status: 'wartet',
           createdAt: now,

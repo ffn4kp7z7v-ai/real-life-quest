@@ -3,9 +3,10 @@ import type { Settings } from '../data/settings';
 interface Props {
   settings: Settings;
   onChange: (patch: Partial<Settings>) => void;
+  onTutorial: () => void;
 }
 
-export function SettingsSheet({ settings, onChange }: Props) {
+export function SettingsSheet({ settings, onChange, onTutorial }: Props) {
   return (
     <div className="settings">
       <div className="field">
@@ -31,6 +32,12 @@ export function SettingsSheet({ settings, onChange }: Props) {
           </button>
         </div>
         <small className="muted">Aus: Wellen, Palmen, Sterne und Kunden stehen still.</small>
+      </div>
+      <div className="field">
+        <span>Tutorial</span>
+        <button className="btn btn-ghost" onClick={onTutorial}>
+          🎓 Tutorial nochmal spielen
+        </button>
       </div>
     </div>
   );

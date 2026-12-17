@@ -32,6 +32,9 @@ interface Props {
   onServe: (t: Task) => void;
   onSnooze: (t: Task) => void;
   onOpen: (t: Task) => void;
+  /** Stammkunde mit Vertrag? liefert die Serien-ID */
+  cancelable: (t: Task) => string | undefined;
+  onCancelAbo: (seriesId: string) => void;
   onNew: () => void;
   onCamera: (file: File) => void;
   photoCounts: Map<string, number>;
@@ -91,7 +94,7 @@ function zonesOf(key: string, deco: PlacedDeco[]): Zone[] {
 
 export function CafeScreen(props: Props) {
   const {
-    queue, now, effect, onServe, onSnooze, onOpen, onNew, onCamera, photoCounts, onCalendar, soon, coins, deco,
+    queue, now, effect, onServe, onSnooze, onOpen, cancelable, onCancelAbo, onNew, onCamera, photoCounts, onCalendar, soon, coins, deco,
     onShop, onWaiting, focus, buttonSide, places, arrangement, editing, onMove, onMoveButtons, onRemoveDeco, onEditDone,
   } = props;
   const [front, ...rest] = queue;
@@ -340,13 +343,18 @@ export function CafeScreen(props: Props) {
           {['s1', 's2', 's3', 's4'].map((id) => place(id))}
         </div>
         {front && !effect && !editing && (
-          <div className="counter">
+          <div className={`counter${cancelable(front) ? ' three' : ''}`}>
             <button className="btn btn-serve" onClick={() => onServe(front)}>
               ✓ Bedienen
             </button>
             <button className="btn btn-snooze" onClick={() => onSnooze(front)}>
-              {theme.away.icon} Wegschicken
+              {theme.away.icon} {cancelable(front) ? 'Später' : 'Wegschicken'}
             </button>
+            {cancelable(front) && (
+              <button className="btn btn-cancel-abo" onClick={() => onCancelAbo(cancelable(front)!)}>
+                ✂️ Abo kündigen
+              </button>
+            )}
           </div>
         )}
       </div>

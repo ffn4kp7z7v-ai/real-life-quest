@@ -147,3 +147,46 @@ export async function wakeReturned(now = Date.now()): Promise<number> {
   );
   return due.length;
 }
+
+/** Uebungskunde fuers Tutorial (steht gleich vorn am Fenster) */
+export async function addTutorialTask(step: string, title: string, customerId: string): Promise<void> {
+  const now = Date.now();
+  await db.tasks.add({
+    id: newId(),
+    title,
+    kind: 'sonstiges',
+    effort: 'klein',
+    status: 'wartet',
+    createdAt: now,
+    updatedAt: now,
+    pinnedAt: now,
+    snoozeCount: 0,
+    customerId,
+    source: `tutorial:${step}`,
+  });
+}
+
+/** Offene Uebungskunden wegraeumen (Tutorial uebersprungen) */
+export async function clearTutorialTasks(): Promise<void> {
+  const open = await db.tasks.filter((t) => t.source?.startsWith('tutorial:') === true && t.status !== 'erledigt').toArray();
+  await db.tasks.bulkDelete(open.map((t) => t.id));
+}
+
+/** Geschenk (z. B. Startgeld): erledigter Eintrag mit Muenzen */
+export async function addBonus(title: string, coins: number): Promise<void> {
+  const now = Date.now();
+  await db.tasks.add({
+    id: newId(),
+    title,
+    kind: 'sonstiges',
+    effort: 'klein',
+    status: 'erledigt',
+    createdAt: now,
+    updatedAt: now,
+    completedAt: now,
+    coinsEarned: coins,
+    snoozeCount: 0,
+    customerId: theme.customers[0].id,
+    source: 'tutorial:bonus',
+  });
+}

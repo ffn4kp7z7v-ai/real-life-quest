@@ -4,6 +4,9 @@ import { db } from './data/db';
 import {
   completeTask,
   createTask,
+  addBonus,
+  addTutorialTask,
+  clearTutorialTasks,
   deleteTask,
   pinTask,
   recallTask,
@@ -18,7 +21,7 @@ import { addPhotos, type PendingPhoto } from './data/photos';
 import { PhotoPicker, PhotoStrip } from './photo/PhotoStrip';
 import { RedactEditor, type RedactResult } from './photo/RedactEditor';
 import { mergeExtractions, type Extraction } from './domain/extract';
-import { addCustomSeries, addSeries, deleteSeries, syncSeries } from './data/series';
+import { addCustomSeries, addSeries, deleteSeries, syncSeries, updateSeries } from './data/series';
 import { muell2027 } from './data/plans/muell-2027';
 import { AddSeriesSheet, SeriesSheet } from './ui/SeriesSheet';
 import { useSettings } from './data/settings';
@@ -37,6 +40,12 @@ import { DecoShop } from './ui/DecoShop';
 import { WaitingSheet } from './ui/WaitingSheet';
 import { arrange, freePlace, placesFor, thingsOf, type Fixture } from './domain/deco';
 import { moveDeco, removeDeco } from './data/deco';
+import { WasteSetup } from './ui/WasteSetup';
+import { PaymentSetup, type NewPayment } from './ui/PaymentSetup';
+import { CancelSheet } from './ui/CancelSheet';
+import { Coach, TUT, TUT_STEPS, type CoachAction } from './ui/Tutorial';
+import type { Occurrence } from './domain/series';
+import type { ReactNode } from 'react';
 
 type Tab = 'cafe' | 'dschungel' | 'kasse';
 type SheetState =
@@ -51,6 +60,9 @@ type SheetState =
   | { type: 'shop' }
   | { type: 'waiting' }
   | { type: 'theme' }
+  | { type: 'waste' }
+  | { type: 'payment' }
+  | { type: 'cancel'; seriesId: string; practice?: boolean }
   | null;
 
 type PhotoTarget = { kind: 'new' } | { kind: 'newPage' } | { kind: 'task'; taskId: string };
@@ -259,6 +271,280 @@ export default function App() {
     setSheet({ type: 'detail', id });
   };
 
+  // ---------- Stammkunden einrichten ----------
+  const saveWaste = async (name: string, occ: Occurrence[]) => {
+    const s = await addSeries(name, occ);
+    await syncSeries(Date.now());
+    setSheet(null);
+    showToast(`${theme.regular.emoji} ${theme.regular.name} ist jetzt Stammkunde!`);
+    if (tutOn && step === TUT.muell) setStep(TUT.abo);
+    return s;
+  };
+
+  const savePayment = async (p: NewPayment) => {
+    const s = await addCustomSeries({
+      title: p.title,
+      rule: p.rule,
+      timing: 'vortag',
+      remindHour: 18,
+      contract: p.contract,
+      customerId: tutOn && step === TUT.abo ? tutCustomer(2) : undefined,
+    });
+    await syncSeries(Date.now());
+    showToast(`${customerOf(s.customerId).emoji} ${p.contract.provider} ist jetzt Stammkunde!`);
+    if (tutOn && step === TUT.abo) {
+      setSheet(null);
+      setTutAbo(s.id);
+      setStep(TUT.aboKuendigen);
+    } else setSheet({ type: 'series', id: s.id });
+  };
+
+  /** Stammkunden mit Vertrag, die man kuendigen kann (Miete nicht) */
+  const cancelable = useMemo(() => {
+    const ids = new Set(seriesList.filter((x) => x.contract && x.contract.category !== 'Miete').map((x) => x.id));
+    return (t: Task) => {
+      const sid = t.seriesKey?.split('|')[0];
+      return sid && ids.has(sid) ? sid : undefined;
+    };
+  }, [seriesList]);
+
+  // ---------- Tutorial ----------
+  const tutOn = !settings.tutorialDone;
+  const step = settings.tutorialStep;
+  const [tutAbo, setTutAbo] = useState<string>();
+  const creating = useRef<string | undefined>(undefined);
+  function setStep(n: number) {
+    updateSettings(n >= TUT_STEPS ? { tutorialDone: true, tutorialStep: 0 } : { tutorialStep: n });
+  }
+  function tutCustomer(i: number) {
+    return theme.customers[i % theme.customers.length].id;
+  }
+  const tutTask = (name: string) => tasks?.find((t) => t.source === `tutorial:${name}`);
+  const halloTask = tutTask('hallo');
+  const wegTask = tutTask('weg');
+
+  // Uebungskunden anstellen und Fortschritt erkennen
+  useEffect(() => {
+    if (!tutOn || tasks === undefined) return;
+    const run = async (name: string, title: string, cust: string, next: number) => {
+      const t = tasks.find((x) => x.source === `tutorial:${name}`);
+      if (!t) {
+        if (creating.current === name) return;
+        creating.current = name;
+        await addTutorialTask(name, title, cust);
+        setTab('cafe');
+      } else if (t.status === 'erledigt') setStep(next);
+    };
+    if (step === TUT.hallo) void run('hallo', 'Hallo sagen 👋', tutCustomer(0), TUT.weg);
+    if (step === TUT.weg) void run('weg', 'Später wiederkommen', tutCustomer(1), TUT.muell);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tutOn, step, tasks]);
+
+  // weggeschickte Uebungskunden kommen nach ein paar Sekunden zurueck
+  const tutAway = tasks?.find((t) => t.source.startsWith('tutorial:') && t.status === 'weg')?.id;
+  useEffect(() => {
+    if (!tutOn || !tutAway) return;
+    const id = window.setTimeout(async () => {
+      await recallTask(tutAway);
+      showToast('🐾 Da ist er schon wieder!');
+    }, 5000);
+    return () => window.clearTimeout(id);
+  }, [tutOn, tutAway, showToast]);
+
+  const skipTutorial = async () => {
+    updateSettings({ tutorialDone: true, tutorialStep: 0 });
+    await clearTutorialTasks();
+    showToast('Tutorial übersprungen – du findest es in den ⚙️ Einstellungen');
+  };
+
+  function coachProps(): { customerId: string; text: ReactNode; actions: CoachAction[]; highlight?: string } | null {
+    const next = (n: number, label = 'Weiter ›'): CoachAction => ({ label, primary: true, onClick: () => setStep(n) });
+    const coin = theme.currency.emoji;
+    switch (step) {
+      case TUT.hallo:
+        return {
+          customerId: halloTask?.customerId ?? tutCustomer(0),
+          text: (
+            <>
+              Hallo und willkommen {theme.shopIn}! Jeder Kunde am Fenster bringt eine <b>Aufgabe aus deinem echten Leben</b> –
+              Rechnung, Brief, Termin. Ist sie erledigt, tippst du auf <b>✓ Bedienen</b> und bekommst {coin}. Probier's mit mir!
+            </>
+          ),
+          actions: [],
+          highlight: '.btn-serve',
+        };
+      case TUT.weg: {
+        const cust = wegTask?.customerId ?? tutCustomer(1);
+        if (wegTask?.status === 'weg')
+          return { customerId: cust, text: <>Bin kurz {theme.awayPlace} … gleich wieder da! ⏳</>, actions: [] };
+        if (wegTask && wegTask.snoozeCount > 0)
+          return {
+            customerId: cust,
+            text: (
+              <>
+                Da bin ich wieder! So funktioniert's: Weggeschickte Kunden kommen zur gewählten Zeit zurück. Jetzt bedien mich
+                mit <b>✓ Bedienen</b>.
+              </>
+            ),
+            actions: [],
+            highlight: '.btn-serve',
+          };
+        return {
+          customerId: cust,
+          text: (
+            <>
+              Keine Zeit für eine Aufgabe? Dann <b>schick mich weg</b> – ich komme später wieder. Tipp auf{' '}
+              <b>{theme.away.icon} Wegschicken</b>.
+            </>
+          ),
+          actions: [],
+          highlight: '.btn-snooze',
+        };
+      }
+      case TUT.muell:
+        return {
+          customerId: theme.regular.id,
+          text: (
+            <>
+              Psst, ich bin <b>{theme.regular.name}</b> 🗑 Soll ich mich um deinen <b>Abfallkalender</b> kümmern? Dann stehe ich
+              immer am Vorabend hier, bevor eine Tonne raus muss. Du gibst mir nur die Datei, ein PDF oder ein Foto.
+            </>
+          ),
+          actions: [
+            { label: 'Ja, gern!', primary: true, onClick: () => setSheet({ type: 'waste' }) },
+            { label: 'Hab keinen', onClick: () => setStep(TUT.abo) },
+          ],
+        };
+      case TUT.abo:
+        return {
+          customerId: tutCustomer(2),
+          text: (
+            <>
+              Ich kenn mich mit Geld aus 💶 Zahlst du <b>regelmäßig</b> etwas – Handy, Streaming, Fitnessstudio? Gib mir die{' '}
+              <b>Bestätigungs-Mail</b> oder Rechnung, dann merke ich mir Kundennummer und Kündigungsadresse und komme vor jeder
+              Abbuchung vorbei.
+            </>
+          ),
+          actions: [
+            { label: 'Zahlung eintragen', primary: true, onClick: () => setSheet({ type: 'payment' }) },
+            { label: 'Später', onClick: () => setStep(TUT.foto) },
+          ],
+        };
+      case TUT.aboKuendigen: {
+        const sid = tutAbo ?? [...seriesList].reverse().find((x) => x.contract)?.id;
+        return {
+          customerId: sid ? (seriesList.find((x) => x.id === sid)?.customerId ?? tutCustomer(2)) : tutCustomer(2),
+          text: (
+            <>
+              Eingetragen! Wenn ich komme, hab ich einen Knopf dabei: <b>✂️ Abo kündigen</b>. Dann schreibe ich die Kündigung
+              für dich – du schickst sie nur noch ab. Schau's dir an (es wird nichts verschickt):
+            </>
+          ),
+          actions: [
+            ...(sid
+              ? [{ label: '✂️ Abo kündigen', primary: true, onClick: () => setSheet({ type: 'cancel', seriesId: sid, practice: true }) }]
+              : []),
+            { label: 'Weiter ›', onClick: () => setStep(TUT.foto) },
+          ],
+        };
+      }
+      case TUT.foto:
+        return {
+          customerId: tutCustomer(3),
+          text: (
+            <>
+              Briefe musst du nicht abtippen: Tipp auf <b>📷</b> und fotografier den Brief. Namen und Adresse schwärzt du vorher,
+              ich lese Betrag und Frist heraus – alles bleibt auf deinem Handy. Mit <b>＋</b> trägst du selbst etwas ein.
+            </>
+          ),
+          actions: [next(TUT.glas, 'Verstanden ›')],
+          highlight: '.round-btn',
+        };
+      case TUT.glas:
+        return {
+          customerId: tutCustomer(4),
+          text: (
+            <>
+              Deine {theme.currency.name} landen im <b>Glas</b>. Tipp drauf, um <b>Deko</b> für deinen Laden zu
+              kaufen.
+            </>
+          ),
+          actions: [next(TUT.einrichten)],
+          highlight: '.jar-btn',
+        };
+      case TUT.einrichten:
+        return {
+          customerId: tutCustomer(4),
+          text: (
+            <>
+              Mit <b>🛠</b> richtest du ein: Deko, Kalender, Glas und Knöpfe antippen und woanders hinstellen – an die Wand,
+              ans Fenster, auf den Tisch.
+            </>
+          ),
+          actions: [next(TUT.kalender)],
+          highlight: '[aria-label="Laden einrichten"]',
+        };
+      case TUT.kalender:
+        return {
+          customerId: tutCustomer(4),
+          text: (
+            <>
+              Der <b>Kalender</b> zeigt alle Termine – auch die deiner Stammkunden. Von dort kannst du sie in den Handy-Kalender
+              übernehmen.
+            </>
+          ),
+          actions: [next(TUT.zettel)],
+          highlight: '.desk-cal',
+        };
+      case TUT.zettel:
+        return {
+          customerId: tutCustomer(4),
+          text: (
+            <>
+              Auf dem <b>Zettel</b> steht, wer noch wartet. Tipp drauf und such dir aus, wen du als Nächstes bedienst.
+            </>
+          ),
+          actions: [next(TUT.schild)],
+          highlight: '.note-slip',
+        };
+      case TUT.schild:
+        return {
+          customerId: tutCustomer(4),
+          text: (
+            <>
+              Und oben am <b>Schild</b> wechselst du den Laden: Dschungel-Café, Neon-Bar oder Großstadt-Kiosk – mit eigenen
+              Kunden und eigener Deko.
+            </>
+          ),
+          actions: [next(TUT.ende)],
+          highlight: '.sign',
+        };
+      case TUT.ende:
+        return {
+          customerId: tutCustomer(0),
+          text: (
+            <>
+              Das war's! 🎉 Hier sind <b>20 {coin} Startgeld</b> für deine erste Deko. Viel Spaß {theme.shopIn}!
+            </>
+          ),
+          actions: [
+            {
+              label: "Los geht's!",
+              primary: true,
+              onClick: async () => {
+                await addBonus('Startgeld vom Tutorial', 20);
+                setStep(TUT_STEPS);
+                showToast(`🎉 +20 ${coin} Startgeld im Glas!`);
+              },
+            },
+          ],
+          highlight: '.jar-btn',
+        };
+    }
+    return null;
+  }
+  const coach = tutOn && tab === 'cafe' && !sheet && !editing && !photoJob && tasks !== undefined ? coachProps() : null;
+
   const sheetTask = sheet && 'id' in sheet ? byId(sheet.id) : undefined;
   const sheetSeries = sheet?.type === 'series' ? seriesList.find((x) => x.id === sheet.id) : undefined;
 
@@ -304,8 +590,12 @@ export default function App() {
             now={now}
             effect={effect}
             onServe={serve}
-            onSnooze={(t) => setSheet({ type: 'snooze', id: t.id })}
+            onSnooze={(t) =>
+              t.source.startsWith('tutorial:') ? snooze(t, Date.now() + 60_000) : setSheet({ type: 'snooze', id: t.id })
+            }
             onOpen={(t) => setSheet({ type: 'detail', id: t.id })}
+            cancelable={cancelable}
+            onCancelAbo={(sid) => setSheet({ type: 'cancel', seriesId: sid })}
             onNew={() => {
               setNewCustomer(emptyNew());
               setSheet({ type: 'new' });
@@ -369,6 +659,8 @@ export default function App() {
         <TabButton active={tab === 'kasse'} onClick={() => setTab('kasse')} icon="💰" label="Kasse" />
       </nav>
 
+      {coach && <Coach step={step} {...coach} onSkip={skipTutorial} />}
+
       {toast && <div className="toast">{toast}</div>}
 
       {sheet?.type === 'new' && (
@@ -405,6 +697,7 @@ export default function App() {
               showToast('↩ Kunde stellt sich wieder an');
             }}
             onEdit={() => setSheet({ type: 'edit', id: sheetTask.id })}
+            onCancelAbo={cancelable(sheetTask) ? () => setSheet({ type: 'cancel', seriesId: cancelable(sheetTask)! }) : undefined}
             onAddPhoto={(file) => setPhotoJob({ file, target: { kind: 'task', taskId: sheetTask.id } })}
             onDelete={async () => {
               await deleteTask(sheetTask.id);
@@ -473,7 +766,15 @@ export default function App() {
       )}
       {sheet?.type === 'settings' && (
         <Sheet title="Einstellungen" onClose={() => setSheet(null)}>
-          <SettingsSheet settings={settings} onChange={updateSettings} />
+          <SettingsSheet
+            settings={settings}
+            onChange={updateSettings}
+            onTutorial={() => {
+              updateSettings({ tutorialDone: false, tutorialStep: 0 });
+              setSheet(null);
+              setTab('cafe');
+            }}
+          />
         </Sheet>
       )}
       {sheetSeries && (
@@ -481,6 +782,11 @@ export default function App() {
           <SeriesSheet
             series={sheetSeries}
             now={now}
+            onCancelAbo={
+              sheetSeries.contract && sheetSeries.contract.category !== 'Miete'
+                ? () => setSheet({ type: 'cancel', seriesId: sheetSeries.id })
+                : undefined
+            }
             onDelete={async () => {
               await deleteSeries(sheetSeries.id);
               setSheet(null);
@@ -496,14 +802,51 @@ export default function App() {
             onCreate={async (n) => {
               const s = await addCustomSeries(n);
               await syncSeries(Date.now());
+              if (tutOn && step === TUT.muell) setStep(TUT.abo);
               setSheet({ type: 'series', id: s.id });
               showToast(`${customerOf(s.customerId).emoji} „${n.title}“ ist jetzt Stammkunde!`);
             }}
-            onPickPlan={async () => {
-              const s = await addSeries(muell2027.name, muell2027.occurrences);
-              await syncSeries(Date.now());
-              setSheet({ type: 'series', id: s.id });
-              showToast(`${theme.regular.emoji} ${theme.regular.name} ist jetzt Stammkunde!`);
+            onPickPlan={() => setSheet({ type: 'waste' })}
+            onPayment={() => setSheet({ type: 'payment' })}
+          />
+        </Sheet>
+      )}
+      {sheet?.type === 'waste' && (
+        <Sheet title="Abfallkalender" onClose={() => setSheet(null)}>
+          <WasteSetup
+            now={now}
+            onSave={(name, occ) => void saveWaste(name, occ)}
+            onPlan={async () => {
+              const s = await saveWaste(muell2027.name, muell2027.occurrences);
+              if (!tutOn) setSheet({ type: 'series', id: s.id });
+            }}
+            onManual={() => setSheet({ type: 'addSeries' })}
+          />
+        </Sheet>
+      )}
+      {sheet?.type === 'payment' && (
+        <Sheet title="Regelmäßige Zahlung" onClose={() => setSheet(null)}>
+          <PaymentSetup now={now} customerId={tutOn && step === TUT.abo ? tutCustomer(2) : undefined} onSave={(p) => void savePayment(p)} />
+        </Sheet>
+      )}
+      {sheet?.type === 'cancel' && seriesList.find((x) => x.id === sheet.seriesId)?.contract && (
+        <Sheet title="✂️ Abo kündigen" onClose={() => setSheet(null)}>
+          <CancelSheet
+            series={seriesList.find((x) => x.id === sheet.seriesId)!}
+            name={settings.name}
+            onName={(name) => updateSettings({ name })}
+            practice={sheet.practice}
+            onCancelled={async (remove) => {
+              const sid = sheet.seriesId;
+              setSheet(null);
+              if (sheet.practice) {
+                if (tutOn && step === TUT.aboKuendigen) setStep(TUT.foto);
+                return;
+              }
+              const x = seriesList.find((y) => y.id === sid);
+              if (remove) await deleteSeries(sid);
+              else if (x?.contract) await updateSeries(sid, { contract: { ...x.contract, cancelledAt: Date.now() } });
+              showToast(`✂️ Gekündigt! ${x ? customerOf(x.customerId).name : 'Der Kunde'} verabschiedet sich.`);
             }}
           />
         </Sheet>

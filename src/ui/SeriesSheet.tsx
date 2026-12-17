@@ -20,6 +20,7 @@ interface Props {
   series: Series;
   now: number;
   onDelete: () => void;
+  onCancelAbo?: () => void;
 }
 
 function downloadIcs(s: Series, now: number) {
@@ -34,7 +35,7 @@ function downloadIcs(s: Series, now: number) {
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
-export function SeriesSheet({ series, now, onDelete }: Props) {
+export function SeriesSheet({ series, now, onDelete, onCancelAbo }: Props) {
   const [confirm, setConfirm] = useState(false);
   const upcoming = nextOccurrences(series, now);
   const byMonth = new Map<string, typeof upcoming>();
@@ -66,6 +67,41 @@ export function SeriesSheet({ series, now, onDelete }: Props) {
         </p>
       )}
 
+      {series.contract && (
+        <dl className="facts">
+          <dt>Anbieter</dt>
+          <dd>{series.contract.provider}</dd>
+          {series.contract.amount !== undefined && (
+            <>
+              <dt>Betrag</dt>
+              <dd>{series.contract.amount.toFixed(2).replace('.', ',')} €</dd>
+            </>
+          )}
+          {series.contract.customerNo && (
+            <>
+              <dt>Kundennr.</dt>
+              <dd>{series.contract.customerNo}</dd>
+            </>
+          )}
+          {series.contract.email && (
+            <>
+              <dt>Kündigung an</dt>
+              <dd>{series.contract.email}</dd>
+            </>
+          )}
+          {series.contract.cancelledAt && (
+            <>
+              <dt>Gekündigt</dt>
+              <dd>{new Date(series.contract.cancelledAt).toLocaleDateString('de-DE')}</dd>
+            </>
+          )}
+        </dl>
+      )}
+      {onCancelAbo && (
+        <button className="btn btn-cancel-abo btn-block" onClick={onCancelAbo}>
+          ✂️ Abo kündigen
+        </button>
+      )}
       <button className="btn btn-primary btn-block" onClick={() => downloadIcs(series, now)}>
         📅 In iPhone-Kalender übernehmen
       </button>
@@ -135,11 +171,12 @@ export interface NewSeries {
 interface AddProps {
   now: number;
   onPickPlan: () => void;
+  onPayment: () => void;
   onCreate: (s: NewSeries) => void;
 }
 
 /** Stammkunde hinzufuegen: selbst eintragen, per Foto oder fertiger Abfallplan */
-export function AddSeriesSheet({ now, onPickPlan, onCreate }: AddProps) {
+export function AddSeriesSheet({ now, onPickPlan, onPayment, onCreate }: AddProps) {
   const today = dateKey(now);
   const d0 = new Date(now);
   const isoDow = ((d0.getDay() + 6) % 7) + 1;
@@ -238,8 +275,15 @@ export function AddSeriesSheet({ now, onPickPlan, onCreate }: AddProps) {
         <button className="plan-opt" onClick={onPickPlan}>
           <span className="list-emoji">🗑</span>
           <span className="list-text">
-            <strong>Abfallkalender 2027</strong>
-            <span className="muted small">Fertiger Abfuhrplan · alle Müllarten</span>
+            <strong>Abfallkalender</strong>
+            <span className="muted small">Datei, Foto oder fertiger Plan</span>
+          </span>
+        </button>
+        <button className="plan-opt" onClick={onPayment}>
+          <span className="list-emoji">💶</span>
+          <span className="list-text">
+            <strong>Zahlung / Abo</strong>
+            <span className="muted small">Mit Kündigen-Knopf</span>
           </span>
         </button>
       </div>
