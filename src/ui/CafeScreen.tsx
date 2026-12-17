@@ -188,11 +188,12 @@ export function CafeScreen({ queue, now, effect, onServe, onSnooze, onOpen, onNe
 const SLOTS = [
   // vorne: direkt am Fenster, unten vom Tresen angeschnitten
   { x: 44, y: -8, size: 124 },
-  // dahinter die Schlange am Strand
-  { x: 80, y: 16, size: 54 },
-  { x: 93, y: 22, size: 42 },
-  { x: 11, y: 21, size: 40 },
-];
+  // dahinter die Schlange: jeder etwas kleiner, weiter hinten, schaut seitlich hervor
+  { x: 72, y: 9, size: 78 },
+  { x: 87, y: 16, size: 62 },
+  { x: 97, y: 21, size: 52 },
+  { x: 105, y: 25, size: 44 },
+]
 const MAX_VISIBLE = SLOTS.length;
 
 export function slotOf(i: number) {
@@ -207,7 +208,6 @@ function Crowd({ queue, now, hideFront, selected, onSelect }: {
   onSelect: (id: string) => void;
 }) {
   const visible = queue.slice(0, MAX_VISIBLE);
-  const more = queue.length - visible.length;
   return (
     <div className="crowd">
       {visible.map((t, i) => {
@@ -224,19 +224,9 @@ function Crowd({ queue, now, hideFront, selected, onSelect }: {
             aria-label={`${c.name}: ${t.title}`}
           >
             <span className="figure-emoji">{c.emoji}</span>
-            {i === 0 && !selected && (
-              <span className="figure-tag" aria-hidden="true">
-                {theme.moodEmoji[m]}
-              </span>
-            )}
           </button>
         );
       })}
-      {more > 0 && (
-        <span className="crowd-more" style={{ left: `${slotOf(MAX_VISIBLE - 1).x}%`, bottom: `${slotOf(MAX_VISIBLE - 1).y + 14}%` }}>
-          +{more}
-        </span>
-      )}
     </div>
   );
 }
