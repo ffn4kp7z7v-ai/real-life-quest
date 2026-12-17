@@ -1,36 +1,75 @@
-// Deko fuer den Laden-Innenraum, gekauft mit verdienten Muenzen.
+// Einrichtung des Ladens: gekaufte Deko und feste Moebel (Kalender, Glas, Zettel)
+// stehen auf Plaetzen, die man frei tauschen kann.
 
-export type DecoKind = 'haengend' | 'topf' | 'fenster';
+/** Bereiche im Laden */
+export type Zone = 'decke' | 'wand' | 'bank' | 'fenster' | 'tisch';
+
+/** Art eines Deko-Teils (fuer Shop-Gruppen und Zeichnung) */
+export type DecoKind = 'haengend' | 'wandbild' | 'topf' | 'fenster';
 
 export interface DecoItem {
   id: string;
   name: string;
   kind: DecoKind;
   price: number;
+  /** wo es stehen oder haengen darf */
+  zones: Zone[];
 }
 
+const HANG: Zone[] = ['decke', 'wand'];
+const STAND: Zone[] = ['bank', 'tisch'];
+
 export const DECO_ITEMS: DecoItem[] = [
-  { id: 'hibiskus', name: 'Hibiskus-Blüte zum Aufhängen', kind: 'haengend', price: 20 },
-  { id: 'frangipani', name: 'Frangipani-Blüten zum Aufhängen', kind: 'haengend', price: 20 },
-  { id: 'orchidee', name: 'Orchideen-Ranke zum Aufhängen', kind: 'haengend', price: 20 },
-  { id: 'topfblume', name: 'Kleine Blume im Topf', kind: 'topf', price: 30 },
-  { id: 'kaktus', name: 'Kleiner Kaktus im Topf', kind: 'topf', price: 30 },
-  { id: 'monstera', name: 'Große Monstera fürs Fenster', kind: 'fenster', price: 50 },
-  { id: 'palme', name: 'Große Zimmerpalme fürs Fenster', kind: 'fenster', price: 50 },
+  { id: 'hibiskus', name: 'Hibiskus-Blüte zum Aufhängen', kind: 'haengend', price: 20, zones: HANG },
+  { id: 'frangipani', name: 'Frangipani-Blüten zum Aufhängen', kind: 'haengend', price: 20, zones: HANG },
+  { id: 'orchidee', name: 'Orchideen-Ranke zum Aufhängen', kind: 'haengend', price: 20, zones: HANG },
+  { id: 'windspiel', name: 'Muschel-Windspiel', kind: 'haengend', price: 25, zones: HANG },
+  { id: 'lichterkette', name: 'Lichterkette', kind: 'haengend', price: 25, zones: ['decke'] },
+  { id: 'bild', name: 'Bild: Sonnenuntergang', kind: 'wandbild', price: 40, zones: ['wand'] },
+  { id: 'surfbrett', name: 'Kleines Surfbrett', kind: 'wandbild', price: 60, zones: ['wand'] },
+  { id: 'topfblume', name: 'Kleine Blume im Topf', kind: 'topf', price: 30, zones: STAND },
+  { id: 'kaktus', name: 'Kleiner Kaktus im Topf', kind: 'topf', price: 30, zones: STAND },
+  { id: 'laterne', name: 'Laterne mit Kerze', kind: 'topf', price: 30, zones: STAND },
+  { id: 'monstera', name: 'Große Monstera fürs Fenster', kind: 'fenster', price: 50, zones: ['fenster'] },
+  { id: 'palme', name: 'Große Zimmerpalme fürs Fenster', kind: 'fenster', price: 50, zones: ['fenster'] },
 ];
 
-/** Stellplaetze im Laden je Art */
-export const SLOTS: Record<DecoKind, string[]> = {
-  haengend: ['h1', 'h2', 'h3'],
-  topf: ['t1', 't2'],
-  fenster: ['f1'],
-};
-
 export const KIND_LABEL: Record<DecoKind, string> = {
-  haengend: 'Zum Aufhängen',
-  topf: 'Für die Fensterbank',
+  haengend: 'Zum Aufhängen (Decke oder Wand)',
+  wandbild: 'Für die Wand',
+  topf: 'Zum Hinstellen (Fensterbank oder Tisch)',
   fenster: 'Große Pflanze fürs Fenster',
 };
+
+/** Feste Teile, die man nur umstellen (nicht kaufen) kann */
+export type Fixture = 'kalender' | 'glas' | 'zettel';
+export const FIXTURES: Record<Fixture, { name: string; zones: Zone[]; home: string }> = {
+  kalender: { name: 'Kalender', zones: ['tisch', 'wand'], home: 't1' },
+  glas: { name: 'Münzglas', zones: ['tisch', 'bank'], home: 't2' },
+  zettel: { name: 'Zettel', zones: ['tisch', 'wand'], home: 't4' },
+};
+export const FIXTURE_IDS = Object.keys(FIXTURES) as Fixture[];
+
+export interface Place {
+  id: string;
+  zone: Zone;
+}
+
+/** Alle Plaetze. Auf der Seite der runden Knoepfe gibt es unten an der Wand keinen Platz. */
+export function placesFor(buttonSide: 'left' | 'right'): Place[] {
+  const wall = (side: 'l' | 'r') => {
+    const n = (side === 'l') === (buttonSide === 'left') ? 2 : 3;
+    return Array.from({ length: n }, (_, i) => ({ id: `w${side}${i + 1}`, zone: 'wand' as Zone }));
+  };
+  return [
+    ...['c1', 'c2', 'c3', 'c4'].map((id) => ({ id, zone: 'decke' as Zone })),
+    ...wall('l'),
+    ...wall('r'),
+    ...['s1', 's2', 's3', 's4'].map((id) => ({ id, zone: 'bank' as Zone })),
+    ...['f1', 'f2'].map((id) => ({ id, zone: 'fenster' as Zone })),
+    ...['t1', 't2', 't3', 't4'].map((id) => ({ id, zone: 'tisch' as Zone })),
+  ];
+}
 
 export interface PlacedDeco {
   id: string;
@@ -44,7 +83,51 @@ export function itemOf(id: string): DecoItem | undefined {
   return DECO_ITEMS.find((i) => i.id === id);
 }
 
-export function freeSlot(kind: DecoKind, placed: PlacedDeco[]): string | undefined {
-  const used = new Set(placed.map((p) => p.slot));
-  return SLOTS[kind].find((s) => !used.has(s));
+/** Alte Platz-Namen (vor dem Einrichten-Modus) */
+const LEGACY: Record<string, string> = { h1: 'c1', h2: 'c2', h3: 'c4', t1: 's1', t2: 's3' };
+
+/** Etwas, das im Laden steht: gekaufte Deko ("d:<id>") oder ein festes Teil ("x:kalender") */
+export interface Thing {
+  key: string;
+  zones: Zone[];
+  want?: string;
+}
+
+export function thingsOf(deco: PlacedDeco[], layout: Partial<Record<Fixture, string>>): Thing[] {
+  return [
+    ...FIXTURE_IDS.map((f) => ({ key: `x:${f}`, zones: FIXTURES[f].zones, want: layout[f] ?? FIXTURES[f].home })),
+    ...[...deco]
+      .sort((a, b) => a.boughtAt - b.boughtAt)
+      .map((d) => ({ key: `d:${d.id}`, zones: itemOf(d.itemId)?.zones ?? [], want: LEGACY[d.slot] ?? d.slot })),
+  ];
+}
+
+/**
+ * Verteilt alles auf die Plaetze: jedes Teil bekommt seinen Wunschplatz, sonst
+ * den ersten freien passenden. Ergebnis: Platz -> Teil-Key.
+ */
+export function arrange(things: Thing[], places: Place[]): Map<string, string> {
+  const byPlace = new Map<string, string>();
+  const zoneOf = new Map(places.map((p) => [p.id, p.zone]));
+  const rest: Thing[] = [];
+  for (const t of things) {
+    const z = t.want ? zoneOf.get(t.want) : undefined;
+    if (t.want && z && t.zones.includes(z) && !byPlace.has(t.want)) byPlace.set(t.want, t.key);
+    else rest.push(t);
+  }
+  for (const t of rest) {
+    const free = places.find((p) => t.zones.includes(p.zone) && !byPlace.has(p.id));
+    if (free) byPlace.set(free.id, t.key);
+  }
+  return byPlace;
+}
+
+/** Erster freier Platz fuer ein neues Teil */
+export function freePlace(zones: Zone[], taken: Map<string, string>, places: Place[]): string | undefined {
+  // bevorzugt in der Reihenfolge der erlaubten Bereiche
+  for (const z of zones) {
+    const p = places.find((x) => x.zone === z && !taken.has(x.id));
+    if (p) return p.id;
+  }
+  return undefined;
 }

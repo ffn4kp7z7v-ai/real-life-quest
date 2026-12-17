@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { mood } from '../domain/logic';
 import { formatDue, formatEuro } from '../domain/format';
 import type { Task } from '../domain/types';
@@ -11,7 +11,7 @@ import { CoinJar } from './scene/CoinJar';
 import { DeskCalendar } from './scene/DeskCalendar';
 import { Animal } from './scene/Animal';
 import { DecoArt } from './scene/DecoArt';
-import { itemOf, type DecoKind, type PlacedDeco } from '../domain/deco';
+import { FIXTURES, itemOf, type Fixture, type Place, type PlacedDeco, type Zone } from '../domain/deco';
 
 export interface LeaveEffect {
   key: number;
@@ -33,12 +33,24 @@ interface Props {
   onCamera: (file: File) => void;
   photoCounts: Map<string, number>;
   onCalendar: () => void;
-  /** Termine in den naechsten 7 Tagen (fuer den Tischkalender) */
+  /** Termine in den naechsten 7 Tagen (fuer den Kalender) */
   soon: number;
   coins: number;
   deco: PlacedDeco[];
   onShop: () => void;
+  /** Zettel antippen: Liste aller Wartenden */
+  onWaiting: () => void;
+  /** Diesen Kunden ans Fenster holen und seine Sprechblase zeigen */
+  focus?: { id: string; key: number };
   buttonSide: 'right' | 'left';
+  /** Einrichten-Modus */
+  places: Place[];
+  arrangement: Map<string, string>;
+  editing: boolean;
+  onMove: (thing: string, to: string) => void;
+  onMoveButtons: (side: 'left' | 'right') => void;
+  onRemoveDeco: (id: string) => void;
+  onEditDone: () => void;
 }
 
 /** Kernaussage des Briefs (erste Zeile der Zusammenfassung), falls vorhanden */
@@ -60,91 +72,271 @@ export function speechLine(task: Task, now: number): string {
   return fill(pickStable(theme.moodLines[m], task.id), { title: task.title });
 }
 
-export function CafeScreen({ queue, now, effect, onServe, onSnooze, onOpen, onNew, onCamera, photoCounts, onCalendar, soon, coins, deco, onShop, buttonSide }: Props) {
+/** Name eines Teils im Laden, fuer die Einrichten-Leiste */
+function thingName(key: string, deco: PlacedDeco[]): string {
+  if (key === 'knoepfe') return 'Knöpfe ＋ 📷';
+  if (key.startsWith('x:')) return FIXTURES[key.slice(2) as Fixture].name;
+  const d = deco.find((x) => `d:${x.id}` === key);
+  return d ? (itemOf(d.itemId)?.name ?? 'Deko') : 'Deko';
+}
+
+function zonesOf(key: string, deco: PlacedDeco[]): Zone[] {
+  if (key.startsWith('x:')) return FIXTURES[key.slice(2) as Fixture].zones;
+  const d = deco.find((x) => `d:${x.id}` === key);
+  return d ? (itemOf(d.itemId)?.zones ?? []) : [];
+}
+
+export function CafeScreen(props: Props) {
+  const {
+    queue, now, effect, onServe, onSnooze, onOpen, onNew, onCamera, photoCounts, onCalendar, soon, coins, deco,
+    onShop, onWaiting, focus, buttonSide, places, arrangement, editing, onMove, onMoveButtons, onRemoveDeco, onEditDone,
+  } = props;
   const [front, ...rest] = queue;
   const phase = phaseAt(new Date(now));
   // Sprechblase erst nach Antippen einer Figur
   const [selected, setSelected] = useState<string | null>(null);
   const selectedTask = queue.find((t) => t.id === selected);
+  // Einrichten: angetipptes Teil
+  const [picked, setPicked] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (focus) setSelected(focus.id);
+  }, [focus]);
+  useEffect(() => {
+    if (!editing) setPicked(null);
+    else setSelected(null);
+  }, [editing]);
+
+  const zoneOf = new Map(places.map((p) => [p.id, p.zone]));
+  const placeOfThing = new Map([...arrangement].map(([p, k]) => [k, p]));
+  const pickedZones = picked && picked !== 'knoepfe' ? zonesOf(picked, deco) : [];
+
+  /** Darf das angetippte Teil auf diesen Platz? (frei, oder Tausch passt) */
+  function canDrop(placeId: string): boolean {
+    if (!picked || picked === 'knoepfe') return false;
+    const z = zoneOf.get(placeId)!;
+    if (!pickedZones.includes(z)) return false;
+    const other = arrangement.get(placeId);
+    if (!other) return true;
+    if (other === picked) return false;
+    const from = placeOfThing.get(picked);
+    return !!from && zonesOf(other, deco).includes(zoneOf.get(from)!);
+  }
+
+  function tapPlace(placeId: string) {
+    const here = arrangement.get(placeId);
+    if (picked && canDrop(placeId)) {
+      onMove(picked, placeId);
+      setPicked(null);
+    } else if (here) {
+      setPicked(here === picked ? null : here);
+    } else if (!picked) {
+      onShop();
+    } else {
+      setPicked(null);
+    }
+  }
+
+  function renderThing(key: string, zone: Zone): ReactNode {
+    if (key === 'x:kalender')
+      return (
+        <button className="desk-cal" onClick={onCalendar} aria-label="Kalender öffnen">
+          <DeskCalendar now={now} wall={zone === 'wand'} />
+          {soon > 0 && <span className="desk-cal-badge">{soon}</span>}
+        </button>
+      );
+    if (key === 'x:glas')
+      return (
+        <button className="jar-btn" onClick={onShop} aria-label="Münzglas: Deko kaufen">
+          <CoinJar coins={coins} />
+        </button>
+      );
+    if (key === 'x:zettel')
+      return (
+        <button className="note-slip" onClick={onWaiting} aria-label={`${queue.length} Kunden warten – Liste öffnen`}>
+          <span className="note-big">{rest.length}</span>
+          <span>{rest.length === 1 ? 'wartet noch' : 'warten noch'}</span>
+        </button>
+      );
+    const d = deco.find((x) => `d:${x.id}` === key);
+    const item = d && itemOf(d.itemId);
+    if (!d || !item) return null;
+    return <DecoArt id={d.itemId} className={`deco-item k-${item.kind} i-${item.id}`} />;
+  }
+
+  function place(id: string) {
+    const zone = zoneOf.get(id);
+    if (!zone) return null;
+    const key = arrangement.get(id);
+    const cls = ['place', `p-${id}`, `z-${zone}`, key ? 'filled' : 'empty'];
+    if (editing) {
+      if (picked && key === picked) cls.push('is-picked');
+      else if (canDrop(id)) cls.push('can-drop');
+    }
+    return (
+      <div
+        key={id}
+        className={cls.join(' ')}
+        data-place={id}
+        onClickCapture={
+          editing
+            ? (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                tapPlace(id);
+              }
+            : undefined
+        }
+      >
+        {key && renderThing(key, zone)}
+        {editing && !key && <span className="place-plus">{picked ? '' : '+'}</span>}
+      </div>
+    );
+  }
+
+  const wallIds = (side: 'l' | 'r') => places.filter((p) => p.id.startsWith(`w${side}`)).map((p) => p.id);
+
+  const rail = (
+    <div
+      className={`side-rail${editing && picked === 'knoepfe' ? ' is-picked' : ''}`}
+      onClickCapture={
+        editing
+          ? (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              setPicked((p) => (p === 'knoepfe' ? null : 'knoepfe'));
+            }
+          : undefined
+      }
+    >
+      <label className="round-btn cam" aria-label="Kunden per Foto anlegen">
+        📷
+        <input
+          type="file"
+          accept="image/*"
+          capture="environment"
+          hidden
+          disabled={editing}
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            e.target.value = '';
+            if (f) onCamera(f);
+          }}
+        />
+      </label>
+      <button className="round-btn plus" onClick={onNew} aria-label="Neuer Kunde">
+        ＋
+      </button>
+    </div>
+  );
+
+  function wall(side: 'l' | 'r') {
+    const hasRail = (side === 'l') === (buttonSide === 'left');
+    return (
+      <div className={`wall wall-${side}`}>
+        {wallIds(side).map((id) => place(id))}
+        {hasRail && rail}
+        {!hasRail && editing && picked === 'knoepfe' && (
+          <button className="rail-target" onClick={() => { onMoveButtons(side === 'l' ? 'left' : 'right'); setPicked(null); }}>
+            Knöpfe hierher
+          </button>
+        )}
+      </div>
+    );
+  }
+
+  const pickedDeco = picked?.startsWith('d:') ? deco.find((x) => `d:${x.id}` === picked) : undefined;
 
   return (
-    <div className="cafe">
+    <div className={`cafe${editing ? ' editing' : ''}`}>
+      {editing && (
+        <div className="edit-bar" role="status">
+          <span className="edit-text">
+            {picked ? (
+              <>
+                Wohin mit <strong>{thingName(picked, deco)}</strong>?{' '}
+                {picked === 'knoepfe' ? 'Tippe auf die andere Wand.' : 'Tippe einen grünen Platz an.'}
+              </>
+            ) : (
+              <>🛠 Tippe an, was du umstellen willst. Leere Plätze (+) öffnen den Deko-Laden.</>
+            )}
+          </span>
+          <span className="edit-actions">
+            {pickedDeco && (
+              <button className="btn btn-ghost small" onClick={() => { onRemoveDeco(pickedDeco.id); setPicked(null); }}>
+                Wegräumen +{pickedDeco.price} 🪙
+              </button>
+            )}
+            <button className="btn btn-primary small" onClick={() => (picked ? setPicked(null) : onEditDone())}>
+              {picked ? 'Abbrechen' : 'Fertig'}
+            </button>
+          </span>
+        </div>
+      )}
       <div className="shop-window">
         <Roof />
-        <DecoLayer placed={deco} where="haengend" />
-        <div className={`window-body side-${buttonSide}`}>
-        <div className={`window-inner phase-${phase}`}>
-          <BeachView phase={phase} />
-          <DecoLayer placed={deco} where="fenster" />
-          {effect && (
-            <div key={effect.key} className={`leaving leaving-${effect.kind}`} aria-live="polite">
-              <div className="leaving-emoji"><Animal id={effect.customerId} /></div>
-              <div className="leaving-line">{effect.line}</div>
-              {effect.coins !== undefined && (
-                <div className="coin-pop">
-                  +{effect.coins} {theme.currency.emoji}
-                  {effect.tip ? (
-                    <small>
-                      {effect.tip > 0 ? `inkl. ${effect.tip} Trinkgeld` : `${effect.tip} (überfällig)`}
-                    </small>
-                  ) : null}
-                </div>
-              )}
+        <div className="zone-decke">
+          {['c1', 'c2', 'c3', 'c4'].map((id) => place(id))}
+        </div>
+        <div className="window-body">
+          {wall('l')}
+          <div className={`window-inner phase-${phase}`}>
+            <BeachView phase={phase} />
+            <div className="zone-fenster">
+              {place('f1')}
+              {place('f2')}
             </div>
-          )}
-
-          {front ? (
-            <Crowd
-              queue={queue}
-              now={now}
-              hideFront={!!effect}
-              selected={selected}
-              onSelect={(id) => setSelected((cur) => (cur === id ? null : id))}
-            />
-          ) : (
-            !effect && (
-              <div className="hang-sign" role="status">
-                <span className="hang-small">{theme.emptyQueue.text}</span>
-                <strong>{theme.emptyQueue.titles[phase]}</strong>
+            {effect && (
+              <div key={effect.key} className={`leaving leaving-${effect.kind}`} aria-live="polite">
+                <div className="leaving-emoji"><Animal id={effect.customerId} /></div>
+                <div className="leaving-line">{effect.line}</div>
+                {effect.coins !== undefined && (
+                  <div className="coin-pop">
+                    +{effect.coins} {theme.currency.emoji}
+                    {effect.tip ? (
+                      <small>
+                        {effect.tip > 0 ? `inkl. ${effect.tip} Trinkgeld` : `${effect.tip} (überfällig)`}
+                      </small>
+                    ) : null}
+                  </div>
+                )}
               </div>
-            )
-          )}
-          {selectedTask && !effect && (
-            <Bubble
-              key={selectedTask.id}
-              task={selectedTask}
-              now={now}
-              photos={photoCounts.get(selectedTask.id) ?? 0}
-              arrowX={slotOf(queue.indexOf(selectedTask)).x}
-              onOpen={() => onOpen(selectedTask)}
-              onClose={() => setSelected(null)}
-            />
-          )}
-        </div>
-        <div className="side-rail">
-          <label className="round-btn cam" aria-label="Kunden per Foto anlegen">
-            📷
-            <input
-              type="file"
-              accept="image/*"
-              capture="environment"
-              hidden
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                e.target.value = '';
-                if (f) onCamera(f);
-              }}
-            />
-          </label>
-          <button className="round-btn plus" onClick={onNew} aria-label="Neuer Kunde">
-            ＋
-          </button>
-        </div>
+            )}
+
+            {front ? (
+              <Crowd
+                queue={queue}
+                now={now}
+                hideFront={!!effect}
+                selected={selected}
+                onSelect={(id) => !editing && setSelected((cur) => (cur === id ? null : id))}
+              />
+            ) : (
+              !effect && (
+                <div className="hang-sign" role="status">
+                  <span className="hang-small">{theme.emptyQueue.text}</span>
+                  <strong>{theme.emptyQueue.titles[phase]}</strong>
+                </div>
+              )
+            )}
+            {selectedTask && !effect && !editing && (
+              <Bubble
+                key={selectedTask.id}
+                task={selectedTask}
+                now={now}
+                photos={photoCounts.get(selectedTask.id) ?? 0}
+                arrowX={slotOf(queue.indexOf(selectedTask)).x}
+                onOpen={() => onOpen(selectedTask)}
+                onClose={() => setSelected(null)}
+              />
+            )}
+          </div>
+          {wall('r')}
         </div>
         <div className="counter-pole">
-          <DecoLayer placed={deco} where="topf" />
+          {['s1', 's2', 's3', 's4'].map((id) => place(id))}
         </div>
-        {front && !effect && (
+        {front && !effect && !editing && (
           <div className="counter">
             <button className="btn btn-serve" onClick={() => onServe(front)}>
               ✓ Bedienen
@@ -158,41 +350,9 @@ export function CafeScreen({ queue, now, effect, onServe, onSnooze, onOpen, onNe
 
       <section className="sales-table" aria-label="Verkaufstisch">
         <div className="table-items">
-          <button className="desk-cal" onClick={onCalendar} aria-label="Kalender öffnen">
-            <DeskCalendar now={now} />
-            {soon > 0 && <span className="desk-cal-badge">{soon}</span>}
-          </button>
-          <button className="jar-btn" onClick={onShop} aria-label="Münzglas: Deko kaufen">
-            <CoinJar coins={coins} />
-          </button>
-          <div className="note-slip" aria-label={`${rest.length} warten noch`}>
-            <span className="note-big">{rest.length}</span>
-            <span>{rest.length === 1 ? 'wartet noch' : 'warten noch'}</span>
-          </div>
+          {['t1', 't2', 't3', 't4'].map((id) => place(id))}
         </div>
-        {rest.length > 0 && (
-          <ol className="queue">
-            {rest.map((t) => (
-              <li key={t.id}>
-                <button className={`queue-item mood-${mood(t, now)}`} onClick={() => onOpen(t)}>
-                  <span className="queue-emoji">{customerOf(t.customerId).emoji}</span>
-                  <span className="queue-order">{theme.kindIcons[t.kind]}</span>
-                  <span className="queue-text">
-                    <strong>{t.title}</strong>
-                    <span className="muted small">
-                      {formatDue(t.dueAt, now)}
-                      {t.returnedAt ? ' · zurück' : ''}
-                      {photoCounts.get(t.id) ? ` · 📷 ${photoCounts.get(t.id)}` : ''}
-                    </span>
-                  </span>
-                  <PatienceBar task={t} now={now} compact />
-                </button>
-              </li>
-            ))}
-          </ol>
-        )}
       </section>
-
     </div>
   );
 }
@@ -281,15 +441,3 @@ function Bubble({ task, now, photos, arrowX, onOpen, onClose }: {
   );
 }
 
-/** Gekaufte Deko an ihrem Platz: haengend unter dem Dach, Toepfe auf der Fensterbank, grosse Pflanze im Fenster */
-function DecoLayer({ placed, where }: { placed: PlacedDeco[]; where: DecoKind }) {
-  const mine = placed.filter((p) => itemOf(p.itemId)?.kind === where);
-  if (!mine.length) return null;
-  return (
-    <div className={`deco-layer deco-${where}`} aria-hidden="true">
-      {mine.map((p) => (
-        <DecoArt key={p.id} id={p.itemId} className={`deco-item slot-${p.slot}`} />
-      ))}
-    </div>
-  );
-}

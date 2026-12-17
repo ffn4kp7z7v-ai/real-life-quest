@@ -33,6 +33,9 @@ import { SnoozeSheet } from './ui/SnoozeSheet';
 import { TaskForm } from './ui/TaskForm';
 import { CalendarSheet, buildEntries } from './ui/CalendarSheet';
 import { DecoShop } from './ui/DecoShop';
+import { WaitingSheet } from './ui/WaitingSheet';
+import { arrange, freePlace, placesFor, thingsOf, type Fixture } from './domain/deco';
+import { moveDeco, removeDeco } from './data/deco';
 
 type Tab = 'cafe' | 'dschungel' | 'kasse';
 type SheetState =
@@ -45,6 +48,7 @@ type SheetState =
   | { type: 'settings' }
   | { type: 'calendar' }
   | { type: 'shop' }
+  | { type: 'waiting' }
   | null;
 
 type PhotoTarget = { kind: 'new' } | { kind: 'newPage' } | { kind: 'task'; taskId: string };
@@ -129,6 +133,28 @@ export default function App() {
   const earned = done.reduce((s, t) => s + (t.coinsEarned ?? 0), 0);
   // Im Glas: verdient minus fuer Deko ausgegeben
   const coins = earned - deco.reduce((s, d) => s + d.price, 0);
+
+  // Einrichtung: was steht wo
+  const [editing, setEditing] = useState(false);
+  const [focus, setFocus] = useState<{ id: string; key: number }>();
+  const places = useMemo(() => placesFor(settings.buttonSide), [settings.buttonSide]);
+  const arrangement = useMemo(() => arrange(thingsOf(deco, settings.layout), places), [deco, settings.layout, places]);
+
+  /** Teil auf einen Platz stellen; steht dort schon etwas, tauschen beide */
+  const moveThing = async (key: string, to: string) => {
+    const from = [...arrangement].find(([, k]) => k === key)?.[0];
+    const other = arrangement.get(to);
+    const layout = { ...settings.layout };
+    const put = async (k: string, place: string) => {
+      if (k.startsWith('x:')) layout[k.slice(2) as Fixture] = place;
+      else await moveDeco(k.slice(2), place);
+    };
+    // alle festen Teile mit ihrem aktuellen Platz merken, damit nichts verrutscht
+    for (const [p, k] of arrangement) if (k.startsWith('x:')) layout[k.slice(2) as Fixture] = p;
+    await put(key, to);
+    if (other && from) await put(other, from);
+    updateSettings({ layout });
+  };
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -244,6 +270,15 @@ export default function App() {
           <span className="sign-name">{theme.shopName}</span>
         </div>
         <div className="topbar-right">
+          {tab === 'cafe' && (
+            <button
+              className={`gear${editing ? ' on' : ''}`}
+              onClick={() => setEditing((e) => !e)}
+              aria-label="Laden einrichten"
+            >
+              🛠
+            </button>
+          )}
           <button className="gear" onClick={() => setSheet({ type: 'settings' })} aria-label="Einstellungen">
             ⚙️
           </button>
@@ -272,7 +307,20 @@ export default function App() {
             coins={coins}
             deco={deco}
             onShop={() => setSheet({ type: 'shop' })}
+            onWaiting={() => setSheet({ type: 'waiting' })}
+            focus={focus}
             buttonSide={settings.buttonSide}
+            places={places}
+            arrangement={arrangement}
+            editing={editing}
+            onMove={moveThing}
+            onMoveButtons={(side) => updateSettings({ buttonSide: side })}
+            onRemoveDeco={async (id) => {
+              const d = deco.find((x) => x.id === id);
+              await removeDeco(id);
+              if (d) showToast(`🧺 Weggeräumt – ${d.price} 🪙 zurück ins Glas`);
+            }}
+            onEditDone={() => setEditing(false)}
           />
         ) : tab === 'dschungel' ? (
           <JungleScreen
@@ -361,9 +409,29 @@ export default function App() {
           <DecoShop
             balance={coins}
             placed={deco}
+            freeFor={(zones) => freePlace(zones, arrangement, places)}
             onDone={(msg) => {
               setSheet(null);
               showToast(msg);
+            }}
+            onArrange={() => {
+              setSheet(null);
+              setTab('cafe');
+              setEditing(true);
+            }}
+          />
+        </Sheet>
+      )}
+      {sheet?.type === 'waiting' && (
+        <Sheet title={`Wer wartet? (${queue.length})`} onClose={() => setSheet(null)}>
+          <WaitingSheet
+            queue={queue}
+            now={now}
+            onOpen={(t) => setSheet({ type: 'detail', id: t.id })}
+            onPick={async (t) => {
+              if (queue[0]?.id !== t.id) await pinTask(t.id);
+              setSheet(null);
+              setFocus({ id: t.id, key: Date.now() });
             }}
           />
         </Sheet>

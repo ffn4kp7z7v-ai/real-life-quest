@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import type { Fixture } from '../domain/deco';
 
 // Geraete-Einstellungen (nur auf diesem Handy, im Browser-Speicher)
 export interface Settings {
@@ -6,10 +7,12 @@ export interface Settings {
   buttonSide: 'right' | 'left';
   /** Animationen (Wellen, Palmen, Kunden) an oder aus */
   motion: boolean;
+  /** Wo Kalender, Glas und Zettel im Laden stehen (Platz-IDs) */
+  layout: Partial<Record<Fixture, string>>;
 }
 
 const KEY = 'rlq-settings';
-const DEFAULTS: Settings = { buttonSide: 'right', motion: true };
+const DEFAULTS: Settings = { buttonSide: 'right', motion: true, layout: {} };
 
 function load(): Settings {
   try {

@@ -254,11 +254,30 @@ export function hasAnimal(id: string): id is Id {
   return id in ANIMALS;
 }
 
-export function Animal({ id, className }: { id: string; className?: string }) {
-  const draw = ANIMALS[(hasAnimal(id) ? id : 'affe') as Id];
+/** Ausschnitt nur mit dem Kopf: x, y, Kantenlaenge (quadratisch) */
+const HEAD: Record<Id, [number, number, number]> = {
+  affe: [18, 8, 64],
+  papagei: [22, 12, 56],
+  faultier: [20, 6, 60],
+  leopard: [18, 4, 64],
+  frosch: [18, 6, 62],
+  elefant: [8, 8, 84],
+  gorilla: [20, 4, 60],
+  schlange: [24, 22, 52],
+  echse: [20, 14, 60],
+  tiger: [18, 4, 64],
+  orang: [18, 6, 64],
+  schmetterling: [6, 20, 88],
+  waschbaer: [18, 4, 64],
+};
+
+export function Animal({ id, className, head }: { id: string; className?: string; head?: boolean }) {
+  const key = (hasAnimal(id) ? id : 'affe') as Id;
+  const draw = ANIMALS[key];
+  const [x, y, w] = HEAD[key];
   return (
-    <svg className={className ?? 'animal'} viewBox="0 0 100 150" aria-hidden="true">
-      <Shadow />
+    <svg className={className ?? 'animal'} viewBox={head ? `${x} ${y} ${w} ${w}` : '0 0 100 150'} aria-hidden="true">
+      {!head && <Shadow />}
       {draw()}
     </svg>
   );

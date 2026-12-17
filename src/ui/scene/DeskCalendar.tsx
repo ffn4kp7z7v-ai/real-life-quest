@@ -1,12 +1,13 @@
 // Aufstell-Kalender aus Pappe mit Spiralbindung, steht auf dem Verkaufstisch.
 
-export function DeskCalendar({ now }: { now: number }) {
+/** wall: an die Wand gehaengt (Nagel und Schnur statt Aufsteller) */
+export function DeskCalendar({ now, wall }: { now: number; wall?: boolean }) {
   const d = new Date(now);
   const month = d.toLocaleDateString('de-DE', { month: 'long' });
   const weekday = d.toLocaleDateString('de-DE', { weekday: 'long' });
   const rings = [22, 32, 42, 52, 62, 72];
   return (
-    <svg className="desk-cal-svg" viewBox="0 0 96 92" aria-hidden="true">
+    <svg className="desk-cal-svg" viewBox={wall ? '0 -14 100 100' : '0 0 96 92'} aria-hidden="true">
       <defs>
         <linearGradient id="dc-page" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#fffdf6" />
@@ -18,9 +19,19 @@ export function DeskCalendar({ now }: { now: number }) {
         </linearGradient>
       </defs>
       {/* Schatten auf dem Tisch */}
-      <ellipse cx="50" cy="86" rx="44" ry="5" fill="rgba(40,20,5,0.35)" />
-      {/* Rueckwand (Aufsteller), schaut oben und rechts hervor */}
-      <path d="M14 10 L86 10 L92 84 L8 84 Z" fill="url(#dc-back)" />
+      {wall ? (
+        <g>
+          <path d="M50 -10 L 22 12 M50 -10 L 78 12" stroke="#d9c08f" strokeWidth="1.4" />
+          <circle cx="50" cy="-10" r="2.6" fill="#5a4a3a" />
+          <path d="M12 10 L88 10 L88 84 L12 84 Z" fill="url(#dc-back)" />
+        </g>
+      ) : (
+        <g>
+          <ellipse cx="50" cy="86" rx="44" ry="5" fill="rgba(40,20,5,0.35)" />
+          {/* Rueckwand (Aufsteller), schaut oben und rechts hervor */}
+          <path d="M14 10 L86 10 L92 84 L8 84 Z" fill="url(#dc-back)" />
+        </g>
+      )}
       {/* Blattstapel: einzelne Kanten unten */}
       <path d="M10 80 L90 80 L90.5 84 L9.5 84 Z" fill="#e2d8c3" />
       <path d="M10 78 H90 M10 80.2 H90 M10 82.3 H90" stroke="#cbbfa6" strokeWidth="0.6" />

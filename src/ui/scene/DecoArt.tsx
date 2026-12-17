@@ -144,6 +144,83 @@ const ART: Record<string, { view: string; draw: () => ReactNode }> = {
       </g>
     ),
   },
+  lichterkette: {
+    view: '0 0 60 100',
+    draw: () => (
+      <g>
+        <path d="M30 0 V 14" stroke="#d9c08f" strokeWidth="1.8" />
+        <path d="M2 16 Q 30 40 58 16" stroke="#3b3b2a" strokeWidth="1.2" fill="none" />
+        <path d="M6 30 Q 30 58 54 30" stroke="#3b3b2a" strokeWidth="1.2" fill="none" />
+        {[[8, 20], [19, 27], [30, 29], [41, 27], [52, 20], [11, 35], [22, 42], [30, 44], [38, 42], [49, 35]].map(([x, y], i) => (
+          <g key={i} className="bulb" style={{ animationDelay: `${-i * 0.37}s` }}>
+            <circle cx={x} cy={y + 4} r="5.5" fill={['#ffd86b', '#ff9e7a', '#a8e6ff', '#c9f59a'][i % 4]} opacity="0.35" />
+            <ellipse cx={x} cy={y + 4} rx="2.4" ry="3.2" fill={['#ffd86b', '#ff9e7a', '#a8e6ff', '#c9f59a'][i % 4]} />
+            <rect x={x - 1.4} y={y - 0.5} width="2.8" height="2" fill="#555" />
+          </g>
+        ))}
+      </g>
+    ),
+  },
+  windspiel: {
+    view: '0 0 60 100',
+    draw: () => (
+      <g>
+        <path d="M30 0 V 18" stroke="#d9c08f" strokeWidth="1.8" />
+        <path d="M10 20 Q 30 14 50 20" stroke="#8a6a3c" strokeWidth="4" strokeLinecap="round" fill="none" />
+        {[[13, 52, '#f7e1d0'], [22, 66, '#f2c9b5'], [30, 78, '#fbeee2'], [38, 66, '#f2c9b5'], [47, 52, '#f7e1d0']].map(([x, y, c], i) => (
+          <g key={i}>
+            <path d={`M${x} 20 V ${Number(y) - 9}`} stroke="#d9c08f" strokeWidth="1" />
+            <path d={`M${x} ${Number(y) - 10} l -6 9 q 6 6 12 0 Z`} fill={String(c)} stroke="#c99a7a" strokeWidth="0.8" />
+            <path d={`M${x} ${Number(y) - 9} v 9 M${x} ${Number(y) - 9} l -3 8 M${x} ${Number(y) - 9} l 3 8`} stroke="#c99a7a" strokeWidth="0.6" />
+          </g>
+        ))}
+      </g>
+    ),
+  },
+  bild: {
+    view: '0 0 60 100',
+    draw: () => (
+      <g>
+        <path d="M30 8 L 10 30 M30 8 L 50 30" stroke="#d9c08f" strokeWidth="1.2" />
+        <circle cx="30" cy="8" r="2.4" fill="#6b5a45" />
+        <rect x="5" y="28" width="50" height="62" rx="2" fill="#7a4f2a" />
+        <rect x="10" y="33" width="40" height="52" fill="#ffb36b" />
+        <rect x="10" y="33" width="40" height="22" fill="#f88a6b" />
+        <circle cx="30" cy="62" r="10" fill="#ffe08a" />
+        <rect x="10" y="62" width="40" height="23" fill="#3f7fa8" />
+        <path d="M14 68 h 10 M28 72 h 14 M18 77 h 8" stroke="#ffe08a" strokeWidth="1.4" opacity="0.7" />
+        <path d="M40 85 C 40 70 44 60 46 52" stroke="#3b2a1a" strokeWidth="1.6" fill="none" />
+        <path d="M46 52 q -8 -4 -14 2 M46 52 q 8 -5 12 1 M46 52 q -2 -8 -8 -10 M46 52 q 4 -8 10 -8" stroke="#2c4a2a" strokeWidth="2" fill="none" />
+      </g>
+    ),
+  },
+  surfbrett: {
+    view: '0 0 60 100',
+    draw: () => (
+      <g>
+        <path d="M30 2 C 46 20 46 80 30 98 C 14 80 14 20 30 2 Z" fill="#36b6c9" />
+        <path d="M30 2 C 38 20 38 80 30 98 C 22 80 22 20 30 2 Z" fill="#fff6e0" />
+        <path d="M30 6 V 94" stroke="#e85d3f" strokeWidth="2" />
+        <path d="M22 40 q 8 6 16 0 M22 48 q 8 6 16 0" stroke="#e85d3f" strokeWidth="1.6" fill="none" />
+        <Flower5 x={30} y={70} r={9} petal="#ff8fb1" center="#ffd24a" />
+      </g>
+    ),
+  },
+  laterne: {
+    view: '0 0 60 70',
+    draw: () => (
+      <g>
+        <circle cx="30" cy="44" r="22" fill="#ffd27a" opacity="0.25" className="glow" />
+        <path d="M24 12 q 6 -10 12 0" stroke="#3b2a1a" strokeWidth="2" fill="none" />
+        <path d="M20 16 h 20 l -3 6 h -14 Z" fill="#4a3826" />
+        <rect x="21" y="22" width="18" height="34" rx="2" fill="#ffe7a8" stroke="#4a3826" strokeWidth="2.4" />
+        <path d="M30 22 V 56" stroke="#4a3826" strokeWidth="1.4" />
+        <ellipse cx="30" cy="44" rx="3" ry="6" fill="#ff9d2e" />
+        <ellipse cx="30" cy="45" rx="1.4" ry="3" fill="#fff3c2" />
+        <rect x="18" y="56" width="24" height="6" rx="2" fill="#4a3826" />
+      </g>
+    ),
+  },
 };
 
 export function DecoArt({ id, className }: { id: string; className?: string }) {
