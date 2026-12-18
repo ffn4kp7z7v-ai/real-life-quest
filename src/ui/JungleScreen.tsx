@@ -45,30 +45,44 @@ export function JungleScreen({ away, series, onOpenSeries, onAddSeries, now, onO
       )}
 
       <h3 className="section-title">🔁 Stammkunden</h3>
-      <p className="muted small light">Kommen regelmäßig wieder – z. B. Müllabfuhr, Pflanzen gießen oder Miete.</p>
-      <ul className="list">
-        {series.map((s) => {
-          const next = nextOccurrences(s, now, 1)[0];
-          return (
-            <li key={s.id} className="card list-item">
-              <button className="list-main" onClick={() => onOpenSeries(s)}>
-                <span className="list-emoji">{customerOf(s.customerId).emoji}</span>
-                <span className="list-text">
-                  <strong>{s.name}</strong>
-                  <span className="muted small">
-                    {next
-                      ? `nächster Termin ${new Date(dayStart(next.date)).toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' })}: ${occurrenceLabel(s, next)}`
-                      : 'keine weiteren Termine'}
-                  </span>
-                </span>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+      <p className="muted small light">Kommen regelmäßig wieder – z. B. Müllabfuhr, Pflanzen gießen, Miete oder Abos.</p>
+      <SeriesList list={series.filter((s) => !s.warranty)} now={now} onOpen={onOpenSeries} />
+      {series.some((s) => s.warranty) && (
+        <>
+          <h3 className="section-title">🧾 Garantien</h3>
+          <p className="muted small light">Kommen einmal – eine Woche bevor die Garantie abläuft.</p>
+          <SeriesList list={series.filter((s) => s.warranty)} now={now} onOpen={onOpenSeries} />
+        </>
+      )}
       <button className="btn btn-small add-series" onClick={onAddSeries}>
         ＋ Stammkunde hinzufügen
       </button>
     </div>
+  );
+}
+
+function SeriesList({ list, now, onOpen }: { list: Series[]; now: number; onOpen: (s: Series) => void }) {
+  return (
+    <ul className="list">
+      {list.map((s) => {
+        const next = nextOccurrences(s, now, 1)[0];
+        const sub = s.warranty
+          ? `Garantie bis ${new Date(dayStart(s.warranty.until)).toLocaleDateString('de-DE')}`
+          : next
+            ? `nächster Termin ${new Date(dayStart(next.date)).toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' })}: ${occurrenceLabel(s, next)}`
+            : 'keine weiteren Termine';
+        return (
+          <li key={s.id} className="card list-item">
+            <button className="list-main" onClick={() => onOpen(s)}>
+              <span className="list-emoji">{customerOf(s.customerId).emoji}</span>
+              <span className="list-text">
+                <strong>{s.name}</strong>
+                <span className="muted small">{sub}</span>
+              </span>
+            </button>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

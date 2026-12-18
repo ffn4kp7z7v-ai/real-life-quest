@@ -11,6 +11,7 @@ import {
   WASTE,
   WEEKDAYS,
   whenText,
+  type Contract,
   type Freq,
   type Rule,
   type Series,
@@ -111,7 +112,7 @@ export function SeriesSheet({ series, now, onDelete, onCancelAbo }: Props) {
       <div className="detail-hero">
         <Animal id={series.customerId} className="series-animal" />
         <div>
-          <div className="muted small">Stammkunde {c.name}</div>
+          <div className="muted small">{series.warranty ? 'Garantie-Kunde' : 'Stammkunde'} {c.name}</div>
           <div className="detail-order">{series.name}</div>
         </div>
       </div>
@@ -240,6 +241,8 @@ export interface Repeat {
   dates: string[];
   timing: 'vortag' | 'tag';
   hour: number;
+  /** Abo/Vertrag: Daten fuer den Kuendigen-Knopf */
+  abo: { on: boolean; email: string; customerNo: string };
 }
 
 export function initRepeat(now: number): Repeat {
@@ -255,6 +258,7 @@ export function initRepeat(now: number): Repeat {
     dates: [],
     timing: 'tag',
     hour: 8,
+    abo: { on: false, email: '', customerNo: '' },
   };
 }
 
@@ -282,6 +286,9 @@ export function repeatToSeries(title: string, r: Repeat): NewSeries {
     dates: r.freq === 'termine' ? r.dates : undefined,
     timing: r.timing,
     remindHour: r.hour,
+    contract: r.abo.on
+      ? { provider: title.trim(), email: r.abo.email.trim() || undefined, customerNo: r.abo.customerNo.trim() || undefined }
+      : undefined,
   };
 }
 
@@ -411,6 +418,37 @@ export function RepeatFields({ title, value, onChange, now }: { title: string; v
           <span className="muted small">Noch kein Termin</span>
         )}
       </div>
+
+      <label className="check-row">
+        <input
+          type="checkbox"
+          checked={r.abo.on}
+          onChange={(e) => set({ abo: { ...r.abo, on: e.target.checked } })}
+          data-testid="repeat-abo"
+        />
+        <span>
+          <strong>✂️ Abo oder Vertrag</strong>
+          <span className="muted small"> – der Kunde bringt dann einen „Abo kündigen“-Knopf mit</span>
+        </span>
+      </label>
+      {r.abo.on && (
+        <div className="contract-fields">
+          <label className="field">
+            <span>Kündigung an (E-Mail, optional)</span>
+            <input
+              type="email"
+              value={r.abo.email}
+              placeholder="kuendigung@anbieter.de"
+              onChange={(e) => set({ abo: { ...r.abo, email: e.target.value } })}
+              data-testid="repeat-abo-email"
+            />
+          </label>
+          <label className="field">
+            <span>Kunden- / Vertragsnummer (optional)</span>
+            <input value={r.abo.customerNo} onChange={(e) => set({ abo: { ...r.abo, customerNo: e.target.value } })} />
+          </label>
+        </div>
+      )}
     </>
   );
 }
@@ -421,18 +459,18 @@ export interface NewSeries {
   dates?: string[];
   timing: 'vortag' | 'tag';
   remindHour: number;
+  contract?: Contract;
 }
 
 interface AddProps {
   now: number;
   onPickPlan: () => void;
   onPayment: () => void;
-  onWarranty: () => void;
   onCreate: (s: NewSeries) => void;
 }
 
 /** Stammkunde hinzufuegen: selbst eintragen, per Foto oder fertiger Abfallplan */
-export function AddSeriesSheet({ now, onPickPlan, onPayment, onWarranty, onCreate }: AddProps) {
+export function AddSeriesSheet({ now, onPickPlan, onPayment, onCreate }: AddProps) {
   const today = dateKey(now);
   const [title, setTitle] = useState('');
   const [rep, setRep] = useState<Repeat>(() => initRepeat(now));
@@ -499,13 +537,6 @@ export function AddSeriesSheet({ now, onPickPlan, onPayment, onWarranty, onCreat
           <span className="list-text">
             <strong>Zahlung / Abo</strong>
             <span className="muted small">Mit Kündigen-Knopf</span>
-          </span>
-        </button>
-        <button className="plan-opt" onClick={onWarranty}>
-          <span className="list-emoji">🧾</span>
-          <span className="list-text">
-            <strong>Garantie</strong>
-            <span className="muted small">Quittung hochladen, Erinnerung vor Ablauf</span>
           </span>
         </button>
       </div>

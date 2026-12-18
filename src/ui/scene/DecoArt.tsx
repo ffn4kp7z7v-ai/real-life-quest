@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { makeSprite, spriteFor } from './pixelSprite';
 import { DECO_CITY } from './decoCity';
 import { DECO_CYBER } from './decoCyber';
+import { DECO_FARM } from './decoFarm';
 
 function Flower5({ x, y, r, petal, center, rot = 0 }: { x: number; y: number; r: number; petal: string; center: string; rot?: number }) {
   return (
@@ -423,7 +424,7 @@ const ART: Record<string, { view: string; draw: () => ReactNode }> = {
 };
 
 export function DecoArt({ id, className }: { id: string; className?: string }) {
-  const a = ART[id] ?? DECO_CYBER[id] ?? DECO_CITY[id];
+  const a = ART[id] ?? DECO_CYBER[id] ?? DECO_CITY[id] ?? DECO_FARM[id];
   // Neon-Deko wird wie die Neon-Kunden zu einem echten Pixel-Sprite (kein SVG-Filter: iPhone zeigt den nicht)
   const pixel = !!DECO_CYBER[id];
   const key = `deco:${id}`;

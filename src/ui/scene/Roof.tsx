@@ -158,3 +158,40 @@ export function CafeFront({ name }: { name: string }) {
     </svg>
   );
 }
+
+// ---------- Hofladen: rotes Scheunendach mit Holzschild und Wimpelkette ----------
+export function BarnFront({ name }: { name: string }) {
+  const n = 16;
+  const w = 400 / n;
+  return (
+    <svg className="roof roof-tall" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true">
+      {/* Dachschindeln */}
+      <rect x="0" y="0" width="400" height="44" fill="#9a2e24" />
+      {[0, 1, 2].map((row) =>
+        Array.from({ length: n + 1 }, (_, i) => (
+          <path
+            key={`${row}-${i}`}
+            d={`M${i * w - (row % 2 ? w / 2 : 0)} ${row * 14} h ${w - 2} v 12 q ${-(w - 2) / 2} 4 ${-(w - 2)} 0 Z`}
+            fill={(i + row) % 3 ? '#b8382c' : '#a83228'}
+          />
+        )),
+      )}
+      <rect x="0" y="40" width="400" height="6" fill="#f6efe2" />
+      {/* Holzschild mit Namen */}
+      <rect x="120" y="4" width="160" height="32" rx="3" fill="#8a5a2e" />
+      <path d="M120 14 H280 M120 25 H280" stroke="#6a4220" strokeWidth="1.2" />
+      <rect x="120" y="4" width="160" height="32" rx="3" fill="none" stroke="#5a3a1a" strokeWidth="2" />
+      <circle cx="127" cy="11" r="1.6" fill="#3a2410" />
+      <circle cx="273" cy="11" r="1.6" fill="#3a2410" />
+      <text x="200" y="28" textAnchor="middle" fontFamily="Caveat, 'Bradley Hand', 'Noteworthy', cursive" fontWeight="700" fontSize="25" fill="#fff4d6">
+        {name}
+      </text>
+      {/* Wimpelkette */}
+      <path d="M0 47 Q 100 64 200 47 Q 300 64 400 47" stroke="#5a3a1a" strokeWidth="1" fill="none" />
+      {Array.from({ length: 20 }, (_, k) => 10 + k * 20).map((x, i) => {
+        const y = 47 + Math.sin(((x % 200) / 200) * Math.PI) * 8;
+        return <path key={x} d={`M${x - 7} ${y} L ${x + 7} ${y} L ${x} ${y + 14} Z`} fill={['#e8b23a', '#4f9a5a', '#f6efe2', '#4f78b0', '#c8463a'][i % 5]} />;
+      })}
+    </svg>
+  );
+}

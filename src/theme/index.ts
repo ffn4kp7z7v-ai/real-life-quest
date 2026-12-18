@@ -1,9 +1,10 @@
 import { cityTheme } from './city';
 import { cyberTheme } from './cyber';
+import { farmTheme } from './farm';
 import { jungleTheme } from './jungle';
 import type { Customer, Theme } from './types';
 
-export const themes: Theme[] = [jungleTheme, cyberTheme, cityTheme];
+export const themes: Theme[] = [jungleTheme, cyberTheme, cityTheme, farmTheme];
 
 /** Das gerade gewaehlte Thema. Wird von der App per setTheme gesetzt (live gebunden). */
 export let theme: Theme = jungleTheme;

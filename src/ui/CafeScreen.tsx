@@ -6,7 +6,8 @@ import { customerOf, fill, pickStable, theme } from '../theme';
 import type { Scene } from '../theme/types';
 import { PatienceBar } from './PatienceBar';
 import { BeachView } from './scene/BeachView';
-import { CafeFront, PalmRoof } from './scene/Roof';
+import { BarnFront, CafeFront, PalmRoof } from './scene/Roof';
+import { FarmView } from './scene/FarmView';
 import { PixelRoof, PixelView } from './scene/PixelShop';
 import { pixelTable, pixelWall } from './scene/pixel';
 import { CityView } from './scene/CityView';
@@ -294,7 +295,15 @@ export function CafeScreen(props: Props) {
         </div>
       )}
       <div className="shop-window">
-        {theme.scene === 'cyber' ? <PixelRoof /> : theme.scene === 'city' ? <CafeFront name={theme.shopName} /> : <PalmRoof />}
+        {theme.scene === 'cyber' ? (
+          <PixelRoof />
+        ) : theme.scene === 'city' ? (
+          <CafeFront name={theme.shopName} />
+        ) : theme.scene === 'farm' ? (
+          <BarnFront name={theme.shopName} />
+        ) : (
+          <PalmRoof />
+        )}
         <div className="zone-decke">
           {['c1', 'c2', 'c3', 'c4'].map((id) => place(id))}
         </div>
@@ -380,6 +389,7 @@ export function CafeScreen(props: Props) {
 export function WindowView({ phase, scene = theme.scene }: { phase: ReturnType<typeof phaseAt>; scene?: Scene }) {
   if (scene === 'cyber') return <PixelView phase={phase} />;
   if (scene === 'city') return <CityView phase={phase} />;
+  if (scene === 'farm') return <FarmView phase={phase} />;
   return <BeachView phase={phase} />;
 }
 

@@ -1,0 +1,68 @@
+import type { Theme } from './types';
+import { jungleTheme } from './jungle';
+
+export const farmTheme: Theme = {
+  ...jungleTheme,
+  id: 'bauernhof',
+  scene: 'farm',
+  shopName: 'Hofladen',
+  shopIn: 'im Hofladen',
+  signIcon: '🚜',
+  shopTab: { label: 'Hof', icon: '🧺' },
+  pitch: 'Hofladen auf dem Bauernhof mit Scheune, Feldern und Hoftieren.',
+  away: {
+    tab: 'Weide',
+    tabIcon: '🌾',
+    title: 'Draußen auf der Weide',
+    go: 'geht solange auf die Weide',
+    toast: '🌾 Ab auf die Weide!',
+    icon: '🌾',
+  },
+  tagline: 'Frisch vom Hof & fristgerecht',
+  currency: { name: 'Taler', emoji: '🪙' },
+  customers: [
+    { id: 'kuh', name: 'Berta Kuh', emoji: '🐄' },
+    { id: 'schwein', name: 'Paul Schwein', emoji: '🐖' },
+    { id: 'schaf', name: 'Wolke Schaf', emoji: '🐑' },
+    { id: 'huhn', name: 'Henni Huhn', emoji: '🐔' },
+    { id: 'ziege', name: 'Zora Ziege', emoji: '🐐' },
+    { id: 'pferd', name: 'Hugo Pferd', emoji: '🐴' },
+    { id: 'ente', name: 'Erna Ente', emoji: '🦆' },
+    { id: 'esel', name: 'Egon Esel', emoji: '🫏' },
+    { id: 'hofhund', name: 'Bello Hofhund', emoji: '🐕' },
+  ],
+  regular: { id: 'hahn', name: 'Kuno Hahn', emoji: '🐓' },
+  regularLines: {
+    evening: 'Kikeriki! Morgen kommt die Müllabfuhr. {title}, bitte.',
+    today: 'Kikeriki – heute ist Abfuhr! Schnell noch: {title}.',
+    otherEvening: 'Morgen ist es wieder so weit: {title}.',
+    otherToday: 'Kikeriki! Heute wieder dran: {title}.',
+  },
+  moodLines: {
+    entspannt: ['Grüß dich! Ich komme wegen: {title}.', 'Ganz gemütlich – es geht um: {title}.'],
+    wartet: ['Ich steh noch an wegen: {title}.', 'Hast du kurz Zeit? {title}.'],
+    ungeduldig: ['Die Ernte wartet – {title}!', 'Es wird langsam knapp: {title}!'],
+    grummelig: ['Muuuh, das ist überfällig: {title}!', 'Ich warte schon ewig: {title}!'],
+  },
+  servedLines: ['Danke, schönen Tag noch!', 'Wunderbar, danke!', 'Prima, das wär’s!', 'Bis zum nächsten Markttag!'],
+  snoozedLines: ['Gut, ich grase solange.', 'Ich dreh eine Runde auf der Weide.', 'Bis später!'],
+  returnedLine: 'Bin zurück von der Weide!',
+  emptyQueue: {
+    titles: {
+      tag: 'Genieß die Felder',
+      morgen: 'Genieß den Morgentau',
+      abend: 'Genieß den Feierabend',
+      nacht: 'Genieß die Sterne',
+    },
+    text: 'Alles erledigt',
+  },
+  awayPlace: 'auf der Weide',
+  decorations: ['🌻', '🌾', '🍃', '☁️', '🌻', '🌾'],
+  colors: {
+    ...jungleTheme.colors,
+    '--c-bg': '#3b5a2a',
+    '--c-bg2': '#8ab45a',
+    '--c-accent': '#e8b23a',
+    '--c-accent-dark': '#b5801a',
+  },
+};

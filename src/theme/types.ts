@@ -7,7 +7,7 @@ export interface Customer {
 }
 
 /** Alles, was ein Thema ausmacht. Neue Themen = neue Datei dieser Form. */
-export type Scene = 'jungle' | 'cyber' | 'city';
+export type Scene = 'jungle' | 'cyber' | 'city' | 'farm';
 
 export interface Theme {
   id: string;

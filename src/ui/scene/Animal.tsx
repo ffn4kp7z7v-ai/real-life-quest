@@ -10,6 +10,7 @@ type Id =
 import { Biped, Eyes, INK, Shadow } from './parts';
 import { CYBER } from './charsCyber';
 import { CITY } from './charsCity';
+import { FARM } from './charsFarm';
 import { customerOf } from '../../theme';
 
 const ANIMALS: Record<Id, () => ReactNode> = {
@@ -229,7 +230,7 @@ const HEAD: Record<Id, [number, number, number]> = {
 /** Kopf-Ausschnitt [x, y, Kante] der Figur, die im aktuellen Thema fuer diese Kunden-ID steht */
 export function headBoxOf(id: string): [number, number, number] {
   const resolved = customerOf(id).id;
-  const other = CYBER[resolved] ?? CITY[resolved];
+  const other = CYBER[resolved] ?? CITY[resolved] ?? FARM[resolved];
   return other ? other.head : HEAD[(hasAnimal(resolved) ? resolved : 'affe') as Id];
 }
 
@@ -237,7 +238,7 @@ export function headBoxOf(id: string): [number, number, number] {
 export function Animal({ id, className, head, raw }: { id: string; className?: string; head?: boolean; raw?: boolean }) {
   // raw: genau diese Figur zeichnen (Vorschau anderer Laeden), sonst ins aktuelle Thema abbilden
   const resolved = raw ? id : customerOf(id).id;
-  const other = CYBER[resolved] ?? CITY[resolved];
+  const other = CYBER[resolved] ?? CITY[resolved] ?? FARM[resolved];
   const key = (hasAnimal(resolved) ? resolved : 'affe') as Id;
   const draw = other ? other.draw : ANIMALS[key];
   const [x, y, w] = other ? other.head : HEAD[key];

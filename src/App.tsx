@@ -49,6 +49,7 @@ import { PaymentSetup, type NewPayment } from './ui/PaymentSetup';
 import { CancelSheet } from './ui/CancelSheet';
 import { Coach, TUT, TUT_STEPS, type CoachAction } from './ui/Tutorial';
 import type { Occurrence, Warranty } from './domain/series';
+import { canCancel } from './domain/series';
 import type { ReactNode } from 'react';
 
 type Tab = 'cafe' | 'dschungel' | 'kasse';
@@ -336,9 +337,9 @@ export default function App() {
     } else setSheet({ type: 'series', id: s.id });
   };
 
-  /** Stammkunden mit Vertrag, die man kuendigen kann (Miete nicht) */
+  /** Wiederkehrende Kunden, die man kuendigen kann (Muell, Miete, Garantie nicht) */
   const cancelable = useMemo(() => {
-    const ids = new Set(seriesList.filter((x) => x.contract && x.contract.category !== 'Miete').map((x) => x.id));
+    const ids = new Set(seriesList.filter(canCancel).map((x) => x.id));
     return (t: Task) => {
       const sid = t.seriesKey?.split('|')[0];
       return sid && ids.has(sid) ? sid : undefined;
@@ -474,7 +475,8 @@ export default function App() {
           text: (
             <>
               Eingetragen! Ich komme am Abend vor jeder Abbuchung. Tippst du mich an, hab ich einen Knopf dabei: <b>✂️ Abo kündigen</b>. Dann schreibe ich die Kündigung
-              für dich – du schickst sie nur noch ab. Schau's dir an (es wird nichts verschickt):
+              für dich – du schickst sie nur noch ab. Den Knopf haben <b>alle wiederkehrenden Kunden</b> (außer Müll und Miete) – fehlt
+              die Adresse, trägst du sie einfach dort ein. Schau's dir an (es wird nichts verschickt):
             </>
           ),
           actions: [
@@ -490,7 +492,8 @@ export default function App() {
           customerId: tutCustomer(3),
           text: (
             <>
-              Hast du etwas mit <b>Garantie</b> gekauft – Handy, Waschmaschine, Kopfhörer? Gib mir die <b>🧾 Quittung</b>, ich lese
+              Hast du etwas mit <b>Garantie</b> gekauft – Handy, Waschmaschine, Kopfhörer? Ich bin kein Stammkunde, ich komme nur{' '}
+              <b>einmal</b>. Gib mir die <b>🧾 Quittung</b>, ich lese
               Kaufdatum und Garantie heraus und komme <b>eine Woche bevor sie abläuft</b> – auch wenn das erst in zwei Jahren
               ist. Später findest du das unter <b>＋</b> → „Quittung mit Garantie“.
             </>
@@ -506,7 +509,8 @@ export default function App() {
           text: (
             <>
               Briefe musst du nicht abtippen: Tipp auf <b>📷</b> und fotografier den Brief. Namen und Adresse schwärzt du vorher,
-              ich lese Betrag und Frist heraus – alles bleibt auf deinem Handy. Mit <b>＋</b> trägst du selbst etwas ein – mit <b>🔁 Wiederkehrend</b> wird daraus gleich ein Stammkunde.
+              ich lese Betrag und Frist heraus – alles bleibt auf deinem Handy. Mit <b>＋</b> trägst du selbst etwas ein – mit <b>🔁 Wiederkehrend</b> wird daraus gleich ein Stammkunde, als <b>✂️ Abo</b> markiert
+              sogar mit Kündigen-Knopf.
             </>
           ),
           actions: [next(TUT.glas, 'Verstanden ›')],
@@ -565,7 +569,7 @@ export default function App() {
           customerId: tutCustomer(4),
           text: (
             <>
-              Und oben am <b>Schild</b> wechselst du den Laden: Dschungel-Café, Neon-Bar oder Großstadt-Kiosk – mit eigenen
+              Und oben am <b>Schild</b> wechselst du den Laden: Dschungel-Café, Neon-Bar, Großstadt-Kiosk oder <b>Hofladen auf dem Bauernhof</b> – mit eigenen
               Kunden und eigener Deko.
             </>
           ),
@@ -851,12 +855,12 @@ export default function App() {
         </Sheet>
       )}
       {sheetSeries && (
-        <Sheet title="Stammkunde" onClose={() => setSheet(null)}>
+        <Sheet title={sheetSeries.warranty ? 'Garantie' : 'Stammkunde'} onClose={() => setSheet(null)}>
           <SeriesSheet
             series={sheetSeries}
             now={now}
             onCancelAbo={
-              sheetSeries.contract && sheetSeries.contract.category !== 'Miete'
+              canCancel(sheetSeries)
                 ? () => setSheet({ type: 'cancel', seriesId: sheetSeries.id })
                 : undefined
             }
@@ -875,7 +879,6 @@ export default function App() {
             onCreate={(n) => void createSeries(n)}
             onPickPlan={() => setSheet({ type: 'waste' })}
             onPayment={() => setSheet({ type: 'payment' })}
-            onWarranty={() => setSheet({ type: 'warranty' })}
           />
         </Sheet>
       )}
@@ -906,13 +909,14 @@ export default function App() {
           <PaymentSetup now={now} customerId={tutOn && step === TUT.abo ? tutCustomer(2) : undefined} onSave={(p) => void savePayment(p)} />
         </Sheet>
       )}
-      {sheet?.type === 'cancel' && seriesList.find((x) => x.id === sheet.seriesId)?.contract && (
+      {sheet?.type === 'cancel' && seriesList.find((x) => x.id === sheet.seriesId) && (
         <Sheet title="✂️ Abo kündigen" onClose={() => setSheet(null)}>
           <CancelSheet
             series={seriesList.find((x) => x.id === sheet.seriesId)!}
             name={settings.name}
             onName={(name) => updateSettings({ name })}
             practice={sheet.practice}
+            onContract={(c) => void updateSeries(sheet.seriesId, { contract: c })}
             onCancelled={async (remove) => {
               const sid = sheet.seriesId;
               setSheet(null);
@@ -922,7 +926,7 @@ export default function App() {
               }
               const x = seriesList.find((y) => y.id === sid);
               if (remove) await deleteSeries(sid);
-              else if (x?.contract) await updateSeries(sid, { contract: { ...x.contract, cancelledAt: Date.now() } });
+              else if (x) await updateSeries(sid, { contract: { ...(x.contract ?? { provider: x.title ?? x.name }), cancelledAt: Date.now() } });
               showToast(`✂️ Gekündigt! ${x ? customerOf(x.customerId).name : 'Der Kunde'} verabschiedet sich.`);
             }}
           />

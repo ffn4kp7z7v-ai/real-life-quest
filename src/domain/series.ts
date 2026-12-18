@@ -92,6 +92,13 @@ export interface Contract {
   cancelledAt?: number;
 }
 
+/** Kann man diesen Stammkunden kuendigen? Alle wiederkehrenden – ausser Muellabfuhr, Miete und Garantie. */
+export function canCancel(s: Series): boolean {
+  if (s.warranty) return false;
+  if (s.contract?.category === 'Miete') return false;
+  return !!(s.rule || s.title);
+}
+
 export const WEEKDAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
 const WEEKDAY_LONG = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
 const MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];

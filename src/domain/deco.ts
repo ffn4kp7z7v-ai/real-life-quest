@@ -103,11 +103,42 @@ const CI: Raw[] = [
   { id: 'olivenbaum', name: 'Olivenbaum', kind: 'fenster', price: 55, zones: BIG },
   { id: 'bogenhanf', name: 'Bogenhanf', kind: 'fenster', price: 45, zones: BIG },
 ];
+const FA: Raw[] = [
+  { id: 'kraeuterbund', name: 'Getrocknete Kräuter', kind: 'haengend', price: 20, zones: HANG },
+  { id: 'knoblauch', name: 'Knoblauchzopf', kind: 'haengend', price: 20, zones: HANG },
+  { id: 'blumenkorb', name: 'Hängekorb mit Geranien', kind: 'haengend', price: 25, zones: HANG },
+  { id: 'maiskolben', name: 'Bunte Maiskolben', kind: 'haengend', price: 20, zones: HANG },
+  { id: 'hopfen', name: 'Hopfenranke', kind: 'haengend', price: 25, zones: HANG },
+  { id: 'stalllaterne', name: 'Stall-Laterne', kind: 'haengend', price: 25, zones: ['decke'] },
+  { id: 'hufeisen', name: 'Glücks-Hufeisen', kind: 'wandbild', price: 30, zones: ['wand'] },
+  { id: 'heugabel', name: 'Heugabel und Rechen', kind: 'wandbild', price: 35, zones: ['wand'] },
+  { id: 'kuhbild', name: 'Bild: Kuh auf der Weide', kind: 'wandbild', price: 40, zones: ['wand'] },
+  { id: 'eierschild', name: 'Schild „Frische Eier“', kind: 'wandbild', price: 30, zones: ['wand'] },
+  { id: 'kreidetafel', name: 'Kreidetafel mit Angeboten', kind: 'wandbild', price: 35, zones: ['wand'] },
+  { id: 'kuckucksuhr', name: 'Kuckucksuhr', kind: 'wandbild', price: 50, zones: ['wand'] },
+  { id: 'tomate', name: 'Tomatenpflanze', kind: 'topf', price: 30, zones: SMALL },
+  { id: 'erdbeere', name: 'Erdbeeren im Topf', kind: 'topf', price: 30, zones: SMALL },
+  { id: 'lavendel', name: 'Lavendel', kind: 'topf', price: 25, zones: SMALL },
+  { id: 'radieschen', name: 'Radieschen-Kiste', kind: 'topf', price: 20, zones: SMALL },
+  { id: 'giesskanne', name: 'Gießkanne mit Blumen', kind: 'topf', price: 30, zones: SMALL },
+  { id: 'eierkorb', name: 'Korb mit Eiern', kind: 'tisch', price: 25, zones: TABLE },
+  { id: 'milchkanne', name: 'Milchkanne', kind: 'tisch', price: 30, zones: TABLE },
+  { id: 'honig', name: 'Honigglas mit Biene', kind: 'tisch', price: 25, zones: TABLE },
+  { id: 'apfelkiste', name: 'Apfelkiste', kind: 'tisch', price: 30, zones: TABLE },
+  { id: 'kuerbis', name: 'Kürbis', kind: 'tisch', price: 25, zones: TABLE },
+  { id: 'brot', name: 'Bauernbrot', kind: 'tisch', price: 20, zones: TABLE },
+  { id: 'marmelade', name: 'Hausgemachte Marmelade', kind: 'tisch', price: 25, zones: TABLE },
+  { id: 'sonnenblumen', name: 'Sonnenblumen im Eimer', kind: 'fenster', price: 50, zones: BIG },
+  { id: 'mais', name: 'Maisstauden im Fass', kind: 'fenster', price: 50, zones: BIG },
+  { id: 'apfelbaum', name: 'Apfelbäumchen', kind: 'fenster', price: 55, zones: BIG },
+  { id: 'vogelscheuche', name: 'Vogelscheuche', kind: 'fenster', price: 55, zones: BIG },
+];
 
 export const DECO_ITEMS: DecoItem[] = [
   ...J.map((i) => ({ ...i, scenes: ['jungle'] as Scene[] })),
   ...CY.map((i) => ({ ...i, scenes: ['cyber'] as Scene[] })),
   ...CI.map((i) => ({ ...i, scenes: ['city'] as Scene[] })),
+  ...FA.map((i) => ({ ...i, scenes: ['farm'] as Scene[] })),
 ];
 
 /** Jeder Laden hat seine eigene Einrichtung: nur Deko, die zu diesem Laden gehoert */
