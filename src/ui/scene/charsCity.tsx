@@ -84,7 +84,7 @@ export const CITY: Record<string, CharArt> = {
         <ellipse cx="50" cy="46" rx="15" ry="16" fill="#8a4b22" />
         <ellipse cx="50" cy="59" rx="9" ry="8" fill="#9a5a2e" />
         <ellipse cx="50" cy="56" rx="4.5" ry="3.2" fill="#1d120a" />
-        <path d="M46 63 q 4 3 8 0" stroke="#3a2010" strokeWidth="1.3" fill="none" />
+        <path d="M46 63 q 4 0.8 8 0" stroke="#3a2010" strokeWidth="1.3" fill="none" />
         <Eyes y={44} dx={7} r={3.6} />
         <path d="M32 36 Q 50 20 68 36 Z" fill="#5b6b4a" />
         <path d="M30 36 h 44 q -2 4 -8 4 h -34 Z" fill="#4a5a3a" />
@@ -165,8 +165,8 @@ export const CITY: Record<string, CharArt> = {
           <Eyes y={72} dx={8} r={3.8} />
           <path d="M44 80 Q 50 92 56 80 Z" fill="#e8d3b0" />
           <circle cx="50" cy="86" r="3.2" fill="#1d120a" />
-          <circle cx="40" cy="82" r="3" fill="#f0a0a0" opacity="0.6" />
-          <circle cx="60" cy="82" r="3" fill="#f0a0a0" opacity="0.6" />
+          
+          
         </g>
       );
     },
@@ -182,14 +182,12 @@ export const CITY: Record<string, CharArt> = {
         <circle cx="50" cy="44" r="19" fill="#d8c09a" />
         <ellipse cx="50" cy="51" rx="12" ry="10" fill="#3a2e28" />
         <path d="M42 32 q 8 -3 16 0 M44 36 q 6 -2 12 0" stroke="#b39a72" strokeWidth="1.4" fill="none" />
-        <circle cx="41" cy="43" r="5.2" fill="#fff" />
-        <circle cx="59" cy="43" r="5.2" fill="#fff" />
-        <circle cx="41.5" cy="44" r="3.4" fill="#1b1410" />
+                        <circle cx="41.5" cy="44" r="3.4" fill="#1b1410" />
         <circle cx="59.5" cy="44" r="3.4" fill="#1b1410" />
         <circle cx="42.6" cy="42.8" r="1.1" fill="#fff" />
         <circle cx="60.6" cy="42.8" r="1.1" fill="#fff" />
         <ellipse cx="50" cy="50" rx="4" ry="2.6" fill="#111" />
-        <path d="M44 56 q 6 4 12 0" stroke="#111" strokeWidth="1.4" fill="none" />
+        <path d="M44 56 q 6 1.0 12 0" stroke="#111" strokeWidth="1.4" fill="none" />
         <ellipse cx="50" cy="59" rx="2.6" ry="2" fill="#e27a8a" />
       </g>
     ),
@@ -210,8 +208,8 @@ export const CITY: Record<string, CharArt> = {
         <path d="M48 52 h 4 l -2 2.5 Z" fill="#e889b2" />
         <path d="M50 54.5 q -3 3 -5 1.5 M50 54.5 q 3 3 5 1.5" stroke="#8a7f70" strokeWidth="1.1" fill="none" />
         <rect x="48" y="56" width="4" height="3.5" rx="0.8" fill="#fff" stroke="#cfc8bc" strokeWidth="0.5" />
-        <circle cx="40" cy="52" r="3" fill="#f5b5c0" opacity="0.6" />
-        <circle cx="60" cy="52" r="3" fill="#f5b5c0" opacity="0.6" />
+        
+        
       </g>
     ),
   },
@@ -229,9 +227,7 @@ export const CITY: Record<string, CharArt> = {
         <path d="M31 96 H 69 M31 106 H 69" stroke="#e8e8e8" strokeWidth="3.5" />
         <path d="M46 72 V 118 M54 72 V 118" stroke="#2a2a33" strokeWidth="2" />
         <circle cx="50" cy="46" r="16" fill="#2a2a33" />
-        <circle cx="43" cy="43" r="3.8" fill="#fff" />
-        <circle cx="57" cy="43" r="3.8" fill="#fff" />
-        <circle cx="43.5" cy="43.5" r="2.2" fill="#111" />
+                        <circle cx="43.5" cy="43.5" r="2.2" fill="#111" />
         <circle cx="57.5" cy="43.5" r="2.2" fill="#111" />
         <path d="M44 50 L56 50 L50 66 Z" fill="#4a4a52" />
       </g>

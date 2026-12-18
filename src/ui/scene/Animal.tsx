@@ -1,6 +1,7 @@
 // Selbst gezeichnete Tiere: ganze Figuren, aufrecht stehend, von vorne.
 // viewBox 0 0 100 150 – Fuesse bei y≈148, Mitte bei x=50.
-import type { ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { makeSprite, spriteFor } from './pixelSprite';
 
 type Id =
   | 'affe' | 'papagei' | 'faultier' | 'leopard' | 'frosch' | 'elefant' | 'gorilla'
@@ -22,7 +23,7 @@ const ANIMALS: Record<Id, () => ReactNode> = {
       <path d="M33 48 q 0 -14 11 -12 q 6 2 6 6 q 0 -4 6 -6 q 11 -2 11 12 q 0 16 -17 16 q -17 0 -17 -16 Z" fill="#e6c49b" />
       <Eyes y={44} dx={7} r={3.8} />
       <ellipse cx="47" cy="53" rx="1.2" ry="0.9" fill={INK} /><ellipse cx="53" cy="53" rx="1.2" ry="0.9" fill={INK} />
-      <path d="M44 57 q 6 4 12 0" stroke={INK} strokeWidth="1.6" fill="none" strokeLinecap="round" />
+      <path d="M44 57 q 6 1.0 12 0" stroke={INK} strokeWidth="1.6" fill="none" strokeLinecap="round" />
     </g>
   ),
   papagei: () => (
@@ -39,9 +40,9 @@ const ANIMALS: Record<Id, () => ReactNode> = {
       <circle cx="50" cy="50" r="20" fill="#e33b2e" />
       <path d="M36 44 q 14 -22 28 0" fill="#ffd13b" opacity="0.9" />
       <path d="M46 52 q 4 -6 10 -2 q 4 10 -6 18 q 2 -8 -4 -10 Z" fill="#f5c542" stroke="#b9861d" strokeWidth="1" />
-      <path d="M47 60 q 4 4 8 0" fill="#3a2a18" />
-      <circle cx="40" cy="47" r="6" fill="#fff" /><circle cx="40.5" cy="47.5" r="3.2" fill={INK} /><circle cx="41.5" cy="46.5" r="1" fill="#fff" />
-      <circle cx="60" cy="47" r="6" fill="#fff" /><circle cx="59.5" cy="47.5" r="3.2" fill={INK} /><circle cx="60.5" cy="46.5" r="1" fill="#fff" />
+      <path d="M47 60 q 4 1.0 8 0" fill="#3a2a18" />
+      <circle cx="40" cy="47" r="4.4" fill="#f3ead2" /><circle cx="40.3" cy="47.3" r="2.3" fill={INK} /><circle cx="41" cy="46.5" r="0.7" fill="#fff8e8" />
+      <circle cx="60" cy="47" r="4.4" fill="#f3ead2" /><circle cx="59.7" cy="47.3" r="2.3" fill={INK} /><circle cx="60.4" cy="46.5" r="0.7" fill="#fff8e8" />
     </g>
   ),
   faultier: () => (
@@ -55,7 +56,7 @@ const ANIMALS: Record<Id, () => ReactNode> = {
       <circle cx="41" cy="46" r="2.4" fill="#111" /><circle cx="59" cy="46" r="2.4" fill="#111" />
       <circle cx="41.7" cy="45.3" r="0.8" fill="#fff" /><circle cx="59.7" cy="45.3" r="0.8" fill="#fff" />
       <ellipse cx="50" cy="53" rx="3.6" ry="2.6" fill="#3a2a1c" />
-      <path d="M43 58 q 7 5 14 0" stroke="#3a2a1c" strokeWidth="1.6" fill="none" strokeLinecap="round" />
+      <path d="M43 58 q 7 1.2 14 0" stroke="#3a2a1c" strokeWidth="1.6" fill="none" strokeLinecap="round" />
       <path d="M30 34 q 20 -12 40 0" stroke="#86765f" strokeWidth="4" fill="none" strokeLinecap="round" />
     </g>
   ),
@@ -71,7 +72,7 @@ const ANIMALS: Record<Id, () => ReactNode> = {
       <ellipse cx="50" cy="54" rx="11" ry="8" fill="#f8e7c4" />
       <Eyes y={43} dx={8} r={3.8} />
       <path d="M46 50 h8 l -4 4 Z" fill="#b5524a" />
-      <path d="M50 54 v3 M50 57 q -4 3 -7 0 M50 57 q 4 3 7 0" stroke={INK} strokeWidth="1.4" fill="none" strokeLinecap="round" />
+      <path d="M50 54 v3 M50 57 q -4 0.8 -7 0 M50 57 q 4 0.8 7 0" stroke={INK} strokeWidth="1.4" fill="none" strokeLinecap="round" />
     </g>
   ),
   frosch: () => (
@@ -87,8 +88,8 @@ const ANIMALS: Record<Id, () => ReactNode> = {
       <ellipse cx="50" cy="60" rx="26" ry="18" fill="#6cbf4a" />
       <circle cx="37" cy="44" r="10" fill="#6cbf4a" /><circle cx="63" cy="44" r="10" fill="#6cbf4a" />
       <Eyes y={44} dx={13} r={6.2} />
-      <path d="M32 64 q 18 12 36 0" stroke="#2f6b22" strokeWidth="2.4" fill="none" strokeLinecap="round" />
-      <circle cx="36" cy="62" r="3" fill="#f29b9b" opacity="0.7" /><circle cx="64" cy="62" r="3" fill="#f29b9b" opacity="0.7" />
+      <path d="M32 64 q 18 3.0 36 0" stroke="#2f6b22" strokeWidth="2.4" fill="none" strokeLinecap="round" />
+      
       <circle cx="46" cy="55" r="1" fill="#2f6b22" /><circle cx="54" cy="55" r="1" fill="#2f6b22" />
     </g>
   ),
@@ -99,7 +100,7 @@ const ANIMALS: Record<Id, () => ReactNode> = {
       <ellipse cx="76" cy="48" rx="15" ry="19" fill="#87909a" /><ellipse cx="75" cy="49" rx="10" ry="14" fill="#d9b0b0" />
       <circle cx="50" cy="46" r="21" fill="#9aa3ad" />
       <path d="M44 54 q 0 14 4 22 q 2 6 6 4 q -3 -4 -2 -10 q 1 -8 0 -16 Z" fill="#9aa3ad" stroke="#87909a" strokeWidth="1" />
-      <path d="M44 62 q -6 4 -7 0 M56 62 q 6 4 7 0" stroke="#fff8e8" strokeWidth="3" fill="none" strokeLinecap="round" />
+      <path d="M44 62 q -6 1 -7 0 M56 62 q 6 1.0 7 0" stroke="#fff8e8" strokeWidth="3" fill="none" strokeLinecap="round" />
       <Eyes y={43} dx={10} r={3.4} />
       <path d="M46 64 h2 M45 68 h3 M46 72 h3" stroke="#7d868f" strokeWidth="0.9" />
     </g>
@@ -114,7 +115,7 @@ const ANIMALS: Record<Id, () => ReactNode> = {
       <circle cx="43" cy="43" r="2.3" fill="#111" /><circle cx="57" cy="43" r="2.3" fill="#111" />
       <circle cx="43.7" cy="42.4" r="0.7" fill="#fff" /><circle cx="57.7" cy="42.4" r="0.7" fill="#fff" />
       <ellipse cx="47" cy="50" rx="2" ry="1.4" fill="#2d2d33" /><ellipse cx="53" cy="50" rx="2" ry="1.4" fill="#2d2d33" />
-      <path d="M43 56 q 7 3 14 0" stroke="#2d2d33" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+      <path d="M43 56 q 7 0.8 14 0" stroke="#2d2d33" strokeWidth="1.8" fill="none" strokeLinecap="round" />
     </g>
   ),
   schlange: () => (
@@ -129,7 +130,7 @@ const ANIMALS: Record<Id, () => ReactNode> = {
       <ellipse cx="50" cy="44" rx="17" ry="13" fill="#76c24c" />
       <Eyes y={40} dx={8} r={4} />
       <path d="M50 56 v6 l -3 3 M50 62 l 3 3" stroke="#d6453b" strokeWidth="1.6" fill="none" strokeLinecap="round" />
-      <path d="M42 50 q 8 4 16 0" stroke="#3f7d27" strokeWidth="1.5" fill="none" strokeLinecap="round" />
+      <path d="M42 50 q 8 1.0 16 0" stroke="#3f7d27" strokeWidth="1.5" fill="none" strokeLinecap="round" />
     </g>
   ),
   echse: () => (
@@ -138,7 +139,7 @@ const ANIMALS: Record<Id, () => ReactNode> = {
       <Biped fur="#4cb88f" belly="#c9ecc0" shade="#3f9e7a" legW={9} bodyRx={18} bodyRy={30} hands="#3f9e7a" feet="#3f9e7a" armLen={26}
         pattern={<g fill="#f2c94c">{[[40, 82], [60, 86], [44, 104], [58, 112], [38, 120]].map(([x, y]) => <circle key={x + '-' + y} cx={x} cy={y} r="2.4" />)}</g>} />
       <path d="M50 26 q -18 2 -18 20 q 0 14 18 16 q 18 -2 18 -16 q 0 -18 -18 -20 Z" fill="#4cb88f" />
-      <path d="M36 54 q 14 8 28 0" stroke="#2f7a5d" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+      <path d="M36 54 q 14 2.0 28 0" stroke="#2f7a5d" strokeWidth="1.8" fill="none" strokeLinecap="round" />
       <circle cx="38" cy="40" r="6" fill="#4cb88f" /><circle cx="62" cy="40" r="6" fill="#4cb88f" />
       <Eyes y={40} dx={12} r={4.4} />
       <circle cx="46" cy="48" r="0.9" fill="#2f7a5d" /><circle cx="54" cy="48" r="0.9" fill="#2f7a5d" />
@@ -157,7 +158,7 @@ const ANIMALS: Record<Id, () => ReactNode> = {
       <ellipse cx="50" cy="54" rx="12" ry="8.5" fill="#fff3e2" />
       <Eyes y={43} dx={8} r={3.8} />
       <path d="M46 50 h8 l -4 4 Z" fill="#c0554a" />
-      <path d="M50 54 v3 M50 57 q -4 3 -7 0 M50 57 q 4 3 7 0" stroke={INK} strokeWidth="1.4" fill="none" strokeLinecap="round" />
+      <path d="M50 54 v3 M50 57 q -4 0.8 -7 0 M50 57 q 4 0.8 7 0" stroke={INK} strokeWidth="1.4" fill="none" strokeLinecap="round" />
     </g>
   ),
   orang: () => (
@@ -170,7 +171,7 @@ const ANIMALS: Record<Id, () => ReactNode> = {
       <circle cx="44" cy="44" r="2.4" fill="#111" /><circle cx="56" cy="44" r="2.4" fill="#111" />
       <circle cx="44.7" cy="43.4" r="0.7" fill="#fff" /><circle cx="56.7" cy="43.4" r="0.7" fill="#fff" />
       <ellipse cx="47.5" cy="50" rx="1.3" ry="1" fill="#3a2a1c" /><ellipse cx="52.5" cy="50" rx="1.3" ry="1" fill="#3a2a1c" />
-      <path d="M43 56 q 7 4 14 0" stroke="#3a2a1c" strokeWidth="1.7" fill="none" strokeLinecap="round" />
+      <path d="M43 56 q 7 1.0 14 0" stroke="#3a2a1c" strokeWidth="1.7" fill="none" strokeLinecap="round" />
       <path d="M36 28 q 4 -6 8 -2 q 3 -6 8 -1 q 4 -5 8 1" stroke="#c8642a" strokeWidth="3" fill="none" strokeLinecap="round" />
     </g>
   ),
@@ -199,7 +200,7 @@ const ANIMALS: Record<Id, () => ReactNode> = {
       <ellipse cx="50" cy="55" rx="10" ry="7" fill="#eeeef0" />
       <Eyes y={45} dx={9} r={3.4} />
       <ellipse cx="50" cy="52" rx="2.6" ry="1.8" fill="#111" />
-      <path d="M46 58 q 4 3 8 0" stroke="#111" strokeWidth="1.4" fill="none" strokeLinecap="round" />
+      <path d="M46 58 q 4 0.8 8 0" stroke="#111" strokeWidth="1.4" fill="none" strokeLinecap="round" />
     </g>
   ),
 };
@@ -225,6 +226,13 @@ const HEAD: Record<Id, [number, number, number]> = {
   waschbaer: [18, 4, 64],
 };
 
+/** Kopf-Ausschnitt [x, y, Kante] der Figur, die im aktuellen Thema fuer diese Kunden-ID steht */
+export function headBoxOf(id: string): [number, number, number] {
+  const resolved = customerOf(id).id;
+  const other = CYBER[resolved] ?? CITY[resolved];
+  return other ? other.head : HEAD[(hasAnimal(resolved) ? resolved : 'affe') as Id];
+}
+
 /** Zeichnet die Figur zu einer Kunden-ID – passend zum gerade gewaehlten Thema. */
 export function Animal({ id, className, head, raw }: { id: string; className?: string; head?: boolean; raw?: boolean }) {
   // raw: genau diese Figur zeichnen (Vorschau anderer Laeden), sonst ins aktuelle Thema abbilden
@@ -233,10 +241,47 @@ export function Animal({ id, className, head, raw }: { id: string; className?: s
   const key = (hasAnimal(resolved) ? resolved : 'affe') as Id;
   const draw = other ? other.draw : ANIMALS[key];
   const [x, y, w] = other ? other.head : HEAD[key];
+  const pixel = !!CYBER[resolved];
+  const [sprite, setSprite] = useState(() => (pixel ? spriteFor(resolved) : undefined));
+  const ref = useRef<SVGSVGElement>(null);
+
+  // Neon-Figuren: einmal aus der Vektorzeichnung ein Pixel-Sprite bauen, dann nur noch das zeigen
+  useEffect(() => {
+    if (!pixel) return setSprite(undefined);
+    const ready = spriteFor(resolved);
+    if (ready) return setSprite(ready);
+    const el = ref.current;
+    if (!el) return;
+    const clone = el.cloneNode(true) as SVGSVGElement;
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    clone.setAttribute('viewBox', '0 0 100 150');
+    clone.setAttribute('width', '100');
+    clone.setAttribute('height', '150');
+    clone.removeAttribute('class');
+    clone.querySelector('.shadow-ellipse')?.remove();
+    let alive = true;
+    makeSprite(resolved, new XMLSerializer().serializeToString(clone))
+      .then((url) => alive && setSprite(url))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [pixel, resolved]);
+
+  const cls = className ?? 'animal';
   return (
-    <svg className={className ?? 'animal'} viewBox={head ? `${x} ${y} ${w} ${w}` : '0 0 100 150'} aria-hidden="true">
-      {!head && <Shadow />}
-      {draw()}
+    <svg ref={ref} className={sprite ? `${cls} px-sprite` : cls} viewBox={head ? `${x} ${y} ${w} ${w}` : '0 0 100 150'} aria-hidden="true">
+      {sprite ? (
+        <>
+          {!head && <Shadow />}
+          <image href={sprite} x="0" y="0" width="100" height="150" preserveAspectRatio="none" style={{ imageRendering: 'pixelated' }} />
+        </>
+      ) : (
+        <>
+          {!head && <Shadow />}
+          <g>{draw()}</g>
+        </>
+      )}
     </svg>
   );
 }

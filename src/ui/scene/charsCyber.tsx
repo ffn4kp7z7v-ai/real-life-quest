@@ -134,7 +134,7 @@ export const CYBER: Record<string, CharArt> = {
         <rect x="20" y="56" width="60" height="60" rx="13" fill="#f08a24" />
         <rect x="31" y="64" width="38" height="28" rx="9" fill="#1d3b4f" />
         <path d="M34 68 q 8 -3 14 0" stroke="#7fd6ff" strokeWidth="2" opacity="0.6" fill="none" />
-        <Eyes y={79} dx={8} r={4.2} />
+        <Eyes y={79} dx={8} r={4.2} big />
         <path d="M45 86 q 5 3 10 0" stroke="#7fd6ff" strokeWidth="1.5" fill="none" />
         {[0, 1, 2, 3, 4, 5].map((i) => (
           <path key={i} d={`M${24 + i * 9} 116 l 5 -10 h 5 l -5 10 Z`} fill={i % 2 ? '#1d1d1d' : Y} />
@@ -200,7 +200,7 @@ export const CYBER: Record<string, CharArt> = {
         <ellipse cx="50" cy="54" rx="22" ry="18" fill="#bff4ff" opacity="0.4" />
         <path d="M36 46 q 6 -8 14 -8" stroke="#fff" strokeWidth="2.4" opacity="0.7" fill="none" />
         <path d="M42 54 q 8 -6 16 0 q -8 6 -16 0" fill={P} opacity="0.55" className="blink" />
-        <Eyes y={72} dx={9} r={5} />
+        <Eyes y={72} dx={9} r={5} big />
         <path d="M45 82 q 5 4 10 0" stroke="#3b1a6a" strokeWidth="1.8" fill="none" />
         <rect x="24" y="86" width="52" height="4" rx="2" fill="#3b1a6a" opacity="0.5" />
       </g>

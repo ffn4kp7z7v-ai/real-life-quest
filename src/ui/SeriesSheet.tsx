@@ -37,9 +37,12 @@ function downloadIcs(s: Series, now: number) {
 
 export function SeriesSheet({ series, now, onDelete, onCancelAbo }: Props) {
   const [confirm, setConfirm] = useState(false);
+  const [allDates, setAllDates] = useState(false);
   const upcoming = nextOccurrences(series, now);
+  // nur die naechsten 5 zeigen, der ganze Plan ist ausklappbar
+  const shown = allDates ? upcoming : upcoming.slice(0, 5);
   const byMonth = new Map<string, typeof upcoming>();
-  for (const o of upcoming) {
+  for (const o of shown) {
     const label = new Date(dayStart(o.date)).toLocaleDateString('de-DE', { month: 'long', year: 'numeric' });
     byMonth.set(label, [...(byMonth.get(label) ?? []), o]);
   }
@@ -110,7 +113,7 @@ export function SeriesSheet({ series, now, onDelete, onCancelAbo }: Props) {
         erinnert dich das Handy auch, wenn die App geschlossen ist.
       </p>
 
-      <h3 className="section-title dark">Nächste Termine ({upcoming.length})</h3>
+      <h3 className="section-title dark">{allDates ? `Terminplan (${upcoming.length})` : 'Nächste Termine'}</h3>
       {upcoming.length === 0 && <p className="muted">Keine weiteren Termine.</p>}
       {[...byMonth.entries()].map(([month, list]) => (
         <div key={month} className="month">
@@ -134,6 +137,12 @@ export function SeriesSheet({ series, now, onDelete, onCancelAbo }: Props) {
           </ul>
         </div>
       ))}
+
+      {upcoming.length > 5 && (
+        <button className="btn btn-ghost btn-block plan-toggle" onClick={() => setAllDates((v) => !v)} aria-expanded={allDates}>
+          {allDates ? '▲ Terminplan einklappen' : `▼ Alle ${upcoming.length} Termine zeigen`}
+        </button>
+      )}
 
       <div className="actions">
         {confirm ? (

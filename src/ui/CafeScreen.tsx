@@ -13,7 +13,7 @@ import { CityView } from './scene/CityView';
 import { phaseAt } from './scene/daytime';
 import { CoinJar } from './scene/CoinJar';
 import { DeskCalendar } from './scene/DeskCalendar';
-import { Animal } from './scene/Animal';
+import { Animal, headBoxOf } from './scene/Animal';
 import { DecoArt } from './scene/DecoArt';
 import { FIXTURES, itemOf, type Fixture, type Place, type PlacedDeco, type Zone } from '../domain/deco';
 
@@ -395,6 +395,15 @@ export function slotOf(i: number) {
   return SLOTS[Math.max(0, Math.min(i, SLOTS.length - 1))];
 }
 
+/** Neon-Bar: der vorderste Kunde steht direkt hinter der Scheibe – gross, Kopf oben im Fenster, Beine abgeschnitten */
+const AT_WINDOW = 330;
+function frontAtWindow(customerId: string) {
+  const [, headY] = headBoxOf(customerId);
+  const scale = AT_WINDOW / 150;
+  // Oberkante des Kopfes ~44px unter der Fensteroberkante
+  return { left: '38%', height: AT_WINDOW, bottom: `calc(100% - ${Math.round(AT_WINDOW + 44 - (headY - 2) * scale)}px)`, zIndex: 12 };
+}
+
 function Crowd({ queue, now, hideFront, selected, onSelect }: {
   queue: Task[];
   now: number;
@@ -410,11 +419,12 @@ function Crowd({ queue, now, hideFront, selected, onSelect }: {
         const c = customerOf(t.customerId);
         const m = mood(t, now);
         const slot = slotOf(i);
+        const atWindow = i === 0 && theme.scene === 'cyber';
         return (
           <button
             key={t.id}
             className={`figure mood-${m}${i === 0 ? ' is-front' : ''}${selected === t.id ? ' is-selected' : ''}`}
-            style={{ left: `${slot.x}%`, bottom: `${slot.y}%`, height: slot.size, zIndex: 10 - i }}
+            style={atWindow ? frontAtWindow(t.customerId) : { left: `${slot.x}%`, bottom: `${slot.y}%`, height: slot.size, zIndex: 10 - i }}
             onClick={() => onSelect(t.id)}
             aria-label={`${c.name}: ${t.title}`}
           >
