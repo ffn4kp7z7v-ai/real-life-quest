@@ -208,6 +208,202 @@ const ART: Record<string, { view: string; draw: () => ReactNode }> = {
       </g>
     ),
   },
+  farnampel: {
+    view: '0 0 60 100',
+    draw: () => (
+      <g>
+        <path d="M30 0 V 18 M30 18 L 16 46 M30 18 L 44 46" stroke="#b08a55" strokeWidth="1.3" />
+        {[-70, -40, -12, 14, 42, 72].map((r, i) => (
+          <path key={r} d={`M30 46 q ${r * 0.25} -10 ${r * 0.42} ${10 + (i % 2) * 8}`} stroke="#3f8f3a" strokeWidth="3.2" fill="none" strokeLinecap="round" />
+        ))}
+        {[-24, -14, -4, 6, 16, 26].map((dx) => (
+          <path key={dx} d={`M${30 + dx} 50 q ${dx * 0.15} 18 ${dx * 0.4} 34`} stroke="#4fa646" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeDasharray="3 1.6" />
+        ))}
+        <path d="M14 44 h 32 q -2 16 -16 16 q -14 0 -16 -16 Z" fill="#7a4e2a" />
+        <path d="M16 47 q 14 4 28 0" stroke="#5e3a1d" strokeWidth="1.2" fill="none" />
+      </g>
+    ),
+  },
+  philodendron: {
+    view: '0 0 60 100',
+    draw: () => (
+      <g>
+        <path d="M30 0 V 14" stroke="#b08a55" strokeWidth="1.3" />
+        <path d="M18 14 h 24 l -3 12 h -18 Z" fill="#d8c3a0" />
+        <path d="M22 26 C 14 44 22 60 14 84 M38 26 C 46 46 38 66 46 92 M30 26 C 30 50 26 70 30 98" stroke="#2f6b2a" strokeWidth="1.4" fill="none" />
+        {[[16, 40, -30], [20, 60, 20], [13, 80, -20], [44, 42, 30], [40, 64, -20], [46, 86, 30], [29, 52, 0], [28, 76, 10], [30, 96, -10]].map(([x, y, r]) => (
+          <path key={`${x}-${y}`} d="M0 0 C -6 -2 -7 -9 0 -12 C 7 -9 6 -2 0 0 Z" fill="#3c9a45" transform={`translate(${x} ${y + 6}) rotate(${r})`} />
+        ))}
+      </g>
+    ),
+  },
+  tillandsie: {
+    view: '0 0 60 100',
+    draw: () => (
+      <g>
+        <path d="M30 0 V 34" stroke="#b08a55" strokeWidth="1.3" />
+        <circle cx="30" cy="54" r="18" fill="#dff1f2" opacity="0.55" stroke="#9fc7c9" strokeWidth="1.4" />
+        <ellipse cx="30" cy="68" rx="12" ry="3" fill="#c7a77a" />
+        {[-50, -30, -12, 8, 26, 46].map((r) => (
+          <path key={r} d="M0 0 q 2 -10 0 -18" stroke="#9cc5a0" strokeWidth="2.4" fill="none" strokeLinecap="round" transform={`translate(30 66) rotate(${r})`} />
+        ))}
+        <path d="M22 44 q 4 -4 8 -2" stroke="#fff" strokeWidth="2" fill="none" opacity="0.7" strokeLinecap="round" />
+      </g>
+    ),
+  },
+  maske: {
+    view: '0 0 60 100',
+    draw: () => (
+      <g>
+        <path d="M30 8 L 30 16" stroke="#6b4a2a" strokeWidth="1.5" />
+        <path d="M14 20 q 16 -8 32 0 q 4 34 -6 56 q -10 12 -20 0 q -10 -22 -6 -56 Z" fill="#8a5a33" />
+        <path d="M18 24 q 12 -6 24 0" stroke="#e8c06a" strokeWidth="2.4" fill="none" />
+        <ellipse cx="23" cy="40" rx="5" ry="3" fill="#2a1a10" /><ellipse cx="37" cy="40" rx="5" ry="3" fill="#2a1a10" />
+        <path d="M30 42 v 14" stroke="#5a3a1f" strokeWidth="2.4" />
+        <path d="M23 64 h 14" stroke="#2a1a10" strokeWidth="3" strokeLinecap="round" />
+        <path d="M18 50 l 4 4 M42 50 l -4 4" stroke="#d65a3a" strokeWidth="2" />
+        <path d="M14 20 l -4 -6 M46 20 l 4 -6 M30 12 v -6" stroke="#d65a3a" strokeWidth="2.4" strokeLinecap="round" />
+      </g>
+    ),
+  },
+  ukulele: {
+    view: '0 0 60 100',
+    draw: () => (
+      <g>
+        <path d="M30 2 v 6" stroke="#6b4a2a" strokeWidth="1.5" />
+        <rect x="25" y="8" width="10" height="12" rx="2" fill="#5a3a1f" />
+        <rect x="27" y="20" width="6" height="34" fill="#7a4e2a" />
+        <path d="M30 50 c -14 0 -16 12 -10 18 c -8 6 -6 26 10 26 c 16 0 18 -20 10 -26 c 6 -6 4 -18 -10 -18 Z" fill="#d49a52" />
+        <circle cx="30" cy="70" r="5" fill="#3a2414" />
+        <rect x="23" y="84" width="14" height="3" rx="1" fill="#5a3a1f" />
+        <path d="M28 20 V 84 M30 20 V 84 M32 20 V 84" stroke="#f3e6c8" strokeWidth="0.5" />
+        <Flower5 x={40} y={88} r={7} petal="#ff8fb1" center="#ffd24a" />
+      </g>
+    ),
+  },
+  bromelie: {
+    view: '0 0 60 70',
+    draw: () => (
+      <g>
+        {[-60, -35, -12, 12, 35, 60].map((r) => (
+          <path key={r} d="M0 0 C -4 -10 -2 -22 0 -26 C 2 -22 4 -10 0 0 Z" fill="#3c8a3f" transform={`translate(30 46) rotate(${r})`} />
+        ))}
+        <path d="M30 44 C 22 30 26 16 30 12 C 34 16 38 30 30 44 Z" fill="#e5384a" />
+        <path d="M30 40 C 26 30 28 22 30 18" stroke="#ffb3a0" strokeWidth="1.4" fill="none" />
+        <Pot c="#c98b4a" rim="#dba062" />
+      </g>
+    ),
+  },
+  gluecksbambus: {
+    view: '0 0 60 70',
+    draw: () => (
+      <g>
+        {[[24, 14], [30, 8], [36, 18]].map(([x, top]) => (
+          <g key={x}>
+            <rect x={x - 2} y={top} width="4" height={60 - top} rx="1.5" fill="#7cb342" />
+            {[top + 12, top + 26].filter((y) => y < 56).map((y) => <rect key={y} x={x - 2.4} y={y} width="4.8" height="1.6" fill="#558b2f" />)}
+            <Leaf x={x} y={top + 2} rot={-60} s={0.55} c="#4caf50" />
+            <Leaf x={x} y={top + 2} rot={-120} s={0.5} c="#4caf50" />
+          </g>
+        ))}
+        <rect x="17" y="40" width="26" height="28" rx="4" fill="#bfe8ef" opacity="0.6" stroke="#8cc4cc" strokeWidth="1.2" />
+        <rect x="18" y="52" width="24" height="15" rx="3" fill="#7fc6d6" opacity="0.6" />
+        <circle cx="24" cy="62" r="2.4" fill="#e8dcc0" /><circle cx="31" cy="64" r="2.6" fill="#cfc3a8" /><circle cx="37" cy="62" r="2.2" fill="#e8dcc0" />
+      </g>
+    ),
+  },
+  sukkulenten: {
+    view: '0 0 60 70',
+    draw: () => (
+      <g>
+        {[[18, 50, '#7fb59a'], [30, 46, '#9cc7a4'], [42, 50, '#b7a5c9']].map(([x, y, c]) => (
+          <g key={String(x)} transform={`translate(${x} ${y})`}>
+            {[0, 60, 120, 180, 240, 300].map((r) => (
+              <ellipse key={r} cx="0" cy="-5" rx="3.2" ry="6" fill={String(c)} transform={`rotate(${r})`} />
+            ))}
+            <circle r="2.6" fill="#d8ead2" />
+          </g>
+        ))}
+        <path d="M8 54 h 44 q -2 14 -22 14 q -20 0 -22 -14 Z" fill="#b5653d" />
+        <path d="M8 54 h 44" stroke="#c97a4f" strokeWidth="3" strokeLinecap="round" />
+      </g>
+    ),
+  },
+  kokosnuss: {
+    view: '0 0 60 70',
+    draw: () => (
+      <g>
+        <path d="M34 34 L 46 8" stroke="#ff7a8a" strokeWidth="2.6" strokeLinecap="round" />
+        <path d="M46 8 l 4 -2" stroke="#ff7a8a" strokeWidth="2.6" strokeLinecap="round" />
+        <ellipse cx="30" cy="50" rx="18" ry="17" fill="#6b4226" />
+        <ellipse cx="30" cy="36" rx="14" ry="4" fill="#f6efe0" />
+        <path d="M16 46 q 3 -3 6 0 M36 58 q 3 -3 6 0 M20 60 q 3 -3 6 0" stroke="#4e2e18" strokeWidth="1.2" fill="none" />
+        <path d="M22 34 q -8 -10 0 -16 q 4 8 4 16 Z" fill="#4caf50" />
+        <Flower5 x={40} y={34} r={8} petal="#ffd166" center="#e85d3f" />
+      </g>
+    ),
+  },
+  tiki: {
+    view: '0 0 60 70',
+    draw: () => (
+      <g>
+        <rect x="18" y="8" width="24" height="58" rx="5" fill="#8a5a33" />
+        <path d="M18 8 h 24 v 6 h -24 Z" fill="#3c8a3f" />
+        <path d="M16 6 l 4 6 l 4 -6 l 4 6 l 4 -6 l 4 6 l 4 -6 l 4 6" stroke="#3c8a3f" strokeWidth="2.4" fill="none" />
+        <rect x="21" y="20" width="7" height="5" rx="1" fill="#f3e6c8" /><rect x="32" y="20" width="7" height="5" rx="1" fill="#f3e6c8" />
+        <rect x="23" y="21" width="3" height="3" fill="#2a1a10" /><rect x="34" y="21" width="3" height="3" fill="#2a1a10" />
+        <path d="M30 26 v 10" stroke="#5a3a1f" strokeWidth="3" />
+        <rect x="22" y="40" width="16" height="7" rx="2" fill="#2a1a10" />
+        <path d="M24 41 v 5 M28 41 v 5 M32 41 v 5 M36 41 v 5" stroke="#f3e6c8" strokeWidth="1.2" />
+        <path d="M18 54 h 24 M18 60 h 24" stroke="#5a3a1f" strokeWidth="1.6" />
+      </g>
+    ),
+  },
+  bananenstaude: {
+    view: '0 0 100 160',
+    draw: () => (
+      <g>
+        <path d="M50 132 C 48 100 52 70 50 50" stroke="#6f8f3a" strokeWidth="7" fill="none" />
+        {[[-1, 40, -50], [1, 46, -10], [-1, 70, 30], [1, 74, -40], [-1, 98, 10]].map(([side, y, r], i) => (
+          <g key={i} transform={`translate(50 ${y}) scale(${side} 1) rotate(${r})`}>
+            <path d="M0 0 C 14 -18 40 -20 52 -8 C 40 2 16 6 0 0 Z" fill={i % 2 ? '#4f9a3a' : '#5fae44'} />
+            <path d="M2 -1 C 18 -10 36 -12 50 -8" stroke="#3e7a2c" strokeWidth="1.2" fill="none" />
+            <path d="M18 -6 l 3 6 M30 -9 l 3 7 M42 -9 l 2 6" stroke="#eaf5d8" strokeWidth="0.8" opacity="0.6" />
+          </g>
+        ))}
+        <path d="M50 52 q 10 4 12 16" stroke="#6f8f3a" strokeWidth="3" fill="none" />
+        {[0, 1, 2].map((i) => <path key={i} d={`M${60 + i * 3} ${66 + i * 5} q 6 2 8 -4`} stroke="#f2cf3a" strokeWidth="4" fill="none" strokeLinecap="round" />)}
+        <path d="M28 128 h 44 l -5 30 h -34 Z" fill="#b5653d" />
+        <rect x="25" y="124" width="50" height="8" rx="2" fill="#c97a4f" />
+      </g>
+    ),
+  },
+  strelitzie: {
+    view: '0 0 100 160',
+    draw: () => (
+      <g>
+        {[[-1, -14], [1, -8], [-1, 12], [1, 18]].map(([side, r], i) => (
+          <g key={i} transform={`translate(50 126) scale(${side} 1) rotate(${r})`}>
+            <path d={`M0 0 L 4 ${-70 + i * 10}`} stroke="#4f7f3a" strokeWidth="2.6" />
+            <ellipse cx="6" cy={-82 + i * 10} rx="9" ry="22" fill="#3f8a4a" transform={`rotate(12 6 ${-82 + i * 10})`} />
+            <path d={`M4 ${-64 + i * 10} L 8 ${-100 + i * 10}`} stroke="#2f6b35" strokeWidth="1" />
+          </g>
+        ))}
+        {[[38, 40, -1], [62, 52, 1]].map(([x, y, side], i) => (
+          <g key={i} transform={`translate(${x} ${y}) scale(${side} 1)`}>
+            <path d="M0 86 L 0 0" stroke="#5f8f3a" strokeWidth="2.4" />
+            <path d="M0 0 l 22 -2 l -20 8 Z" fill="#3f6fa0" />
+            <path d="M2 0 l 6 -16 l 4 12 Z" fill="#ff8a1a" />
+            <path d="M6 0 l 10 -14 l 2 12 Z" fill="#ffb02e" />
+            <path d="M10 -1 l 12 -10 l -2 10 Z" fill="#ff8a1a" />
+          </g>
+        ))}
+        <path d="M28 128 h 44 l -5 30 h -34 Z" fill="#e8e0d0" />
+        <rect x="25" y="124" width="50" height="8" rx="2" fill="#f4eee2" />
+        <path d="M30 140 h 40" stroke="#3f8a4a" strokeWidth="2" />
+      </g>
+    ),
+  },
   laterne: {
     view: '0 0 60 70',
     draw: () => (
@@ -229,7 +425,8 @@ export function DecoArt({ id, className }: { id: string; className?: string }) {
   const a = ART[id] ?? DECO_CYBER[id] ?? DECO_CITY[id];
   if (!a) return null;
   return (
-    <svg className={className} viewBox={a.view} aria-hidden="true">
+    // Haengendes und Bilder haengen oben, alles Stehende steht unten auf seinem Platz
+    <svg className={className} viewBox={a.view} preserveAspectRatio={a.view.endsWith(' 100') ? 'xMidYMin meet' : 'xMidYMax meet'} aria-hidden="true">
       {a.draw()}
     </svg>
   );

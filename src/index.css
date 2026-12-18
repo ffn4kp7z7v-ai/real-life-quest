@@ -1471,17 +1471,11 @@ button {
 .z-decke .i-lichterkette { width: 96px; height: 100px; animation: none; }
 .bulb ellipse, .bulb circle { animation: twinkle 2.2s ease-in-out infinite; animation-delay: inherit; }
 /* Fensterbank */
-.counter-pole .z-bank { position: absolute; bottom: 100%; width: 54px; height: 60px; translate: -50% 0; pointer-events: none; }
-.p-s1 { left: 25%; } .p-s2 { left: 42%; } .p-s3 { left: 58%; } .p-s4 { left: 75%; }
-.z-bank .deco-item { width: 50px; height: 58px; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.3)); }
 .z-bank .coin-jar { width: 50px; height: 54px; }
 .z-bank .jar-note { font-size: 15px; top: 13px; }
 .z-bank > button, .z-decke > *, .z-fenster > * { pointer-events: auto; }
 /* grosse Pflanzen im Fenster */
 .zone-fenster { position: absolute !important; inset: 0; z-index: 4 !important; pointer-events: none; }
-.z-fenster { position: absolute; bottom: -14px; width: 42%; height: 64%; pointer-events: none; }
-.p-f1 { left: -10px; } .p-f2 { right: -10px; }
-.z-fenster .deco-item { height: 100%; width: auto; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.3)); }
 .p-f2 .deco-item { scale: -1 1; }
 /* Tisch: vier Plaetze nebeneinander */
 .table-items { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; min-height: 86px; }
@@ -1516,9 +1510,7 @@ button {
 .editing .place { pointer-events: auto !important; cursor: pointer; border-radius: 10px; outline: 2px dashed rgba(255, 244, 214, 0.55); outline-offset: -2px; }
 .editing .place.empty { background: rgba(255, 244, 214, 0.12); }
 .editing .z-decke.empty { height: 50px; }
-.editing .z-bank.empty { height: 44px; }
 .editing .z-tisch.empty, .editing .z-wand.empty { min-height: 60px; }
-.editing .z-fenster.empty { height: 36%; bottom: 66px; }
 .place-plus { position: absolute; inset: 0; display: grid; place-items: center; color: rgba(255, 244, 214, 0.8); font-size: 22px; font-weight: 800; pointer-events: none; }
 .editing .place.can-drop { outline: 3px solid #7be07b; background: rgba(123, 224, 123, 0.28); animation: drop-pulse 1.2s ease-in-out infinite; }
 .editing .place.is-picked, .editing .side-rail.is-picked { outline: 3px solid var(--c-accent); outline-offset: 0; background: rgba(245, 166, 35, 0.3); border-radius: 12px; }
@@ -2057,3 +2049,32 @@ a.btn { display: flex; align-items: center; justify-content: center; text-decora
   text-align: left;
 }
 .field input[type='date']::-webkit-date-and-time-value { text-align: left; }
+
+/* ---------- Fensterbank: steht direkt auf dem Brett unter dem Fenster ---------- */
+.window-body { position: relative; }
+.sill-row {
+  position: absolute;
+  left: 64px;
+  right: 64px;
+  bottom: -8px; /* Unterkante = Oberkante der Fensterbank */
+  height: 0;
+  z-index: 7;
+  pointer-events: none;
+}
+.sill-row .place { position: absolute; bottom: 0; translate: -50% 0; display: flex; align-items: flex-end; justify-content: center; pointer-events: none; }
+.sill-row .place > * { pointer-events: auto; }
+.cafe:not(.editing) .sill-row .place.z-fenster > * { pointer-events: none; }
+/* grosse Pflanzen an den Raendern, der Kunde steht dazwischen */
+.sill-row .z-fenster { width: 96px; height: 154px; }
+.sill-row .p-f1 { left: 13%; }
+.sill-row .p-f2 { left: 87%; }
+.sill-row .z-fenster .deco-item { height: 100%; width: 100%; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.3)); }
+.sill-row .p-f2 .deco-item { scale: -1 1; }
+/* in der Mitte nur kleine Pflanzen, damit man den Kunden immer sieht */
+.sill-row .z-bank { width: 42px; height: 48px; }
+.sill-row .p-s1 { left: 31%; }
+.sill-row .p-s2 { left: 50%; }
+.sill-row .p-s3 { left: 69%; }
+.sill-row .z-bank .deco-item { width: 42px; height: 48px; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.3)); }
+.editing .sill-row .z-fenster.empty { height: 90px; }
+.editing .sill-row .z-bank.empty { height: 40px; }

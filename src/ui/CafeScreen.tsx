@@ -296,10 +296,6 @@ export function CafeScreen(props: Props) {
           {wall('l')}
           <div className={`window-inner phase-${phase}`}>
             <WindowView phase={phase} />
-            <div className="zone-fenster">
-              {place('f1')}
-              {place('f2')}
-            </div>
             {effect && (
               <div key={effect.key} className={`leaving leaving-${effect.kind}`} aria-live="polite">
                 <div className="leaving-emoji"><Animal id={effect.customerId} /></div>
@@ -347,10 +343,12 @@ export function CafeScreen(props: Props) {
             )}
           </div>
           {wall('r')}
+          {/* Fensterbank: grosse Pflanzen links und rechts, in der Mitte (vor dem Kunden) nur kleine */}
+          <div className="sill-row">
+            {['f1', 's1', 's2', 's3', 'f2'].map((id) => place(id))}
+          </div>
         </div>
-        <div className="counter-pole">
-          {['s1', 's2', 's3', 's4'].map((id) => place(id))}
-        </div>
+        <div className="counter-pole" />
         {front && !effect && !editing && (
           <div className="counter">
             <button className="btn btn-serve" onClick={() => onServe(front)}>
@@ -381,14 +379,14 @@ export function WindowView({ phase, scene = theme.scene }: { phase: ReturnType<t
 
 /** Platz in der Schlange: vorne gross, hinten kleiner und weiter weg */
 const SLOTS = [
-  // vorne: ganz zu sehen, steht direkt am Fenster
-  { x: 34, y: 2, size: 178 },
-  // dahinter die Schlange: jeder etwas kleiner und weiter hinten, aber ganz im Fenster
-  { x: 60, y: 7, size: 132 },
-  { x: 73, y: 11, size: 110 },
-  { x: 83, y: 14, size: 92 },
-  { x: 90, y: 17, size: 78 },
-]
+  // vorne: in der Mitte zwischen den grossen Pflanzen, steht direkt am Fenster
+  { x: 50, y: 2, size: 178 },
+  // dahinter die Schlange: abwechselnd links und rechts hinter dem Vorderen, immer kleiner
+  { x: 70, y: 9, size: 128 },
+  { x: 31, y: 13, size: 106 },
+  { x: 62, y: 17, size: 88 },
+  { x: 40, y: 20, size: 74 },
+];
 const MAX_VISIBLE = SLOTS.length;
 
 export function slotOf(i: number) {
@@ -401,7 +399,7 @@ function frontAtWindow(customerId: string) {
   const [, headY] = headBoxOf(customerId);
   const scale = AT_WINDOW / 150;
   // Oberkante des Kopfes ~44px unter der Fensteroberkante
-  return { left: '38%', height: AT_WINDOW, bottom: `calc(100% - ${Math.round(AT_WINDOW + 44 - (headY - 2) * scale)}px)`, zIndex: 12 };
+  return { left: '50%', height: AT_WINDOW, bottom: `calc(100% - ${Math.round(AT_WINDOW + 44 - (headY - 2) * scale)}px)`, zIndex: 12 };
 }
 
 function Crowd({ queue, now, hideFront, selected, onSelect }: {

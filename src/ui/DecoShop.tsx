@@ -14,7 +14,7 @@ interface Props {
   onArrange: () => void;
 }
 
-const KINDS: DecoKind[] = ['haengend', 'wandbild', 'topf', 'fenster'];
+const KINDS: DecoKind[] = ['haengend', 'wandbild', 'topf', 'tisch', 'fenster'];
 
 export function DecoShop({ balance, placed, freeFor, onDone, onArrange }: Props) {
   const [busy, setBusy] = useState(false);

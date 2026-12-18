@@ -7,7 +7,7 @@ import type { Scene } from '../theme/types';
 export type Zone = 'decke' | 'wand' | 'bank' | 'fenster' | 'tisch';
 
 /** Art eines Deko-Teils (fuer Shop-Gruppen und Zeichnung) */
-export type DecoKind = 'haengend' | 'wandbild' | 'topf' | 'fenster';
+export type DecoKind = 'haengend' | 'wandbild' | 'topf' | 'tisch' | 'fenster';
 
 export interface DecoItem {
   id: string;
@@ -21,48 +21,87 @@ export interface DecoItem {
 }
 
 const HANG: Zone[] = ['decke', 'wand'];
-const STAND: Zone[] = ['bank', 'tisch'];
+/** kleine Pflanzen: Fensterbank (vor dem Kunden) oder Tisch */
+const SMALL: Zone[] = ['bank', 'tisch'];
+/** alles Hoehere (Lampen, Figuren) nur auf den Tisch, damit der Kunde sichtbar bleibt */
+const TABLE: Zone[] = ['tisch'];
+const BIG: Zone[] = ['fenster'];
 
 type Raw = Omit<DecoItem, 'scenes'>;
 const J: Raw[] = [
   { id: 'hibiskus', name: 'Hibiskus-Blüte zum Aufhängen', kind: 'haengend', price: 20, zones: HANG },
   { id: 'frangipani', name: 'Frangipani-Blüten zum Aufhängen', kind: 'haengend', price: 20, zones: HANG },
   { id: 'orchidee', name: 'Orchideen-Ranke zum Aufhängen', kind: 'haengend', price: 20, zones: HANG },
+  { id: 'farnampel', name: 'Farn in der Kokos-Ampel', kind: 'haengend', price: 25, zones: HANG },
+  { id: 'philodendron', name: 'Philodendron-Ranke', kind: 'haengend', price: 25, zones: HANG },
+  { id: 'tillandsie', name: 'Luftpflanzen-Kugel', kind: 'haengend', price: 20, zones: HANG },
   { id: 'windspiel', name: 'Muschel-Windspiel', kind: 'haengend', price: 25, zones: HANG },
   { id: 'lichterkette', name: 'Lichterkette', kind: 'haengend', price: 25, zones: ['decke'] },
   { id: 'bild', name: 'Bild: Sonnenuntergang', kind: 'wandbild', price: 40, zones: ['wand'] },
   { id: 'surfbrett', name: 'Kleines Surfbrett', kind: 'wandbild', price: 60, zones: ['wand'] },
-  { id: 'topfblume', name: 'Kleine Blume im Topf', kind: 'topf', price: 30, zones: STAND },
-  { id: 'kaktus', name: 'Kleiner Kaktus im Topf', kind: 'topf', price: 30, zones: STAND },
-  { id: 'laterne', name: 'Laterne mit Kerze', kind: 'topf', price: 30, zones: STAND },
-  { id: 'monstera', name: 'Große Monstera fürs Fenster', kind: 'fenster', price: 50, zones: ['fenster'] },
-  { id: 'palme', name: 'Große Zimmerpalme fürs Fenster', kind: 'fenster', price: 50, zones: ['fenster'] },
+  { id: 'maske', name: 'Geschnitzte Holzmaske', kind: 'wandbild', price: 40, zones: ['wand'] },
+  { id: 'ukulele', name: 'Ukulele', kind: 'wandbild', price: 45, zones: ['wand'] },
+  { id: 'topfblume', name: 'Kleine Blume im Topf', kind: 'topf', price: 30, zones: SMALL },
+  { id: 'kaktus', name: 'Kleiner Kaktus im Topf', kind: 'topf', price: 30, zones: SMALL },
+  { id: 'bromelie', name: 'Bromelie', kind: 'topf', price: 30, zones: SMALL },
+  { id: 'gluecksbambus', name: 'Glücksbambus im Glas', kind: 'topf', price: 25, zones: SMALL },
+  { id: 'sukkulenten', name: 'Sukkulenten-Schale', kind: 'topf', price: 25, zones: SMALL },
+  { id: 'laterne', name: 'Laterne mit Kerze', kind: 'tisch', price: 30, zones: TABLE },
+  { id: 'kokosnuss', name: 'Kokosnuss mit Strohhalm', kind: 'tisch', price: 20, zones: TABLE },
+  { id: 'tiki', name: 'Tiki-Figur', kind: 'tisch', price: 35, zones: TABLE },
+  { id: 'monstera', name: 'Große Monstera', kind: 'fenster', price: 50, zones: BIG },
+  { id: 'palme', name: 'Große Zimmerpalme', kind: 'fenster', price: 50, zones: BIG },
+  { id: 'bananenstaude', name: 'Bananenstaude', kind: 'fenster', price: 55, zones: BIG },
+  { id: 'strelitzie', name: 'Paradiesvogelblume', kind: 'fenster', price: 55, zones: BIG },
 ];
 const CY: Raw[] = [
   { id: 'neonroehre', name: 'Neon-Röhre', kind: 'haengend', price: 25, zones: HANG },
   { id: 'kabel', name: 'LED-Kabelgewirr', kind: 'haengend', price: 20, zones: HANG },
+  { id: 'ledampel', name: 'LED-Blumenampel', kind: 'haengend', price: 25, zones: HANG },
+  { id: 'leuchtranke', name: 'Leuchtranke', kind: 'haengend', price: 25, zones: HANG },
+  { id: 'holoqualle', name: 'Hologramm-Qualle', kind: 'haengend', price: 30, zones: HANG },
   { id: 'neonherz', name: 'Neon-Herz', kind: 'wandbild', price: 30, zones: ['wand'] },
   { id: 'offen', name: 'Neon-Schild „OFFEN“', kind: 'wandbild', price: 40, zones: ['wand'] },
   { id: 'monitor', name: 'Wand-Monitor mit Code', kind: 'wandbild', price: 60, zones: ['wand'] },
-  { id: 'holopflanze', name: 'Hologramm-Pflanze', kind: 'topf', price: 30, zones: STAND },
-  { id: 'lavalampe', name: 'Neon-Lavalampe', kind: 'topf', price: 30, zones: STAND },
-  { id: 'winkekatze', name: 'Winke-Robokatze', kind: 'topf', price: 35, zones: STAND },
-  { id: 'holobaum', name: 'Großer Hologramm-Baum', kind: 'fenster', price: 50, zones: ['fenster'] },
-  { id: 'neonpalme', name: 'Neon-Palme', kind: 'fenster', price: 50, zones: ['fenster'] },
+  { id: 'neonkatze', name: 'Neon-Katze', kind: 'wandbild', price: 40, zones: ['wand'] },
+  { id: 'graffiti', name: 'Graffiti-Panel', kind: 'wandbild', price: 45, zones: ['wand'] },
+  { id: 'holopflanze', name: 'Hologramm-Pflanze', kind: 'topf', price: 30, zones: SMALL },
+  { id: 'pixelkaktus', name: 'Pixel-Kaktus', kind: 'topf', price: 25, zones: SMALL },
+  { id: 'leuchtpilze', name: 'Leuchtpilze im Glas', kind: 'topf', price: 30, zones: SMALL },
+  { id: 'ledbonsai', name: 'LED-Bonsai', kind: 'topf', price: 35, zones: SMALL },
+  { id: 'lavalampe', name: 'Neon-Lavalampe', kind: 'tisch', price: 30, zones: TABLE },
+  { id: 'winkekatze', name: 'Winke-Robokatze', kind: 'tisch', price: 35, zones: TABLE },
+  { id: 'arcade', name: 'Mini-Arcade', kind: 'tisch', price: 40, zones: TABLE },
+  { id: 'holobaum', name: 'Großer Hologramm-Baum', kind: 'fenster', price: 50, zones: BIG },
+  { id: 'neonpalme', name: 'Neon-Palme', kind: 'fenster', price: 50, zones: BIG },
+  { id: 'neonbambus', name: 'Neon-Bambus', kind: 'fenster', price: 55, zones: BIG },
 ];
 const CI: Raw[] = [
   { id: 'blumenampel', name: 'Blumenampel', kind: 'haengend', price: 20, zones: HANG },
   { id: 'efeu', name: 'Efeu-Ranke', kind: 'haengend', price: 20, zones: HANG },
+  { id: 'gruenlilie', name: 'Grünlilie in der Ampel', kind: 'haengend', price: 25, zones: HANG },
+  { id: 'makramee', name: 'Makramee-Ampel mit Farn', kind: 'haengend', price: 25, zones: HANG },
+  { id: 'erbsenranke', name: 'Erbsenranke', kind: 'haengend', price: 25, zones: HANG },
   { id: 'gluehbirne', name: 'Industrie-Lampe', kind: 'haengend', price: 25, zones: ['decke'] },
   { id: 'gemaelde_skyline', name: 'Gemälde: Skyline im Abendrot', kind: 'wandbild', price: 40, zones: ['wand'] },
   { id: 'gemaelde_blumen', name: 'Gemälde: Blumenstillleben', kind: 'wandbild', price: 40, zones: ['wand'] },
   { id: 'gemaelde_abstrakt', name: 'Gemälde: Abstrakte Formen', kind: 'wandbild', price: 45, zones: ['wand'] },
   { id: 'wanduhr', name: 'Bahnhofsuhr', kind: 'wandbild', price: 35, zones: ['wand'] },
-  { id: 'geranie', name: 'Geranien im Kasten', kind: 'topf', price: 30, zones: STAND },
-  { id: 'kraeuter', name: 'Kräutertopf', kind: 'topf', price: 25, zones: STAND },
-  { id: 'tischlampe', name: 'Tischlampe', kind: 'topf', price: 35, zones: STAND },
-  { id: 'ficus', name: 'Großer Ficus', kind: 'fenster', price: 50, zones: ['fenster'] },
-  { id: 'stehlampe', name: 'Stehlampe', kind: 'fenster', price: 50, zones: ['fenster'] },
+  { id: 'skateboard', name: 'Skateboard', kind: 'wandbild', price: 50, zones: ['wand'] },
+  { id: 'eistuete', name: 'Leuchtreklame: Eistüte', kind: 'wandbild', price: 45, zones: ['wand'] },
+  { id: 'ubahnplan', name: 'U-Bahn-Plan', kind: 'wandbild', price: 35, zones: ['wand'] },
+  { id: 'geranie', name: 'Geranien im Kasten', kind: 'topf', price: 30, zones: SMALL },
+  { id: 'kraeuter', name: 'Kräutertopf', kind: 'topf', price: 25, zones: SMALL },
+  { id: 'tulpen', name: 'Tulpen im Glas', kind: 'topf', price: 25, zones: SMALL },
+  { id: 'tassenkaktus', name: 'Kaktus in der Kaffeetasse', kind: 'topf', price: 20, zones: SMALL },
+  { id: 'zitronenbaum', name: 'Zitronenbäumchen', kind: 'topf', price: 35, zones: SMALL },
+  { id: 'tischlampe', name: 'Tischlampe', kind: 'tisch', price: 35, zones: TABLE },
+  { id: 'radio', name: 'Altes Radio', kind: 'tisch', price: 40, zones: TABLE },
+  { id: 'espresso', name: 'Espressokanne', kind: 'tisch', price: 25, zones: TABLE },
+  { id: 'ficus', name: 'Großer Ficus', kind: 'fenster', price: 50, zones: BIG },
+  { id: 'stehlampe', name: 'Stehlampe', kind: 'fenster', price: 50, zones: BIG },
+  { id: 'olivenbaum', name: 'Olivenbaum', kind: 'fenster', price: 55, zones: BIG },
+  { id: 'bogenhanf', name: 'Bogenhanf', kind: 'fenster', price: 45, zones: BIG },
 ];
 
 export const DECO_ITEMS: DecoItem[] = [
@@ -71,18 +110,24 @@ export const DECO_ITEMS: DecoItem[] = [
   ...CI.map((i) => ({ ...i, scenes: ['city'] as Scene[] })),
 ];
 
+/** Jeder Laden hat seine eigene Einrichtung: nur Deko, die zu diesem Laden gehoert */
+export function decoOfScene<T extends { itemId: string }>(deco: T[], scene: Scene): T[] {
+  return deco.filter((d) => itemOf(d.itemId)?.scenes.includes(scene));
+}
+
 export const KIND_LABEL: Record<DecoKind, string> = {
   haengend: 'Zum Aufhängen (Decke oder Wand)',
   wandbild: 'Für die Wand',
-  topf: 'Zum Hinstellen (Fensterbank oder Tisch)',
-  fenster: 'Groß, für die Fensterecke',
+  topf: 'Kleine Pflanzen (Fensterbank oder Tisch)',
+  tisch: 'Für den Tisch',
+  fenster: 'Groß, links oder rechts auf die Fensterbank',
 };
 
 /** Feste Teile, die man nur umstellen (nicht kaufen) kann */
 export type Fixture = 'kalender' | 'glas' | 'zettel';
 export const FIXTURES: Record<Fixture, { name: string; zones: Zone[]; home: string }> = {
   kalender: { name: 'Kalender', zones: ['tisch', 'wand'], home: 't1' },
-  glas: { name: 'Münzglas', zones: ['tisch', 'bank'], home: 't2' },
+  glas: { name: 'Münzglas', zones: ['tisch'], home: 't2' },
   zettel: { name: 'Zettel', zones: ['tisch', 'wand'], home: 't4' },
 };
 export const FIXTURE_IDS = Object.keys(FIXTURES) as Fixture[];
@@ -102,7 +147,7 @@ export function placesFor(buttonSide: 'left' | 'right'): Place[] {
     ...['c1', 'c2', 'c3', 'c4'].map((id) => ({ id, zone: 'decke' as Zone })),
     ...wall('l'),
     ...wall('r'),
-    ...['s1', 's2', 's3', 's4'].map((id) => ({ id, zone: 'bank' as Zone })),
+    ...['s1', 's2', 's3'].map((id) => ({ id, zone: 'bank' as Zone })),
     ...['f1', 'f2'].map((id) => ({ id, zone: 'fenster' as Zone })),
     ...['t1', 't2', 't3', 't4'].map((id) => ({ id, zone: 'tisch' as Zone })),
   ];

@@ -143,6 +143,171 @@ export const DECO_CYBER: Record<string, { view: string; draw: () => ReactNode }>
       </g>
     ),
   },
+  ledampel: {
+    view: '0 0 60 100',
+    draw: () => (
+      <g>
+        <path d="M30 0 V 20 M30 20 L 16 44 M30 20 L 44 44" stroke="#5a5570" strokeWidth="1.2" />
+        {[[14, -1], [22, -1], [38, 1], [46, 1]].map(([x, d], i) => (
+          <g key={i}>
+            <path d={`M${x} 52 q ${Number(d) * 5} 16 ${Number(d) * 2} ${30 + (i % 2) * 10}`} stroke="#2f8a5a" strokeWidth="1.4" fill="none" />
+            {[0, 1, 2, 3].map((k) => <circle key={k} cx={Number(x) + Number(d) * (k % 2 ? 3 : 1)} cy={58 + k * 8 + (i % 2) * 2} r="2.2" fill={k % 2 ? C : '#3dff9a'} className="neon-tube" />)}
+          </g>
+        ))}
+        <path d="M14 44 h 32 l -3 12 h -26 Z" fill="#2b2838" />
+        <path d="M14 44 h 32" stroke={P} strokeWidth="1.8" className="neon-tube" />
+        {[-40, -14, 12, 38].map((r) => <path key={r} d="M0 0 q 2 -8 0 -14" stroke="#3dff9a" strokeWidth="2.4" fill="none" strokeLinecap="round" transform={`translate(30 44) rotate(${r})`} />)}
+      </g>
+    ),
+  },
+  leuchtranke: {
+    view: '0 0 60 100',
+    draw: () => (
+      <g>
+        <path d="M30 0 V 10" stroke="#5a5570" strokeWidth="1.2" />
+        <rect x="20" y="10" width="20" height="6" rx="2" fill="#2b2838" />
+        {[[22, -1, '#3dff9a'], [30, 1, C], [38, -1, '#3dff9a']].map(([x, d, c], i) => (
+          <g key={i}>
+            <path d={`M${x} 16 C ${Number(x) + Number(d) * 10} 36 ${Number(x) - Number(d) * 8} 60 ${Number(x) + Number(d) * 4} ${80 + i * 6}`} stroke={String(c)} strokeWidth="1.4" fill="none" className="neon-tube" />
+            {[24, 38, 52, 66, 78].map((y, k) => (
+              <path key={y} d="M0 0 C 4 -3 9 -2 10 1 C 6 3 2 3 0 0 Z" fill={String(c)} fillOpacity="0.35" stroke={String(c)} strokeWidth="0.8" transform={`translate(${Number(x) + (k % 2 ? 2 : -2) * Number(d)} ${y + i * 2}) rotate(${k % 2 ? 30 : 150})`} />
+            ))}
+          </g>
+        ))}
+      </g>
+    ),
+  },
+  holoqualle: {
+    view: '0 0 60 100',
+    draw: () => (
+      <g>
+        <path d="M30 0 V 18" stroke="#5a5570" strokeWidth="1.2" />
+        <g className="hover">
+          <ellipse cx="30" cy="40" rx="24" ry="22" fill={C} opacity="0.08" />
+          <path d="M14 40 q 0 -20 16 -20 q 16 0 16 20 q -4 3 -8 0 q -4 3 -8 0 q -4 3 -8 0 q -4 3 -8 0 Z" fill={C} fillOpacity="0.25" stroke={C} strokeWidth="1.4" className="neon-tube" />
+          <ellipse cx="25" cy="30" rx="4" ry="2.4" fill="#fff" opacity="0.5" />
+          {[18, 24, 30, 36, 42].map((x, i) => (
+            <path key={x} d={`M${x} 42 q ${i % 2 ? 4 : -4} 12 0 22 q ${i % 2 ? -4 : 4} 10 0 ${18 + (i % 3) * 4}`} stroke={i % 2 ? P : C} strokeWidth="1.2" fill="none" className="neon-tube" />
+          ))}
+        </g>
+      </g>
+    ),
+  },
+  neonkatze: {
+    view: '0 0 60 100',
+    draw: () => (
+      <g>
+        <path d="M30 6 V 14" stroke="#555" strokeWidth="1.2" />
+        <rect x="4" y="14" width="52" height="64" rx="4" fill="#15121f" />
+        <g fill="none" strokeWidth="2.2" strokeLinejoin="round" className="neon-tube">
+          <path d="M16 66 q -2 -22 6 -30 l -2 -12 l 7 7 q 3 -1 6 0 l 7 -7 l -2 12 q 8 8 6 30 Z" stroke={P} />
+          <path d="M44 60 q 10 -2 6 -14" stroke={P} />
+          <circle cx="25" cy="40" r="1.8" stroke={Y} />
+          <circle cx="35" cy="40" r="1.8" stroke={Y} />
+          <path d="M28 46 l 2 2 l 2 -2" stroke={C} />
+        </g>
+      </g>
+    ),
+  },
+  graffiti: {
+    view: '0 0 60 100',
+    draw: () => (
+      <g>
+        <rect x="3" y="12" width="54" height="80" rx="2" fill="#3a3f4a" />
+        {[24, 36, 48, 60, 72, 84].map((y) => <path key={y} d={`M3 ${y} H 57`} stroke="#2a2e36" strokeWidth="1" />)}
+        <path d="M8 60 C 10 30 24 24 30 40 C 34 24 52 26 52 56" stroke={P} strokeWidth="7" fill="none" strokeLinecap="round" />
+        <path d="M8 60 C 10 30 24 24 30 40 C 34 24 52 26 52 56" stroke={Y} strokeWidth="2" fill="none" strokeLinecap="round" />
+        <path d="M14 76 l 8 -10 l 6 8 l 8 -12 l 10 14" stroke={C} strokeWidth="3.4" fill="none" strokeLinejoin="round" strokeLinecap="round" />
+        <circle cx="46" cy="26" r="5" fill="#3dff9a" />
+        <path d="M44 31 l -1 6 M48 31 l 0 4" stroke="#3dff9a" strokeWidth="1.4" />
+      </g>
+    ),
+  },
+  pixelkaktus: {
+    view: '0 0 60 70',
+    draw: () => (
+      <g shapeRendering="crispEdges">
+        <rect x="26" y="14" width="8" height="34" fill="#3dff9a" />
+        <rect x="18" y="26" width="6" height="12" fill="#3dff9a" /><rect x="18" y="36" width="8" height="4" fill="#3dff9a" />
+        <rect x="36" y="20" width="6" height="10" fill="#3dff9a" /><rect x="34" y="28" width="8" height="4" fill="#3dff9a" />
+        <rect x="28" y="16" width="2" height="30" fill="#b6ffd8" />
+        <rect x="28" y="10" width="4" height="4" fill={P} />
+        <rect x="16" y="46" width="28" height="20" fill="#2b2838" />
+        <rect x="16" y="46" width="28" height="3" fill={C} />
+        <rect x="20" y="54" width="4" height="4" fill={C} opacity="0.6" /><rect x="28" y="54" width="4" height="4" fill={P} opacity="0.6" />
+      </g>
+    ),
+  },
+  leuchtpilze: {
+    view: '0 0 60 70',
+    draw: () => (
+      <g>
+        <ellipse cx="30" cy="44" rx="20" ry="22" fill={C} opacity="0.1" />
+        <path d="M16 30 q 0 -12 14 -12 q 14 0 14 12 v 30 q 0 6 -14 6 q -14 0 -14 -6 Z" fill="#cfe9ff" opacity="0.18" stroke="#9cc3e0" strokeWidth="1.2" />
+        <rect x="20" y="12" width="20" height="6" rx="2" fill="#3a3548" />
+        {[[22, 54, 7, C], [32, 48, 9, P], [40, 56, 5, '#3dff9a']].map(([x, y, r, c], i) => (
+          <g key={i}>
+            <rect x={Number(x) - 1.4} y={y} width="2.8" height={64 - Number(y)} fill="#e8e0f0" />
+            <path d={`M${Number(x) - Number(r)} ${y} q ${r} ${-Number(r) * 1.4} ${Number(r) * 2} 0 Z`} fill={String(c)} className="neon-tube" />
+          </g>
+        ))}
+        <ellipse cx="30" cy="64" rx="13" ry="2.4" fill="#2a2440" />
+      </g>
+    ),
+  },
+  ledbonsai: {
+    view: '0 0 60 70',
+    draw: () => (
+      <g>
+        <path d="M30 50 C 26 42 34 38 28 30 M29 38 C 36 34 40 30 42 24 M28 32 C 22 28 18 26 16 22" stroke="#6a5a7a" strokeWidth="3" fill="none" strokeLinecap="round" />
+        {[[16, 20, 8], [42, 22, 9], [28, 22, 10]].map(([x, y, r], i) => (
+          <g key={i}>
+            <ellipse cx={x} cy={y} rx={Number(r) + 2} ry={Number(r) * 0.6} fill={P} opacity="0.35" />
+            {[-6, -2, 2, 6].map((dx) => <circle key={dx} cx={Number(x) + dx} cy={Number(y) + (dx % 4 ? -1 : 1)} r="1.4" fill="#ffd0f0" className="neon-tube" />)}
+          </g>
+        ))}
+        <rect x="12" y="50" width="36" height="10" rx="2" fill="#2b2838" />
+        <path d="M14 60 h 32 l -2 6 h -28 Z" fill="#1d1a28" />
+        <path d="M12 50 h 36" stroke={C} strokeWidth="1.6" className="neon-tube" />
+      </g>
+    ),
+  },
+  arcade: {
+    view: '0 0 60 70',
+    draw: () => (
+      <g>
+        <path d="M14 10 h 32 v 56 h -32 Z" fill="#2b2838" />
+        <path d="M14 10 h 32 v 8 h -32 Z" fill={P} />
+        <path d="M18 13 h 24" stroke="#fff" strokeWidth="1.4" opacity="0.7" />
+        <rect x="18" y="22" width="24" height="18" fill="#0d1a2a" />
+        <rect x="22" y="30" width="3" height="3" fill={Y} /><rect x="30" y="26" width="3" height="3" fill={C} /><rect x="35" y="34" width="3" height="3" fill={P} />
+        <path d="M12 44 h 36 l -2 6 h -32 Z" fill="#3a3548" />
+        <circle cx="22" cy="46" r="2.4" fill="#e2384a" /><path d="M22 46 v -4" stroke="#ddd" strokeWidth="1.2" />
+        <circle cx="32" cy="47" r="2" fill={Y} /><circle cx="38" cy="47" r="2" fill={C} />
+        <rect x="24" y="56" width="12" height="4" rx="1" fill="#111" />
+      </g>
+    ),
+  },
+  neonbambus: {
+    view: '0 0 100 160',
+    draw: () => (
+      <g>
+        {[[36, 24, '#3dff9a'], [50, 10, C], [64, 30, '#3dff9a']].map(([x, top, c], i) => (
+          <g key={i}>
+            <rect x={Number(x) - 3.5} y={top} width="7" height={124 - Number(top)} rx="2" fill={String(c)} fillOpacity="0.25" stroke={String(c)} strokeWidth="1.4" className="neon-tube" />
+            {Array.from({ length: 5 }, (_, k) => Number(top) + 18 + k * 20).filter((y) => y < 120).map((y) => (
+              <path key={y} d={`M${Number(x) - 4} ${y} h 8`} stroke={String(c)} strokeWidth="2" className="neon-tube" />
+            ))}
+            <HoloLeaf x={Number(x)} y={Number(top) + 18} rot={i % 2 ? -30 : -150} s={0.8} c={String(c)} />
+            <HoloLeaf x={Number(x)} y={Number(top) + 58} rot={i % 2 ? -150 : -30} s={0.7} c={String(c)} />
+          </g>
+        ))}
+        <path d="M24 122 h 52 l -4 34 h -44 Z" fill="#2b2838" />
+        <path d="M24 122 h 52" stroke={P} strokeWidth="2.4" className="neon-tube" />
+        <path d="M30 140 h 40" stroke={C} strokeWidth="1" opacity="0.6" />
+      </g>
+    ),
+  },
   holobaum: {
     view: '0 0 100 160',
     draw: () => (

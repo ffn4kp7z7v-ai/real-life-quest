@@ -41,7 +41,7 @@ import { TaskForm } from './ui/TaskForm';
 import { CalendarSheet, buildEntries } from './ui/CalendarSheet';
 import { DecoShop } from './ui/DecoShop';
 import { WaitingSheet } from './ui/WaitingSheet';
-import { arrange, freePlace, placesFor, thingsOf, type Fixture } from './domain/deco';
+import { arrange, decoOfScene, freePlace, placesFor, thingsOf, type Fixture } from './domain/deco';
 import { moveDeco, removeDeco } from './data/deco';
 import { WasteSetup } from './ui/WasteSetup';
 import { PaymentSetup, type NewPayment } from './ui/PaymentSetup';
@@ -160,7 +160,9 @@ export default function App() {
   const [editing, setEditing] = useState(false);
   const [focus, setFocus] = useState<{ id: string; key: number }>();
   const places = useMemo(() => placesFor(settings.buttonSide), [settings.buttonSide]);
-  const arrangement = useMemo(() => arrange(thingsOf(deco, settings.layout), places), [deco, settings.layout, places]);
+  // jeder Laden ist eigen eingerichtet: hier nur die Deko dieses Ladens
+  const shopDeco = useMemo(() => decoOfScene(deco, theme.scene), [deco, settings.theme]); // eslint-disable-line react-hooks/exhaustive-deps
+  const arrangement = useMemo(() => arrange(thingsOf(shopDeco, settings.layout), places), [shopDeco, settings.layout, places]);
 
   /** Teil auf einen Platz stellen; steht dort schon etwas, tauschen beide */
   const moveThing = async (key: string, to: string) => {
@@ -469,7 +471,7 @@ export default function App() {
           text: (
             <>
               Deine {theme.currency.name} landen im <b>Glas</b>. Tipp drauf, um <b>Deko</b> für deinen Laden zu
-              kaufen.
+              kaufen. Jeder Laden hat seine eigene Deko und wird extra eingerichtet.
             </>
           ),
           actions: [next(TUT.einrichten)],
@@ -481,7 +483,8 @@ export default function App() {
           text: (
             <>
               Mit <b>🛠</b> richtest du ein: Deko, Kalender, Glas und Knöpfe antippen und woanders hinstellen – an die Wand,
-              ans Fenster, auf den Tisch.
+              auf die Fensterbank, auf den Tisch. Große Pflanzen kommen links und rechts aufs Fensterbrett, in die Mitte
+              nur kleine – damit du deine Kunden immer siehst.
             </>
           ),
           actions: [next(TUT.kalender)],
@@ -620,7 +623,7 @@ export default function App() {
             onCalendar={() => setSheet({ type: 'calendar' })}
             soon={soon}
             coins={coins}
-            deco={deco}
+            deco={shopDeco}
             onShop={() => setSheet({ type: 'shop' })}
             onWaiting={() => setSheet({ type: 'waiting' })}
             focus={focus}
@@ -726,7 +729,7 @@ export default function App() {
         <Sheet title="Deko für den Laden" onClose={() => setSheet(null)}>
           <DecoShop
             balance={coins}
-            placed={deco}
+            placed={shopDeco}
             freeFor={(zones) => freePlace(zones, arrangement, places)}
             onDone={(msg) => {
               setSheet(null);

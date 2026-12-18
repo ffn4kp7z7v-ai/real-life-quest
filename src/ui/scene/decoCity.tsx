@@ -182,6 +182,224 @@ export const DECO_CITY: Record<string, { view: string; draw: () => ReactNode }> 
       </g>
     ),
   },
+  gruenlilie: {
+    view: '0 0 60 100',
+    draw: () => (
+      <g>
+        <path d="M30 0 V 22 M30 22 L 16 46 M30 22 L 44 46" stroke="#c9b48a" strokeWidth="1.2" />
+        {[-60, -36, -14, 8, 30, 54].map((r) => (
+          <path key={r} d="M0 0 q -3 -12 2 -24" stroke="#7cbf5a" strokeWidth="3" fill="none" strokeLinecap="round" transform={`translate(30 46) rotate(${r})`} />
+        ))}
+        {[[14, 1], [46, -1], [22, 1], [38, -1]].map(([x, d], i) => (
+          <g key={i}>
+            <path d={`M${x} 54 q ${d * 6} 14 ${d * 2} ${24 + i * 4}`} stroke="#9ccf6a" strokeWidth="1.1" fill="none" />
+            <g transform={`translate(${Number(x) + Number(d) * 2} ${78 + i * 4})`}>
+              {[-50, -20, 10, 40].map((r) => <path key={r} d="M0 0 q -1 -6 1 -10" stroke="#7cbf5a" strokeWidth="2" fill="none" transform={`rotate(${r})`} />)}
+            </g>
+          </g>
+        ))}
+        <path d="M16 44 h 28 l -3 16 h -22 Z" fill="#f1ece2" />
+        <rect x="14" y="42" width="32" height="5" rx="2" fill="#fbf8f2" />
+      </g>
+    ),
+  },
+  makramee: {
+    view: '0 0 60 100',
+    draw: () => (
+      <g>
+        <circle cx="30" cy="4" r="3" fill="none" stroke="#e8dcc0" strokeWidth="1.6" />
+        <path d="M30 7 L 14 40 M30 7 L 46 40 M30 7 L 24 40 M30 7 L 36 40" stroke="#efe4c8" strokeWidth="1.4" />
+        <path d="M17 24 L 24 30 L 31 24 M29 24 L 36 30 L 43 24" stroke="#efe4c8" strokeWidth="1.4" fill="none" />
+        {[-70, -45, -20, 0, 20, 45, 70].map((r, i) => (
+          <path key={r} d={`M0 0 q 6 -8 ${10 + (i % 2) * 4} 0`} stroke="#3f8a4a" strokeWidth="3.4" fill="none" strokeLinecap="round" strokeDasharray="2.6 1.2" transform={`translate(30 42) rotate(${r - 90})`} />
+        ))}
+        <path d="M14 40 h 32 q 0 18 -16 18 q -16 0 -16 -18 Z" fill="#a9b6a0" />
+        <path d="M30 58 V 66 M26 58 L 24 68 M34 58 L 36 68" stroke="#efe4c8" strokeWidth="1.4" />
+        {[-14, -6, 4, 12].map((dx) => <path key={dx} d={`M${30 + dx} 56 q ${dx * 0.2} 12 ${dx * 0.5} 22`} stroke="#3f8a4a" strokeWidth="2" fill="none" strokeDasharray="2.6 1.2" />)}
+      </g>
+    ),
+  },
+  erbsenranke: {
+    view: '0 0 60 100',
+    draw: () => (
+      <g>
+        <path d="M30 0 V 18 M30 18 L 18 40 M30 18 L 42 40" stroke="#c9b48a" strokeWidth="1.2" />
+        <path d="M17 40 h 26 l -2 10 h -22 Z" fill="#c4b49c" />
+        <rect x="15" y="38" width="30" height="4" rx="2" fill="#d6c8b0" />
+        {[[20, 0.9], [26, 1.2], [33, 1], [40, 0.8]].map(([x, len], i) => (
+          <g key={i}>
+            <path d={`M${x} 48 q ${i % 2 ? 3 : -3} ${24 * Number(len)} 0 ${48 * Number(len)}`} stroke="#6f9a5a" strokeWidth="0.9" fill="none" />
+            {Array.from({ length: Math.round(8 * Number(len)) }, (_, k) => (
+              <circle key={k} cx={Number(x) + (k % 2 ? 1.6 : -1.6)} cy={52 + k * 5.6} r="2.2" fill={k % 3 ? '#7fb55e' : '#94c574'} />
+            ))}
+          </g>
+        ))}
+      </g>
+    ),
+  },
+  skateboard: {
+    view: '0 0 60 100',
+    draw: () => (
+      <g>
+        <path d="M30 2 v 6" stroke="#6b5a45" strokeWidth="1.4" />
+        <rect x="17" y="8" width="26" height="86" rx="13" fill="#2b2b33" />
+        <rect x="19" y="10" width="22" height="82" rx="11" fill="#e2573a" />
+        <path d="M19 40 L 41 30 V 46 L 19 56 Z" fill="#ffd166" />
+        <path d="M19 62 L 41 52 V 60 L 19 70 Z" fill="#2fa9a0" />
+        <circle cx="30" cy="22" r="3" fill="#fff" opacity="0.8" />
+        {[24, 76].map((y) => (
+          <g key={y}>
+            <rect x="12" y={y - 2} width="36" height="4" rx="2" fill="#9aa0a8" />
+            <circle cx="12" cy={y} r="4.4" fill="#f4e6c8" /><circle cx="48" cy={y} r="4.4" fill="#f4e6c8" />
+          </g>
+        ))}
+      </g>
+    ),
+  },
+  eistuete: {
+    view: '0 0 60 100',
+    draw: () => (
+      <g>
+        <path d="M30 2 V 10" stroke="#555" strokeWidth="1.2" />
+        <rect x="6" y="10" width="48" height="84" rx="6" fill="#1f2a33" />
+        <circle cx="30" cy="40" r="26" fill="#ff8fc8" opacity="0.14" />
+        <path d="M18 48 L 30 84 L 42 48" fill="none" stroke="#ffb347" strokeWidth="2.6" strokeLinejoin="round" className="neon-tube" />
+        <path d="M22 56 L 36 52 M24 64 L 34 61 M27 72 L 32 70" stroke="#ffb347" strokeWidth="1.6" className="neon-tube" />
+        <path d="M16 48 q -4 -12 6 -16 q 2 -12 16 -8 q 12 2 8 14 q 6 6 0 10 Z" fill="none" stroke="#ff7ac0" strokeWidth="2.6" strokeLinejoin="round" className="neon-tube" />
+        <path d="M30 22 q 2 -6 6 -6" stroke="#ff4a5a" strokeWidth="2.4" fill="none" className="neon-tube" />
+        <circle cx="37" cy="15" r="2.4" fill="#ff4a5a" className="neon-tube" />
+      </g>
+    ),
+  },
+  ubahnplan: {
+    view: '0 0 60 100',
+    draw: () => (
+      <g>
+        <path d="M30 8 L 10 24 M30 8 L 50 24" stroke="#a89878" strokeWidth="1" />
+        <circle cx="30" cy="8" r="2" fill="#6b5a45" />
+        <rect x="5" y="22" width="50" height="72" rx="2" fill="#2f5d8a" />
+        <rect x="8" y="25" width="44" height="66" fill="#f7f4ec" />
+        <rect x="8" y="25" width="44" height="9" fill="#2f5d8a" />
+        <rect x="11" y="27" width="6" height="5" fill="#fff" /><path d="M12 31 V 28 l 2 2 l 2 -2 v 3" stroke="#2f5d8a" strokeWidth="0.9" fill="none" />
+        <path d="M12 46 H 30 L 46 62" stroke="#e2384a" strokeWidth="2.6" fill="none" />
+        <path d="M20 38 V 86" stroke="#2fa05a" strokeWidth="2.6" />
+        <path d="M12 76 Q 30 64 48 80" stroke="#f2b134" strokeWidth="2.6" fill="none" />
+        <path d="M38 40 L 30 60 L 34 86" stroke="#6a4fb0" strokeWidth="2.6" fill="none" />
+        {[[20, 46], [30, 46], [46, 62], [20, 70], [32, 66], [34, 86], [20, 86]].map(([x, y]) => (
+          <circle key={`${x}-${y}`} cx={x} cy={y} r="2.2" fill="#fff" stroke="#333" strokeWidth="1" />
+        ))}
+      </g>
+    ),
+  },
+  tulpen: {
+    view: '0 0 60 70',
+    draw: () => (
+      <g>
+        {[[20, 14, '#e2384a', -10], [30, 8, '#f6a6c1', 0], [40, 16, '#ffd166', 12]].map(([x, top, c, r], i) => (
+          <g key={i}>
+            <path d={`M30 52 Q ${Number(x) - 2} 34 ${x} ${Number(top) + 8}`} stroke="#4f8a3a" strokeWidth="1.8" fill="none" />
+            <path d={`M${Number(x) - 5} ${Number(top) + 2} q 0 8 5 9 q 5 -1 5 -9 l -2.5 3 l -2.5 -4 l -2.5 4 Z`} fill={String(c)} transform={`rotate(${r} ${x} ${Number(top) + 6})`} />
+          </g>
+        ))}
+        <path d="M24 44 q -8 -10 -6 -20 q 6 8 8 20 Z M36 44 q 8 -10 6 -20 q -6 8 -8 20 Z" fill="#5f9a46" />
+        <path d="M20 40 h 20 l 2 26 q -12 4 -24 0 Z" fill="#d6eef2" opacity="0.65" stroke="#a6cfd6" strokeWidth="1.2" />
+        <path d="M21 52 h 18 l 1 13 q -10 3 -20 0 Z" fill="#9fd3de" opacity="0.6" />
+      </g>
+    ),
+  },
+  tassenkaktus: {
+    view: '0 0 60 70',
+    draw: () => (
+      <g>
+        <path d="M30 46 V 22 q 0 -6 5 -6 q 5 0 5 6 V 46" fill="#5f9a56" transform="translate(-5 0)" />
+        <path d="M25 34 h -5 q -4 0 -4 -4 v -6 q 0 -3 3 -3 q 3 0 3 3 v 4 h 3" fill="#5f9a56" />
+        <path d="M30 24 v 20 M27 26 v 18 M33 26 v 18" stroke="#3f7a3a" strokeWidth="0.6" />
+        <circle cx="30" cy="15" r="3" fill="#ff7aa8" />
+        <path d="M14 44 h 32 l -3 20 q -13 4 -26 0 Z" fill="#fbf8f2" />
+        <path d="M46 48 q 9 0 8 7 q -1 6 -9 5" stroke="#fbf8f2" strokeWidth="3.2" fill="none" />
+        <path d="M16 50 h 28" stroke="#2f7d5b" strokeWidth="2.4" />
+        <ellipse cx="30" cy="44" rx="16" ry="2.4" fill="#6b4a2a" />
+      </g>
+    ),
+  },
+  zitronenbaum: {
+    view: '0 0 60 70',
+    draw: () => (
+      <g>
+        <path d="M30 48 V 26" stroke="#7a5a3a" strokeWidth="2.6" />
+        <circle cx="30" cy="20" r="15" fill="#3f8a4a" />
+        <circle cx="22" cy="16" r="8" fill="#4f9a56" /><circle cx="38" cy="22" r="8" fill="#357a40" />
+        {[[22, 22], [36, 14], [32, 28], [18, 12]].map(([x, y]) => <ellipse key={`${x}-${y}`} cx={x} cy={y} rx="3.4" ry="2.6" fill="#ffd93a" />)}
+        <path d="M16 46 L44 46 L40 68 L20 68 Z" fill="#c2643b" />
+        <rect x="13" y="42" width="34" height="7" rx="2" fill="#d9784d" />
+      </g>
+    ),
+  },
+  radio: {
+    view: '0 0 60 70',
+    draw: () => (
+      <g>
+        <path d="M44 26 L 54 4" stroke="#555" strokeWidth="1.4" />
+        <rect x="6" y="26" width="48" height="38" rx="8" fill="#b5462f" />
+        <rect x="10" y="30" width="22" height="30" rx="4" fill="#e9dcc0" />
+        {[34, 38, 42, 46, 50, 54].map((y) => <path key={y} d={`M12 ${y} h 18`} stroke="#b9a67e" strokeWidth="1.4" />)}
+        <rect x="35" y="31" width="15" height="8" rx="2" fill="#f4e6b0" />
+        <path d="M38 35 h 9" stroke="#b5462f" strokeWidth="0.8" /><path d="M42 32 v 6" stroke="#e2384a" strokeWidth="1.2" />
+        <circle cx="39" cy="50" r="4" fill="#f4e6c8" /><circle cx="48" cy="50" r="4" fill="#f4e6c8" />
+        <rect x="10" y="63" width="6" height="4" rx="1" fill="#5a2a1a" /><rect x="44" y="63" width="6" height="4" rx="1" fill="#5a2a1a" />
+      </g>
+    ),
+  },
+  espresso: {
+    view: '0 0 60 70',
+    draw: () => (
+      <g>
+        <path d="M22 12 q 4 -6 0 -10 M30 12 q 4 -6 0 -10" stroke="#ddd" strokeWidth="1.4" fill="none" opacity="0.8" />
+        <path d="M20 16 h 20 l -4 18 h -12 Z" fill="#b9bec4" />
+        <path d="M18 14 h 24 v 3 h -24 Z" fill="#8f959c" />
+        <circle cx="30" cy="11" r="2.4" fill="#2b2b2b" />
+        <path d="M24 34 h 12 l 6 30 h -24 Z" fill="#c9ced4" />
+        <path d="M22 34 h 16 v 3 h -16 Z" fill="#8f959c" />
+        <path d="M42 22 q 10 4 2 18" stroke="#2b2b2b" strokeWidth="3.4" fill="none" strokeLinecap="round" />
+        <path d="M20 22 l -7 -4" stroke="#8f959c" strokeWidth="3" strokeLinecap="round" />
+        <path d="M27 40 v 20" stroke="#fff" strokeWidth="2" opacity="0.5" />
+      </g>
+    ),
+  },
+  olivenbaum: {
+    view: '0 0 100 160',
+    draw: () => (
+      <g>
+        <path d="M50 120 C 44 100 56 90 48 70 C 44 60 40 50 36 40 M50 96 C 58 84 62 64 66 46 M48 78 C 54 66 52 52 50 34" stroke="#8a7a62" strokeWidth="3.6" fill="none" strokeLinecap="round" />
+        {Array.from({ length: 46 }, (_, i) => {
+          const a = (i * 137.5 * Math.PI) / 180;
+          const rr = 8 + (i % 8) * 3.6;
+          return (
+            <ellipse key={i} cx={50 + Math.cos(a) * rr * 1.25} cy={46 + Math.sin(a) * rr * 0.85} rx="5.6" ry="1.9" transform={`rotate(${(i * 53) % 180} ${50 + Math.cos(a) * rr * 1.25} ${46 + Math.sin(a) * rr * 0.85})`} fill={i % 3 ? '#8aa27a' : '#6f8a62'} />
+          );
+        })}
+        {[[38, 50], [60, 40], [56, 62], [44, 34]].map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r="2.2" fill="#3d3a5a" />)}
+        <path d="M30 118 L70 118 L66 156 L34 156 Z" fill="#a8553a" />
+        <rect x="26" y="112" width="48" height="8" rx="2" fill="#bd6a4a" />
+      </g>
+    ),
+  },
+  bogenhanf: {
+    view: '0 0 100 160',
+    draw: () => (
+      <g>
+        {[[-22, 70, -8], [-12, 50, -4], [-2, 36, 0], [8, 44, 4], [18, 60, 8], [26, 78, 12]].map(([dx, top, r], i) => (
+          <g key={i} transform={`rotate(${r} ${50 + Number(dx)} 120)`}>
+            <path d={`M${44 + Number(dx)} 120 C ${42 + Number(dx)} ${Number(top) + 30} ${48 + Number(dx)} ${Number(top)} ${50 + Number(dx)} ${top} C ${52 + Number(dx)} ${Number(top)} ${58 + Number(dx)} ${Number(top) + 30} ${56 + Number(dx)} 120 Z`} fill={i % 2 ? '#4f7f3f' : '#5f8f4a'} />
+            <path d={`M${45 + Number(dx)} 118 C ${44 + Number(dx)} ${Number(top) + 30} ${48 + Number(dx)} ${Number(top) + 4} ${50 + Number(dx)} ${Number(top) + 2}`} stroke="#d8e070" strokeWidth="1.4" fill="none" />
+            {[0.3, 0.5, 0.7].map((f) => <path key={f} d={`M${46 + Number(dx)} ${Number(top) + (120 - Number(top)) * f} h 8`} stroke="#3a6030" strokeWidth="1" opacity="0.6" />)}
+          </g>
+        ))}
+        <path d="M30 120 h 40 l -3 36 h -34 Z" fill="#3a3f45" />
+        <rect x="27" y="116" width="46" height="7" rx="2" fill="#4a5058" />
+      </g>
+    ),
+  },
   ficus: {
     view: '0 0 100 160',
     draw: () => (
