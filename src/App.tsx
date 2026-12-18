@@ -17,6 +17,7 @@ import {
   snoozeTask,
   updateTask,
   wakeReturned,
+  setTaskCategory,
 } from './data/tasks';
 import { DAY, isWaiting, sortQueue } from './domain/logic';
 import type { Task, TaskDraft } from './domain/types';
@@ -24,7 +25,7 @@ import { addPhotos, type PendingPhoto } from './data/photos';
 import { PhotoPicker, PhotoStrip } from './photo/PhotoStrip';
 import { RedactEditor, type RedactResult } from './photo/RedactEditor';
 import { mergeExtractions, type Extraction } from './domain/extract';
-import { addCustomSeries, addSeries, addWarrantySeries, deleteSeries, syncSeries, updateSeries } from './data/series';
+import { addCustomSeries, addSeries, addWarrantySeries, deleteSeries, receiptKey, syncSeries, updateSeries } from './data/series';
 import { muell2027 } from './data/plans/muell-2027';
 import { AddSeriesSheet, SeriesSheet, type NewSeries } from './ui/SeriesSheet';
 import { useSettings } from './data/settings';
@@ -35,6 +36,8 @@ import { CafeScreen, type LeaveEffect } from './ui/CafeScreen';
 import { CustomerSheet } from './ui/CustomerSheet';
 import { JungleScreen } from './ui/JungleScreen';
 import { KasseScreen } from './ui/KasseScreen';
+import { ReceiptSheet } from './ui/ReceiptSheet';
+import { receiptsOf } from './domain/spend';
 import { Sheet } from './ui/Sheet';
 import { SnoozeSheet } from './ui/SnoozeSheet';
 import { TaskForm } from './ui/TaskForm';
@@ -69,6 +72,7 @@ type SheetState =
   | { type: 'payment' }
   | { type: 'warranty' }
   | { type: 'cancel'; seriesId: string; practice?: boolean }
+  | { type: 'receipt'; key: string }
   | null;
 
 type PhotoTarget = { kind: 'new' } | { kind: 'newPage' } | { kind: 'task'; taskId: string };
@@ -124,6 +128,9 @@ export default function App() {
     for (const id of photoTaskIds ?? []) m.set(String(id), (m.get(String(id)) ?? 0) + 1);
     return m;
   }, [photoTaskIds]);
+
+  // Belege: einmalige Zahlungen und Garantie-Kaeufe
+  const receipts = useMemo(() => receiptsOf(tasks ?? [], seriesList), [tasks, seriesList]);
 
   // Zurueckkehrende Kunden wieder in die Schlange stellen, Stammkunden anstellen
   useEffect(() => {
@@ -550,8 +557,21 @@ export default function App() {
               übernehmen.
             </>
           ),
-          actions: [next(TUT.zettel)],
+          actions: [next(TUT.belege)],
           highlight: '.desk-cal',
+        };
+      case TUT.belege:
+        return {
+          customerId: tutCustomer(5),
+          text: (
+            <>
+              Bezahlte Kunden sind nicht weg: Unter <b>💰 Kasse → 🧾 Belege & Ausgaben</b> findest du jede einmalige Zahlung und jede
+              Quittung wieder – sortiert nach <b>Essen, Freizeit, Hobby, Job</b> … Mit der <b>📊 Übersicht</b> siehst du, wofür dein
+              Geld im Monat oder Jahr draufging.
+            </>
+          ),
+          actions: [next(TUT.zettel)],
+          highlight: '.tabbar .tab:nth-child(3)',
         };
       case TUT.zettel:
         return {
@@ -708,6 +728,9 @@ export default function App() {
           <KasseScreen
             done={done}
             now={now}
+            receipts={receipts}
+            photoCounts={photoCounts}
+            onOpenReceipt={(r) => setSheet({ type: 'receipt', key: r.key })}
             onReopen={async (t) => {
               await reopenTask(t.id);
               showToast('↩ Wieder in der Schlange');
@@ -909,6 +932,33 @@ export default function App() {
           <PaymentSetup now={now} customerId={tutOn && step === TUT.abo ? tutCustomer(2) : undefined} onSave={(p) => void savePayment(p)} />
         </Sheet>
       )}
+      {sheet?.type === 'receipt' && receipts.find((r) => r.key === sheet.key) && (() => {
+        const r = receipts.find((x) => x.key === sheet.key)!;
+        const ser = r.seriesId ? seriesList.find((x) => x.id === r.seriesId) : undefined;
+        return (
+          <Sheet title="🧾 Beleg" onClose={() => setSheet(null)}>
+            <ReceiptSheet
+              receipt={r}
+              now={now}
+              onCategory={(c) =>
+                void (r.taskId ? setTaskCategory(r.taskId, c) : ser?.warranty && updateSeries(ser.id, { warranty: { ...ser.warranty, category: c } }))
+              }
+              onAddPhoto={(file) => setPhotoJob({ file, target: { kind: 'task', taskId: r.taskId ?? receiptKey(r.seriesId!) } })}
+              onReopen={
+                r.taskId && !r.open
+                  ? async () => {
+                      await reopenTask(r.taskId!);
+                      setSheet(null);
+                      showToast('↩ Wieder in der Schlange');
+                    }
+                  : undefined
+              }
+              onOpenTask={r.taskId && r.open ? () => setSheet({ type: 'detail', id: r.taskId! }) : undefined}
+              onOpenWarranty={ser ? () => setSheet({ type: 'series', id: ser.id }) : undefined}
+            />
+          </Sheet>
+        );
+      })()}
       {sheet?.type === 'cancel' && seriesList.find((x) => x.id === sheet.seriesId) && (
         <Sheet title="✂️ Abo kündigen" onClose={() => setSheet(null)}>
           <CancelSheet

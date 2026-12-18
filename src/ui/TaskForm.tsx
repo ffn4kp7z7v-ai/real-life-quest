@@ -1,3 +1,4 @@
+import { CATS, guessCat, type SpendCat } from '../domain/spend';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { BASE_COINS, endOfDay, endOfDayFromInput, inputFromTimestamp } from '../domain/logic';
 import type { Effort, TaskDraft, TaskKind } from '../domain/types';
@@ -36,6 +37,7 @@ export function TaskForm({ initial, isEdit, auto, top, onSubmit, onSubmitSeries 
     initial?.amount !== undefined ? initial.amount.toFixed(2).replace('.', ',') : '',
   );
   const [note, setNote] = useState(initial?.note ?? '');
+  const [category, setCategory] = useState<SpendCat | undefined>(initial?.category);
 
   // Felder, die der Nutzer selbst geaendert hat, bleiben bei neuen Fotos unangetastet
   const [dirty] = useState(() => new Set<string>());
@@ -55,6 +57,12 @@ export function TaskForm({ initial, isEdit, auto, top, onSubmit, onSubmitSeries 
     if (!dirty.has('note')) setNote(auto?.note ?? '');
     if (!dirty.has('amount')) setAmount(auto?.amount !== undefined ? auto.amount.toFixed(2).replace('.', ',') : '');
   }, [auto, isEdit, dirty]);
+
+  // Kategorie aus dem Titel vorschlagen, solange man sie nicht selbst gewaehlt hat
+  useEffect(() => {
+    if (dirty.has('category') || (isEdit && initial?.category)) return;
+    setCategory(guessCat(title));
+  }, [title, isEdit, initial, dirty]);
 
   // Datum fuer "heute + offset Tage" im Format des Datumsfelds (zum Markieren der Schnellwahl)
   const dueIn = (offset: number) => inputFromTimestamp(endOfDay(offset, Date.now()));
@@ -78,6 +86,7 @@ export function TaskForm({ initial, isEdit, auto, top, onSubmit, onSubmitSeries 
       dueAt: endOfDayFromInput(due),
       amount: parsedAmount,
       note,
+      category,
     });
   };
 
@@ -181,6 +190,11 @@ export function TaskForm({ initial, isEdit, auto, top, onSubmit, onSubmitSeries 
             />
           </label>
 
+          <div className="field">
+            <span>Kategorie (für deine Ausgaben, optional)</span>
+            <CatChips value={category} onChange={touch('category', setCategory)} />
+          </div>
+
           <label className="field">
             <span>Notiz (optional)</span>
             <textarea
@@ -201,5 +215,18 @@ export function TaskForm({ initial, isEdit, auto, top, onSubmit, onSubmitSeries 
         {isEdit ? 'Speichern' : repeating ? '🔁 Stammkunde anlegen' : 'Kunden hereinlassen'}
       </button>
     </form>
+  );
+}
+
+/** Auswahl der Ausgaben-Kategorie; nochmal tippen hebt die Auswahl auf */
+export function CatChips({ value, onChange }: { value?: SpendCat; onChange: (c: SpendCat | undefined) => void }) {
+  return (
+    <div className="chips" data-testid="cat-chips">
+      {CATS.map((c) => (
+        <button type="button" key={c.id} className={`chip ${value === c.id ? 'on' : ''}`} onClick={() => onChange(value === c.id ? undefined : c.id)}>
+          {c.emoji} {c.label}
+        </button>
+      ))}
+    </div>
   );
 }

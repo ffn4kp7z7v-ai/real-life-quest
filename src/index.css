@@ -2163,3 +2163,18 @@ a.btn { display: flex; align-items: center; justify-content: center; text-decora
 .scene-farm .tabbar { background: #3b2a18; box-shadow: 0 -2px 0 #c8463a; }
 .scene-farm .btn-serve { background: #4f9a3a; color: #fff; }
 .scene-farm .btn-snooze { background: #fbf3df; color: #5a3a1a; }
+
+/* ---------- Belege & Ausgaben (Kasse) ---------- */
+.receipts { margin-bottom: 8px; }
+.receipt-amount { margin-left: auto; font-weight: 800; white-space: nowrap; padding-left: 8px; }
+.receipt-filter { margin: 8px 0; }
+.stats-toggle { margin: 2px 0 6px; }
+.spend-stats { padding: 12px; margin-bottom: 8px; }
+.spend-bars { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.spend-bars li { display: grid; grid-template-columns: 118px 1fr auto; gap: 8px; align-items: center; font-size: 14px; }
+.spend-bar { height: 12px; border-radius: 6px; background: rgba(0, 0, 0, 0.08); overflow: hidden; }
+.spend-bar span { display: block; height: 100%; border-radius: 6px; }
+.spend-sum { white-space: nowrap; }
+.spend-total { border-top: 1px solid rgba(0, 0, 0, 0.12); padding-top: 6px; }
+.receipt-sheet .photo-head { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+.chip { color: var(--c-ink, #2b2014); }

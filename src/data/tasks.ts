@@ -25,6 +25,7 @@ function clean(draft: TaskDraft): TaskDraft {
     dueAt: draft.dueAt,
     amount: draft.amount !== undefined && !Number.isNaN(draft.amount) ? draft.amount : undefined,
     note: draft.note?.trim() || undefined,
+    category: draft.category,
   };
 }
 
@@ -53,8 +54,14 @@ export async function updateTask(id: string, draft: TaskDraft): Promise<void> {
     dueAt: d.dueAt,
     amount: d.amount,
     note: d.note,
+    category: d.category,
     updatedAt: Date.now(),
   });
+}
+
+/** Kategorie einer Ausgabe aendern */
+export async function setTaskCategory(id: string, category: Task['category']): Promise<void> {
+  await db.tasks.update(id, { category, updatedAt: Date.now() });
 }
 
 export async function completeTask(id: string): Promise<Reward | undefined> {

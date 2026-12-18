@@ -14,11 +14,12 @@ export const TUT = {
   glas: 7,
   einrichten: 8,
   kalender: 9,
-  zettel: 10,
-  schild: 11,
-  ende: 12,
+  belege: 10,
+  zettel: 11,
+  schild: 12,
+  ende: 13,
 } as const;
-export const TUT_STEPS = 13;
+export const TUT_STEPS = 14;
 
 export interface CoachAction {
   label: string;

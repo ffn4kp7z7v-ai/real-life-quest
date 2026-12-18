@@ -1,4 +1,5 @@
 // Kern-Datenmodell. Unabhaengig von Oberflaeche, Speicher und Thema.
+import type { SpendCat } from './spend';
 
 export type TaskKind = 'rechnung' | 'brief' | 'frist' | 'sonstiges' | 'termin';
 export type Effort = 'klein' | 'mittel' | 'gross';
@@ -16,6 +17,8 @@ export interface Task {
   /** Betrag in Euro, z. B. bei Rechnungen */
   amount?: number;
   note?: string;
+  /** Ausgaben-Kategorie (Essen, Freizeit, Hobby, Job …) */
+  category?: SpendCat;
 
   status: TaskStatus;
   createdAt: number;
@@ -51,6 +54,7 @@ export interface TaskDraft {
   dueAt?: number;
   amount?: number;
   note?: string;
+  category?: SpendCat;
 }
 
 export interface Reward {

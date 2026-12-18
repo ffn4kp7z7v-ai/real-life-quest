@@ -72,6 +72,8 @@ export interface Warranty {
   /** letzter Garantietag YYYY-MM-DD */
   until: string;
   price?: number;
+  /** Ausgaben-Kategorie */
+  category?: import('./spend').SpendCat;
   /** Quittung als Bild gespeichert (Foto mit taskId "garantie:<seriesId>") */
   hasReceipt?: boolean;
 }

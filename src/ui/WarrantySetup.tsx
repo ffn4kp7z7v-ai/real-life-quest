@@ -1,5 +1,7 @@
 // Quittung mit Garantie hochladen: Gegenstand, Kaufdatum und Garantiedauer werden ausgelesen.
 // Ein Kunde kommt eine Woche bevor die Garantie ablaeuft – auch wenn das erst in Jahren ist.
+import { CatChips } from './TaskForm';
+import { guessCat, type SpendCat } from '../domain/spend';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { PendingPhoto } from '../data/photos';
 import { guessWarranty, warrantyEnd } from '../domain/importParse';
@@ -48,6 +50,12 @@ export function WarrantySetup({ now, customerId, onSave }: Props) {
   const [months, setMonths] = useState(24);
   const [until, setUntil] = useState('');
   const [price, setPrice] = useState<number>();
+  const [priceText, setPriceText] = useState('');
+  const [category, setCategory] = useState<SpendCat>();
+  const [catTouched, setCatTouched] = useState(false);
+  useEffect(() => {
+    if (!catTouched) setCategory(guessCat(`${item} ${store}`) ?? (item ? 'haushalt' : undefined));
+  }, [item, store, catTouched]);
   const [receipt, setReceipt] = useState<PendingPhoto>();
   const [busy, setBusy] = useState<number | null>(null);
   const [msg, setMsg] = useState<string>();
@@ -96,7 +104,7 @@ export function WarrantySetup({ now, customerId, onSave }: Props) {
         else if (g.purchased) (setMonths(0), setUntil(warrantyEnd(g.purchased, g.months)));
         got.push(`${g.months % 12 ? `${g.months} Monate` : `${g.months / 12} ${g.months === 12 ? 'Jahr' : 'Jahre'}`} Garantie`);
       }
-      if (g.price !== undefined) (setPrice(g.price), got.push(`${g.price.toFixed(2).replace('.', ',')} €`));
+      if (g.price !== undefined) (setPrice(g.price), setPriceText(g.price.toFixed(2).replace('.', ',')), got.push(`${g.price.toFixed(2).replace('.', ',')} €`));
       setMsg(
         got.length
           ? `Gefunden: ${got.join(' · ')}. Bitte kurz prüfen.${g.months || g.until ? '' : ' Keine Garantiedauer gefunden – 2 Jahre (gesetzlich) sind vorgewählt.'}`
@@ -118,6 +126,7 @@ export function WarrantySetup({ now, customerId, onSave }: Props) {
         purchased: purchased || undefined,
         until: end,
         price,
+        category,
       },
       receipt,
       c.id,
@@ -169,6 +178,31 @@ export function WarrantySetup({ now, customerId, onSave }: Props) {
         <span>Wo gekauft? (optional)</span>
         <input className="input" value={store} onChange={(e) => setStore(e.target.value)} placeholder="z. B. Mustermarkt" maxLength={40} />
       </label>
+      <label className="field">
+        <span>Preis in € (optional)</span>
+        <input
+          className="input"
+          inputMode="decimal"
+          value={priceText}
+          placeholder="z. B. 449,00"
+          onChange={(e) => {
+            setPriceText(e.target.value);
+            const n = Number(e.target.value.replace(/\./g, '').replace(',', '.'));
+            setPrice(e.target.value.trim() && !Number.isNaN(n) ? n : undefined);
+          }}
+          data-testid="warranty-price"
+        />
+      </label>
+      <div className="field">
+        <span>Kategorie (für deine Ausgaben)</span>
+        <CatChips
+          value={category}
+          onChange={(c) => {
+            setCatTouched(true);
+            setCategory(c);
+          }}
+        />
+      </div>
       <label className="field">
         <span>Kaufdatum</span>
         <input className="input" type="date" value={purchased} max={today} onChange={(e) => setPurchased(e.target.value)} />
