@@ -298,19 +298,13 @@ export function pixelWall(): string {
 
 // ---------- Tisch-Kachel: Paneel mit Schlitzen und Mini-Anzeige ----------
 export function pixelTable(): string {
-  return memo('table', () => {
+  // schlichte graue Metallplatte: nur eine feine Fuge pro Kachel, keine Symbole
+  return memo('table2', () => {
     const P = canvas(30, 20);
-    P.r(0, 0, 30, 20, '#121c24');
-    P.r(1, 1, 28, 18, '#1a2630');
-    P.r(1, 1, 28, 1, '#2a3a46');
-    P.r(1, 18, 28, 1, '#0a1016');
-    for (let j = 0; j < 3; j++) P.r(4, 5 + j * 2, 10, 1, '#0a1016');
-    P.r(18, 4, 8, 6, '#031a12');
-    P.r(19, 7, 1, 2, '#3dff9a');
-    P.r(21, 6, 1, 3, '#3dff9a');
-    P.r(23, 5, 1, 4, '#3dff9a');
-    P.p(4, 14, '#ffd14a');
-    P.p(6, 14, '#3dff9a');
+    P.r(0, 0, 30, 20, '#3a434c');
+    P.r(0, 0, 30, 1, '#4a545e');
+    P.r(29, 0, 1, 20, '#2e363e');
+    P.r(0, 19, 30, 1, '#2e363e');
     return P.c;
   });
 }

@@ -1975,8 +1975,8 @@ a.btn { display: flex; align-items: center; justify-content: center; text-decora
 }
 .scene-cyber .sales-table {
   background:
-    linear-gradient(#3dff9a, #3dff9a) 0 0 / 100% 2px no-repeat,
-    var(--px-table) 0 2px / 120px 80px;
+    linear-gradient(#8a96a4, #8a96a4) 0 0 / 100% 4px no-repeat,
+    var(--px-table) 0 4px / 120px 80px;
   image-rendering: pixelated;
   border-radius: 0;
   box-shadow: 0 8px 0 #05090c, 0 12px 14px rgba(0, 0, 0, 0.5);
