@@ -2044,3 +2044,16 @@ a.btn { display: flex; align-items: center; justify-content: center; text-decora
 .bubble.pop .bubble-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; box-sizing: content-box; }
 .bubble.pop .bubble-foot { flex: 0 0 auto; }
 .bubble.pop .bubble-meta { flex-direction: row; flex-wrap: wrap; }
+
+/* iPhone: Datumsfeld nicht breiter als die anderen Felder */
+.field input[type='date'] {
+  -webkit-appearance: none;
+  appearance: none;
+  box-sizing: border-box;
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 48px;
+  text-align: left;
+}
+.field input[type='date']::-webkit-date-and-time-value { text-align: left; }

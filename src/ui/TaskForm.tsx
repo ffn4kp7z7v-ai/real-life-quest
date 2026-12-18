@@ -45,6 +45,8 @@ export function TaskForm({ initial, isEdit, auto, top, onSubmit }: Props) {
     if (!dirty.has('amount')) setAmount(auto?.amount !== undefined ? auto.amount.toFixed(2).replace('.', ',') : '');
   }, [auto, isEdit, dirty]);
 
+  // Datum fuer "heute + offset Tage" im Format des Datumsfelds (zum Markieren der Schnellwahl)
+  const dueIn = (offset: number) => inputFromTimestamp(endOfDay(offset, Date.now()));
   const quickDue = (offset: number | null) => {
     dirty.add('due');
     setDue(offset === null ? '' : inputFromTimestamp(endOfDay(offset, Date.now())));
@@ -98,9 +100,9 @@ export function TaskForm({ initial, isEdit, auto, top, onSubmit }: Props) {
       <div className="field">
         <span>Frist</span>
         <div className="chips">
-          <button type="button" className="chip" onClick={() => quickDue(0)}>Heute</button>
-          <button type="button" className="chip" onClick={() => quickDue(1)}>Morgen</button>
-          <button type="button" className="chip" onClick={() => quickDue(7)}>In 1 Woche</button>
+          <button type="button" className={`chip ${due === dueIn(0) ? 'on' : ''}`} onClick={() => quickDue(0)}>Heute</button>
+          <button type="button" className={`chip ${due === dueIn(1) ? 'on' : ''}`} onClick={() => quickDue(1)}>Morgen</button>
+          <button type="button" className={`chip ${due === dueIn(7) ? 'on' : ''}`} onClick={() => quickDue(7)}>In 1 Woche</button>
           <button type="button" className={`chip ${due === '' ? 'on' : ''}`} onClick={() => quickDue(null)}>
             Keine
           </button>
