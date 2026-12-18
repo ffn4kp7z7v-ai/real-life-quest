@@ -169,6 +169,192 @@ const FREQS: [Freq | 'termine', string][] = [
 const IDEAS = ['Pflanzen gießen', 'Miete prüfen', 'Medikamente', 'Altpapier', 'Zähler ablesen', 'Staubsaugen'];
 const HOURS = [7, 8, 12, 18, 20];
 
+/** Zustand der Wiederholungs-Auswahl (Stammkunde anlegen und "Neuer Kunde" → wiederkehrend) */
+export interface Repeat {
+  freq: Freq | 'termine';
+  weekdays: number[];
+  every: 1 | 2;
+  monthDay: number;
+  yearDate: string;
+  start: string;
+  dates: string[];
+  timing: 'vortag' | 'tag';
+  hour: number;
+}
+
+export function initRepeat(now: number): Repeat {
+  const today = dateKey(now);
+  const d0 = new Date(now);
+  return {
+    freq: 'woechentlich',
+    weekdays: [((d0.getDay() + 6) % 7) + 1],
+    every: 1,
+    monthDay: d0.getDate(),
+    yearDate: today,
+    start: today,
+    dates: [],
+    timing: 'tag',
+    hour: 8,
+  };
+}
+
+export function repeatRule(r: Repeat): Rule | undefined {
+  if (r.freq === 'termine') return undefined;
+  const [, m, d] = r.yearDate.split('-').map(Number);
+  return {
+    freq: r.freq,
+    start: r.start,
+    ...(r.freq === 'woechentlich' ? { weekdays: r.weekdays, every: r.every } : {}),
+    ...(r.freq === 'monatlich' ? { monthDay: r.monthDay } : {}),
+    ...(r.freq === 'jaehrlich' ? { month: m, day: d } : {}),
+  };
+}
+
+export function repeatValid(r: Repeat): boolean {
+  return r.freq === 'termine' ? r.dates.length > 0 : r.freq !== 'woechentlich' || r.weekdays.length > 0;
+}
+
+/** Aus Titel und Wiederholung einen neuen Stammkunden machen */
+export function repeatToSeries(title: string, r: Repeat): NewSeries {
+  return {
+    title: title.trim(),
+    rule: repeatRule(r),
+    dates: r.freq === 'termine' ? r.dates : undefined,
+    timing: r.timing,
+    remindHour: r.hour,
+  };
+}
+
+/** Auswahl: wie oft, an welchem Tag, ab wann, wann kommt der Kunde – mit Vorschau der naechsten Termine */
+export function RepeatFields({ title, value, onChange, now }: { title: string; value: Repeat; onChange: (r: Repeat) => void; now: number }) {
+  const r = value;
+  const set = (patch: Partial<Repeat>) => onChange({ ...r, ...patch });
+  const rule = repeatRule(r);
+  const preview = useMemo(() => {
+    const temp: Series = {
+      id: 'neu',
+      name: title || 'Neu',
+      title: title || 'Neu',
+      occurrences: r.freq === 'termine' ? r.dates.map((date) => ({ date, items: [] })) : [],
+      rule,
+      timing: r.timing,
+      remindHour: r.hour,
+      customerId: '',
+      dismissed: [],
+      createdAt: now,
+    };
+    return nextOccurrences(temp, now, 3);
+  }, [title, r, rule, now]);
+  const toggleDay = (d: number) =>
+    set({ weekdays: r.weekdays.includes(d) ? r.weekdays.filter((x) => x !== d) : [...r.weekdays, d].sort() });
+
+  return (
+    <>
+      <div className="field">
+        <span>Wie oft?</span>
+        <div className="chips">
+          {(r.dates.length ? [...FREQS, ['termine', 'Feste Termine'] as const] : FREQS).map(([f, l]) => (
+            <button type="button" key={f} className={`chip ${r.freq === f ? 'on' : ''}`} onClick={() => set({ freq: f })}>
+              {l}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {r.freq === 'woechentlich' && (
+        <div className="field">
+          <span>An welchem Tag?</span>
+          <div className="day-row">
+            {WEEKDAYS.map((w, i) => (
+              <button type="button" key={w} className={`day-btn ${r.weekdays.includes(i + 1) ? 'on' : ''}`} onClick={() => toggleDay(i + 1)}>
+                {w}
+              </button>
+            ))}
+          </div>
+          <div className="chips">
+            <button type="button" className={`chip ${r.every === 1 ? 'on' : ''}`} onClick={() => set({ every: 1 })}>
+              Jede Woche
+            </button>
+            <button type="button" className={`chip ${r.every === 2 ? 'on' : ''}`} onClick={() => set({ every: 2 })}>
+              Alle 2 Wochen
+            </button>
+          </div>
+        </div>
+      )}
+
+      {r.freq === 'monatlich' && (
+        <div className="field">
+          <span>An welchem Tag im Monat?</span>
+          <div className="month-grid">
+            {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => (
+              <button type="button" key={d} className={`day-btn ${r.monthDay === d ? 'on' : ''}`} onClick={() => set({ monthDay: d })}>
+                {d === 31 ? 'Letzter' : `${d}.`}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {r.freq === 'jaehrlich' && (
+        <label className="field">
+          <span>An welchem Datum?</span>
+          <input type="date" value={r.yearDate} onChange={(e) => e.target.value && set({ yearDate: e.target.value })} />
+        </label>
+      )}
+
+      {r.freq === 'termine' && (
+        <div className="field">
+          <span>Erkannte Termine (antippen zum Entfernen)</span>
+          <div className="chips">
+            {r.dates.map((d) => (
+              <button type="button" key={d} className="chip on" onClick={() => set({ dates: r.dates.filter((y) => y !== d) })}>
+                {new Date(dayStart(d)).toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', year: '2-digit' })} ✕
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {r.freq !== 'termine' && r.freq !== 'jaehrlich' && (
+        <label className="field">
+          <span>Ab wann?</span>
+          <input type="date" value={r.start} onChange={(e) => e.target.value && set({ start: e.target.value })} />
+        </label>
+      )}
+
+      <div className="field">
+        <span>Wann soll der Kunde kommen?</span>
+        <div className="chips">
+          <button type="button" className={`chip ${r.timing === 'tag' ? 'on' : ''}`} onClick={() => set({ timing: 'tag' })}>
+            Am Tag selbst
+          </button>
+          <button type="button" className={`chip ${r.timing === 'vortag' ? 'on' : ''}`} onClick={() => set({ timing: 'vortag' })}>
+            Am Vorabend
+          </button>
+        </div>
+        <div className="chips">
+          {HOURS.map((h) => (
+            <button type="button" key={h} className={`chip ${r.hour === h ? 'on' : ''}`} onClick={() => set({ hour: h })}>
+              {h}:00
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="series-preview">
+        <strong>{r.freq === 'termine' ? `${r.dates.length} feste Termine` : rule && ruleText(rule)}</strong>
+        {preview.length > 0 ? (
+          <span className="muted small">
+            Nächste: {preview.map((o) => new Date(dayStart(o.date)).toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' })).join(' · ')}
+          </span>
+        ) : (
+          <span className="muted small">Noch kein Termin</span>
+        )}
+      </div>
+    </>
+  );
+}
+
 export interface NewSeries {
   title: string;
   rule?: Rule;
@@ -187,52 +373,11 @@ interface AddProps {
 /** Stammkunde hinzufuegen: selbst eintragen, per Foto oder fertiger Abfallplan */
 export function AddSeriesSheet({ now, onPickPlan, onPayment, onCreate }: AddProps) {
   const today = dateKey(now);
-  const d0 = new Date(now);
-  const isoDow = ((d0.getDay() + 6) % 7) + 1;
   const [title, setTitle] = useState('');
-  const [freq, setFreq] = useState<Freq | 'termine'>('woechentlich');
-  const [weekdays, setWeekdays] = useState<number[]>([isoDow]);
-  const [every, setEvery] = useState<1 | 2>(1);
-  const [monthDay, setMonthDay] = useState(d0.getDate());
-  const [yearDate, setYearDate] = useState(today);
-  const [start, setStart] = useState(today);
-  const [dates, setDates] = useState<string[]>([]);
-  const [timing, setTiming] = useState<'vortag' | 'tag'>('tag');
-  const [hour, setHour] = useState(8);
+  const [rep, setRep] = useState<Repeat>(() => initRepeat(now));
   const [ocr, setOcr] = useState<{ busy: boolean; progress: number; msg?: string }>({ busy: false, progress: 0 });
   const fileRef = useRef<HTMLInputElement>(null);
-
-  const rule: Rule | undefined = useMemo(() => {
-    if (freq === 'termine') return undefined;
-    const [, m, d] = yearDate.split('-').map(Number);
-    return {
-      freq,
-      start,
-      ...(freq === 'woechentlich' ? { weekdays, every } : {}),
-      ...(freq === 'monatlich' ? { monthDay } : {}),
-      ...(freq === 'jaehrlich' ? { month: m, day: d } : {}),
-    };
-  }, [freq, start, weekdays, every, monthDay, yearDate]);
-
-  const preview = useMemo(() => {
-    const temp: Series = {
-      id: 'neu',
-      name: title || 'Neu',
-      title: title || 'Neu',
-      occurrences: freq === 'termine' ? dates.map((date) => ({ date, items: [] })) : [],
-      rule,
-      timing,
-      remindHour: hour,
-      customerId: '',
-      dismissed: [],
-      createdAt: now,
-    };
-    return nextOccurrences(temp, now, 3);
-  }, [title, freq, dates, rule, timing, hour, now]);
-
-  const valid =
-    title.trim().length > 0 &&
-    (freq === 'termine' ? dates.length > 0 : freq !== 'woechentlich' || weekdays.length > 0);
+  const valid = title.trim().length > 0 && repeatValid(rep);
 
   async function onPhoto(file: File) {
     setOcr({ busy: true, progress: 0 });
@@ -244,15 +389,18 @@ export function AddSeriesSheet({ now, onPickPlan, onPayment, onCreate }: AddProp
       if (g.title && !title) setTitle(g.title);
       const found: string[] = [];
       if (g.dates?.length) {
-        setDates(g.dates);
-        setFreq('termine');
+        setRep((r) => ({ ...r, dates: g.dates!, freq: 'termine' }));
         found.push(`${g.dates.length} Termine`);
       } else if (g.rule) {
-        setFreq(g.rule.freq);
-        if (g.rule.weekdays) setWeekdays(g.rule.weekdays);
-        if (g.rule.every) setEvery(g.rule.every);
-        if (g.rule.monthDay) setMonthDay(g.rule.monthDay);
-        found.push(ruleText({ ...g.rule, start: today }));
+        const gr = g.rule;
+        setRep((r) => ({
+          ...r,
+          freq: gr.freq,
+          ...(gr.weekdays ? { weekdays: gr.weekdays } : {}),
+          ...(gr.every ? { every: gr.every } : {}),
+          ...(gr.monthDay ? { monthDay: gr.monthDay } : {}),
+        }));
+        found.push(ruleText({ ...gr, start: today }));
       }
       setOcr({
         busy: false,
@@ -265,9 +413,6 @@ export function AddSeriesSheet({ now, onPickPlan, onPayment, onCreate }: AddProp
       setOcr({ busy: false, progress: 0, msg: 'Foto konnte nicht gelesen werden.' });
     }
   }
-
-  const toggleDay = (d: number) =>
-    setWeekdays((w) => (w.includes(d) ? w.filter((x) => x !== d) : [...w, d].sort()));
 
   return (
     <div className="detail add-series">
@@ -339,124 +484,14 @@ export function AddSeriesSheet({ now, onPickPlan, onPayment, onCreate }: AddProp
         </div>
       )}
 
-      <div className="field">
-        <span>Wie oft?</span>
-        <div className="chips">
-          {(dates.length ? [...FREQS, ['termine', 'Feste Termine'] as const] : FREQS).map(([f, l]) => (
-            <button key={f} className={`chip ${freq === f ? 'on' : ''}`} onClick={() => setFreq(f)}>
-              {l}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {freq === 'woechentlich' && (
-        <div className="field">
-          <span>An welchem Tag?</span>
-          <div className="day-row">
-            {WEEKDAYS.map((w, i) => (
-              <button
-                key={w}
-                className={`day-btn ${weekdays.includes(i + 1) ? 'on' : ''}`}
-                onClick={() => toggleDay(i + 1)}
-              >
-                {w}
-              </button>
-            ))}
-          </div>
-          <div className="chips">
-            <button className={`chip ${every === 1 ? 'on' : ''}`} onClick={() => setEvery(1)}>
-              Jede Woche
-            </button>
-            <button className={`chip ${every === 2 ? 'on' : ''}`} onClick={() => setEvery(2)}>
-              Alle 2 Wochen
-            </button>
-          </div>
-        </div>
-      )}
-
-      {freq === 'monatlich' && (
-        <div className="field">
-          <span>An welchem Tag im Monat?</span>
-          <div className="month-grid">
-            {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => (
-              <button key={d} className={`day-btn ${monthDay === d ? 'on' : ''}`} onClick={() => setMonthDay(d)}>
-                {d === 31 ? 'Letzter' : `${d}.`}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {freq === 'jaehrlich' && (
-        <label className="field">
-          <span>An welchem Datum?</span>
-          <input type="date" value={yearDate} onChange={(e) => e.target.value && setYearDate(e.target.value)} />
-        </label>
-      )}
-
-      {freq === 'termine' && (
-        <div className="field">
-          <span>Erkannte Termine (antippen zum Entfernen)</span>
-          <div className="chips">
-            {dates.map((d) => (
-              <button key={d} className="chip on" onClick={() => setDates((x) => x.filter((y) => y !== d))}>
-                {new Date(dayStart(d)).toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', year: '2-digit' })} ✕
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {freq !== 'termine' && freq !== 'jaehrlich' && (
-        <label className="field">
-          <span>Ab wann?</span>
-          <input type="date" value={start} onChange={(e) => e.target.value && setStart(e.target.value)} />
-        </label>
-      )}
-
-      <div className="field">
-        <span>Wann soll der Kunde kommen?</span>
-        <div className="chips">
-          <button className={`chip ${timing === 'tag' ? 'on' : ''}`} onClick={() => setTiming('tag')}>
-            Am Tag selbst
-          </button>
-          <button className={`chip ${timing === 'vortag' ? 'on' : ''}`} onClick={() => setTiming('vortag')}>
-            Am Vorabend
-          </button>
-        </div>
-        <div className="chips">
-          {HOURS.map((h) => (
-            <button key={h} className={`chip ${hour === h ? 'on' : ''}`} onClick={() => setHour(h)}>
-              {h}:00
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="series-preview">
-        <strong>{freq === 'termine' ? `${dates.length} feste Termine` : rule && ruleText(rule)}</strong>
-        {preview.length > 0 ? (
-          <span className="muted small">
-            Nächste: {preview.map((o) => new Date(dayStart(o.date)).toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' })).join(' · ')}
-          </span>
-        ) : (
-          <span className="muted small">Noch kein Termin</span>
-        )}
-      </div>
+      <RepeatFields title={title} value={rep} onChange={setRep} now={now} />
 
       <button
         className="btn btn-primary btn-block"
         disabled={!valid}
         data-testid="series-save"
         onClick={() =>
-          onCreate({
-            title: title.trim(),
-            rule,
-            dates: freq === 'termine' ? dates : undefined,
-            timing,
-            remindHour: hour,
-          })
+          onCreate(repeatToSeries(title, rep))
         }
       >
         Stammkunde anlegen

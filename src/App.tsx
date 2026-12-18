@@ -26,7 +26,7 @@ import { RedactEditor, type RedactResult } from './photo/RedactEditor';
 import { mergeExtractions, type Extraction } from './domain/extract';
 import { addCustomSeries, addSeries, deleteSeries, syncSeries, updateSeries } from './data/series';
 import { muell2027 } from './data/plans/muell-2027';
-import { AddSeriesSheet, SeriesSheet } from './ui/SeriesSheet';
+import { AddSeriesSheet, SeriesSheet, type NewSeries } from './ui/SeriesSheet';
 import { useSettings } from './data/settings';
 import { SettingsSheet } from './ui/SettingsSheet';
 import { customerOf, pickStable, setTheme, theme } from './theme';
@@ -277,6 +277,15 @@ export default function App() {
   };
 
   // ---------- Stammkunden einrichten ----------
+  // Stammkunde selbst angelegt (Stammkunden-Formular oder "Neuer Kunde" → wiederkehrend)
+  const createSeries = async (n: NewSeries) => {
+    const s = await addCustomSeries(n);
+    await syncSeries(Date.now());
+    if (tutOn && step === TUT.muell) setStep(TUT.abo);
+    setSheet({ type: 'series', id: s.id });
+    showToast(`${customerOf(s.customerId).emoji} „${n.title}“ ist jetzt Stammkunde!`);
+  };
+
   const saveWaste = async (name: string, occ: Occurrence[]) => {
     const s = await addSeries(name, occ);
     await syncSeries(Date.now());
@@ -459,7 +468,7 @@ export default function App() {
           text: (
             <>
               Briefe musst du nicht abtippen: Tipp auf <b>📷</b> und fotografier den Brief. Namen und Adresse schwärzt du vorher,
-              ich lese Betrag und Frist heraus – alles bleibt auf deinem Handy. Mit <b>＋</b> trägst du selbst etwas ein.
+              ich lese Betrag und Frist heraus – alles bleibt auf deinem Handy. Mit <b>＋</b> trägst du selbst etwas ein – mit <b>🔁 Wiederkehrend</b> wird daraus gleich ein Stammkunde.
             </>
           ),
           actions: [next(TUT.glas, 'Verstanden ›')],
@@ -688,6 +697,7 @@ export default function App() {
             auto={autoFill?.draft}
             top={newPhotoTop}
             onSubmit={submitNew}
+            onSubmitSeries={(n) => void createSeries(n)}
           />
         </Sheet>
       )}
@@ -824,13 +834,7 @@ export default function App() {
         <Sheet title="Stammkunde hinzufügen" onClose={() => setSheet(null)}>
           <AddSeriesSheet
             now={now}
-            onCreate={async (n) => {
-              const s = await addCustomSeries(n);
-              await syncSeries(Date.now());
-              if (tutOn && step === TUT.muell) setStep(TUT.abo);
-              setSheet({ type: 'series', id: s.id });
-              showToast(`${customerOf(s.customerId).emoji} „${n.title}“ ist jetzt Stammkunde!`);
-            }}
+            onCreate={(n) => void createSeries(n)}
             onPickPlan={() => setSheet({ type: 'waste' })}
             onPayment={() => setSheet({ type: 'payment' })}
           />
