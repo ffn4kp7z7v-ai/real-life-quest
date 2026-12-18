@@ -1,9 +1,9 @@
 // Macht aus einer gezeichneten Neon-Figur ein echtes Pixel-Sprite:
 // 4-fach rastern, pro 4x4-Block die haeufigste Farbe nehmen (klare Palette statt Kantenmatsch),
 // dann 1-px-Kontur, Licht oben links und Schatten unten rechts – wie handgesetzte Pixel.
-export const SPRITE_W = 40;
-export const SPRITE_H = 60;
-const UP = 4;
+export const SPRITE_W = 72;
+export const SPRITE_H = 108;
+const UP = 3;
 const OUTLINE: [number, number, number] = [13, 8, 32];
 
 const cache = new Map<string, string>();
