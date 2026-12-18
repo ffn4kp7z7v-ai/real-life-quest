@@ -1934,3 +1934,87 @@ a.btn { display: flex; align-items: center; justify-content: center; text-decora
 
 /* ---------- Bilderbuch-Strich fuer alle Tiere ---------- */
 .animal, .detail-animal, .series-animal, .setup-animal, .coach-animal svg { filter: url(#storybook); }
+
+/* ---------- Neon-Bar im Pixel-Stil ("Skyline-Terminal") ---------- */
+.pixel-view { overflow: hidden; }
+.pixel-view img { image-rendering: pixelated; display: block; }
+.pixel-view .px-sky { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.px-train { position: absolute; width: 22%; left: -25%; animation: px-train 16s linear infinite; }
+.px-car { position: absolute; width: 9%; top: 22%; left: 110%; animation: px-car 9s linear infinite; }
+.px-car2 { top: 34%; width: 6%; animation-duration: 14s; animation-delay: -6s; }
+@keyframes px-train { from { left: -25%; } to { left: 110%; } }
+@keyframes px-car { from { left: 110%; } to { left: -12%; } }
+.no-motion .px-train, .no-motion .px-car { animation: none; }
+.no-motion .px-car { display: none; }
+.no-motion .px-train { left: 55%; }
+.px-roof { image-rendering: pixelated; object-fit: fill; filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.35)); }
+
+.scene-cyber .shop-window {
+  background:
+    linear-gradient(180deg, rgba(3, 26, 18, 0.0), rgba(3, 10, 14, 0.35)),
+    var(--px-wall) 0 0 / 96px 144px;
+  image-rendering: pixelated;
+  border-radius: 0;
+  box-shadow: 0 8px 0 #05090c, 0 12px 18px rgba(0, 0, 0, 0.5), inset 0 0 0 3px #05090c;
+}
+.scene-cyber .window-inner {
+  border: 10px solid #3a4652;
+  border-image: none;
+  border-radius: 0;
+  outline: 2px solid #566270;
+  outline-offset: -12px;
+  box-shadow: 0 0 0 2px #05090c, 0 0 14px rgba(61, 255, 154, 0.25), inset 0 0 0 2px #05090c;
+}
+.scene-cyber .counter-pole {
+  height: 18px;
+  border-radius: 0;
+  background:
+    repeating-linear-gradient(90deg, #ffd14a 0 6px, #14181c 6px 12px) 0 100% / 100% 5px no-repeat,
+    linear-gradient(180deg, #8a96a4 0 3px, #566270 3px 10px, #2a323c 10px);
+  box-shadow: 0 4px 0 #05090c;
+}
+.scene-cyber .sales-table {
+  background:
+    linear-gradient(#3dff9a, #3dff9a) 0 0 / 100% 2px no-repeat,
+    var(--px-table) 0 2px / 120px 80px;
+  image-rendering: pixelated;
+  border-radius: 0;
+  box-shadow: 0 8px 0 #05090c, 0 12px 14px rgba(0, 0, 0, 0.5);
+}
+.scene-cyber .sign {
+  background: #031a12;
+  border: 2px solid #3dff9a;
+  border-radius: 0;
+  rotate: 0deg;
+  box-shadow: 0 0 10px rgba(61, 255, 154, 0.45), 4px 4px 0 #05090c;
+}
+.scene-cyber .sign-name {
+  font-family: ui-monospace, 'SF Mono', Menlo, 'Courier New', monospace;
+  font-weight: 800;
+  color: #3dff9a;
+  text-shadow: 0 0 6px rgba(61, 255, 154, 0.7);
+  letter-spacing: 0.5px;
+}
+.scene-cyber .sign-name::after { content: '_'; animation: px-blink 1s steps(1) infinite; }
+@keyframes px-blink { 50% { opacity: 0; } }
+.scene-cyber .sign-more { color: #3dff9a; }
+.scene-cyber .tabbar { background: #06121c; box-shadow: 0 -2px 0 #3dff9a, 0 -4px 12px rgba(61, 255, 154, 0.25); }
+.scene-cyber .btn-serve,
+.scene-cyber .btn-snooze {
+  border-radius: 0;
+  font-family: ui-monospace, 'SF Mono', Menlo, 'Courier New', monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.scene-cyber .btn-serve { background: #031a12; color: #c8ffe2; box-shadow: inset 0 0 0 2px #3dff9a, 0 0 10px rgba(61, 255, 154, 0.4), 4px 4px 0 #05090c; }
+.scene-cyber .btn-snooze { background: #1c1606; color: #fff2c0; box-shadow: inset 0 0 0 2px #ffd14a, 0 0 10px rgba(255, 209, 74, 0.35), 4px 4px 0 #05090c; }
+.scene-cyber .round-btn { border-radius: 0; }
+/* Figuren und Deko verpixelt, mit dunkler Kontur */
+.scene-cyber .animal,
+.scene-cyber .deco-item,
+.scene-cyber .coin-jar { filter: url(#pixelate); }
+/* Strich bzw. Pixel auch fuer wartende und angetippte Figuren behalten */
+.figure:not(.is-front) .figure-emoji { filter: url(#storybook) brightness(0.93) drop-shadow(0 5px 3px rgba(0, 0, 0, 0.28)); }
+.figure.is-selected .figure-emoji { filter: url(#storybook) drop-shadow(0 0 6px #fff) drop-shadow(0 5px 3px rgba(0, 0, 0, 0.28)); }
+.scene-cyber .figure:not(.is-front) .figure-emoji { filter: url(#pixelate) brightness(0.93) drop-shadow(0 5px 0 rgba(0, 0, 0, 0.35)); }
+.scene-cyber .figure.is-selected .figure-emoji { filter: url(#pixelate) drop-shadow(0 0 6px #3dff9a); }

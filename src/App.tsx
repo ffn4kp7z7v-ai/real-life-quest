@@ -576,6 +576,21 @@ export default function App() {
             <feMergeNode in="paint" />
           </feMerge>
         </filter>
+        {/* Pixel-Look fuer die Neon-Bar: dunkle Kontur, dann in 4er-Bloecke rastern */}
+        <filter id="pixelate" x="-5%" y="-5%" width="110%" height="110%" colorInterpolationFilters="sRGB">
+          <feMorphology in="SourceAlpha" operator="dilate" radius="1.5" result="fat" />
+          <feFlood floodColor="#05090c" />
+          <feComposite in2="fat" operator="in" result="line" />
+          <feMerge result="lined">
+            <feMergeNode in="line" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+          <feFlood x="2" y="2" width="1" height="1" floodColor="#000" />
+          <feComposite width="4" height="4" />
+          <feTile result="grid" />
+          <feComposite in="lined" in2="grid" operator="in" />
+          <feMorphology operator="dilate" radius="2" />
+        </filter>
       </svg>
       <div className="deco" aria-hidden="true">
         {theme.decorations.map((d, i) => (

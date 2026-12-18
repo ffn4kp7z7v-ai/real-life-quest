@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { mood } from '../domain/logic';
 import { formatDue, formatEuro } from '../domain/format';
 import type { Task } from '../domain/types';
@@ -6,9 +6,10 @@ import { customerOf, fill, pickStable, theme } from '../theme';
 import type { Scene } from '../theme/types';
 import { PatienceBar } from './PatienceBar';
 import { BeachView } from './scene/BeachView';
-import { CafeFront, NeonRoof, PalmRoof } from './scene/Roof';
+import { CafeFront, PalmRoof } from './scene/Roof';
+import { PixelRoof, PixelView } from './scene/PixelShop';
+import { pixelTable, pixelWall } from './scene/pixel';
 import { CityView } from './scene/CityView';
-import { NeonView } from './scene/NeonView';
 import { phaseAt } from './scene/daytime';
 import { CoinJar } from './scene/CoinJar';
 import { DeskCalendar } from './scene/DeskCalendar';
@@ -254,7 +255,14 @@ export function CafeScreen(props: Props) {
   const pickedDeco = picked?.startsWith('d:') ? deco.find((x) => `d:${x.id}` === picked) : undefined;
 
   return (
-    <div className={`cafe${editing ? ' editing' : ''}`}>
+    <div
+      className={`cafe${editing ? ' editing' : ''}`}
+      style={
+        theme.scene === 'cyber'
+          ? ({ '--px-wall': `url(${pixelWall()})`, '--px-table': `url(${pixelTable()})` } as CSSProperties)
+          : undefined
+      }
+    >
       {editing && (
         <div className="edit-bar" role="status">
           <span className="edit-text">
@@ -280,7 +288,7 @@ export function CafeScreen(props: Props) {
         </div>
       )}
       <div className="shop-window">
-        {theme.scene === 'cyber' ? <NeonRoof /> : theme.scene === 'city' ? <CafeFront name={theme.shopName} /> : <PalmRoof />}
+        {theme.scene === 'cyber' ? <PixelRoof /> : theme.scene === 'city' ? <CafeFront name={theme.shopName} /> : <PalmRoof />}
         <div className="zone-decke">
           {['c1', 'c2', 'c3', 'c4'].map((id) => place(id))}
         </div>
@@ -366,7 +374,7 @@ export function CafeScreen(props: Props) {
 
 /** Aussicht passend zum gewaehlten Laden */
 export function WindowView({ phase, scene = theme.scene }: { phase: ReturnType<typeof phaseAt>; scene?: Scene }) {
-  if (scene === 'cyber') return <NeonView phase={phase} />;
+  if (scene === 'cyber') return <PixelView phase={phase} />;
   if (scene === 'city') return <CityView phase={phase} />;
   return <BeachView phase={phase} />;
 }
