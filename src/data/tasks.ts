@@ -166,6 +166,12 @@ export async function addTutorialTask(step: string, title: string, customerId: s
   });
 }
 
+/** Uebungskunden eines frueheren Durchgangs entfernen (Tutorial nochmal spielen) */
+export async function clearPracticeTasks(): Promise<void> {
+  const old = await db.tasks.filter((t) => t.source === 'tutorial:hallo' || t.source === 'tutorial:weg').toArray();
+  await db.tasks.bulkDelete(old.map((t) => t.id));
+}
+
 /** Offene Uebungskunden wegraeumen (Tutorial uebersprungen) */
 export async function clearTutorialTasks(): Promise<void> {
   const open = await db.tasks.filter((t) => t.source?.startsWith('tutorial:') === true && t.status !== 'erledigt').toArray();
@@ -188,5 +194,12 @@ export async function addBonus(title: string, coins: number): Promise<void> {
     snoozeCount: 0,
     customerId: theme.customers[0].id,
     source: 'tutorial:bonus',
+  });
+}
+
+/** Alles loeschen: Kunden, Fotos, Stammkunden, Deko (Einstellungen loescht der Aufrufer) */
+export async function resetAll(): Promise<void> {
+  await db.transaction('rw', db.tasks, db.photos, db.series, db.deco, async () => {
+    await Promise.all([db.tasks.clear(), db.photos.clear(), db.series.clear(), db.deco.clear()]);
   });
 }

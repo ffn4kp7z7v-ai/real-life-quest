@@ -6,7 +6,9 @@ import {
   createTask,
   addBonus,
   addTutorialTask,
+  clearPracticeTasks,
   clearTutorialTasks,
+  resetAll,
   deleteTask,
   pinTask,
   recallTask,
@@ -519,12 +521,20 @@ export default function App() {
           actions: [next(TUT.ende)],
           highlight: '.sign',
         };
-      case TUT.ende:
+      case TUT.ende: {
+        // Startgeld gibt es nur beim ersten Durchgang (oder nach "Alles zurücksetzen")
+        const paid = tasks?.some((t) => t.source === 'tutorial:bonus');
         return {
           customerId: tutCustomer(0),
-          text: (
+          text: paid ? (
             <>
-              Das war's! 🎉 Hier sind <b>20 {coin} Startgeld</b> für deine erste Deko. Viel Spaß {theme.shopIn}!
+              Das war's – du kennst dich jetzt aus! 🎉 Das Startgeld hast du schon beim ersten Mal bekommen. Unter ⚙️ kannst du
+              das Tutorial jederzeit wiederholen oder mit <b>Alles zurücksetzen</b> ganz von vorn beginnen.
+            </>
+          ) : (
+            <>
+              Das war's! 🎉 Hier sind <b>20 {coin} Startgeld</b> für deine erste Deko. Unter ⚙️ kannst du das Tutorial jederzeit
+              wiederholen oder mit <b>Alles zurücksetzen</b> ganz von vorn beginnen. Viel Spaß {theme.shopIn}!
             </>
           ),
           actions: [
@@ -532,14 +542,16 @@ export default function App() {
               label: "Los geht's!",
               primary: true,
               onClick: async () => {
-                await addBonus('Startgeld vom Tutorial', 20);
                 setStep(TUT_STEPS);
+                if (paid) return;
+                await addBonus('Startgeld vom Tutorial', 20);
                 showToast(`🎉 +20 ${coin} Startgeld im Glas!`);
               },
             },
           ],
-          highlight: '.jar-btn',
+          highlight: paid ? '[aria-label="Einstellungen"]' : '.jar-btn',
         };
+      }
     }
     return null;
   }
@@ -784,10 +796,17 @@ export default function App() {
           <SettingsSheet
             settings={settings}
             onChange={updateSettings}
-            onTutorial={() => {
+            onTutorial={async () => {
+              await clearPracticeTasks();
+              creating.current = undefined;
               updateSettings({ tutorialDone: false, tutorialStep: 0 });
               setSheet(null);
               setTab('cafe');
+            }}
+            onResetAll={async () => {
+              await resetAll();
+              localStorage.removeItem('rlq-settings');
+              window.location.reload();
             }}
           />
         </Sheet>

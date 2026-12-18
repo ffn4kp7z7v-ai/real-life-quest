@@ -1,12 +1,15 @@
+import { useState } from 'react';
 import type { Settings } from '../data/settings';
 
 interface Props {
   settings: Settings;
   onChange: (patch: Partial<Settings>) => void;
   onTutorial: () => void;
+  onResetAll: () => void;
 }
 
-export function SettingsSheet({ settings, onChange, onTutorial }: Props) {
+export function SettingsSheet({ settings, onChange, onTutorial, onResetAll }: Props) {
+  const [confirm, setConfirm] = useState(false);
   return (
     <div className="settings">
       <div className="field">
@@ -38,6 +41,28 @@ export function SettingsSheet({ settings, onChange, onTutorial }: Props) {
         <button className="btn btn-ghost" onClick={onTutorial}>
           🎓 Tutorial nochmal spielen
         </button>
+        <small className="muted">Das Startgeld gibt es nur beim ersten Mal.</small>
+      </div>
+      <div className="field">
+        <span>Alles zurücksetzen</span>
+        {confirm ? (
+          <div className="seg light-seg">
+            <button className="btn btn-danger" onClick={onResetAll}>
+              Ja, alles löschen
+            </button>
+            <button className="btn btn-ghost" onClick={() => setConfirm(false)}>
+              Abbrechen
+            </button>
+          </div>
+        ) : (
+          <button className="btn btn-ghost" onClick={() => setConfirm(true)}>
+            🧨 Alles zurücksetzen
+          </button>
+        )}
+        <small className="muted">
+          Löscht alle Kunden, Fotos, Stammkunden, Münzen und Deko auf diesem Handy. Danach startet das Tutorial neu – mit
+          Startgeld.
+        </small>
       </div>
     </div>
   );
