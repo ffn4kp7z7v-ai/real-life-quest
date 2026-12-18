@@ -13,7 +13,7 @@ export function spriteFor(id: string): string | undefined {
   return cache.get(id);
 }
 
-export function makeSprite(id: string, svgMarkup: string): Promise<string> {
+export function makeSprite(id: string, svgMarkup: string, w = SPRITE_W, h = SPRITE_H): Promise<string> {
   const hit = cache.get(id);
   if (hit) return Promise.resolve(hit);
   const wait = pending.get(id);
@@ -22,7 +22,7 @@ export function makeSprite(id: string, svgMarkup: string): Promise<string> {
     const img = new Image();
     img.onload = () => {
       try {
-        const url = rasterize(img);
+        const url = rasterize(img, w, h);
         cache.set(id, url);
         resolve(url);
       } catch (e) {
@@ -36,9 +36,9 @@ export function makeSprite(id: string, svgMarkup: string): Promise<string> {
   return job;
 }
 
-function rasterize(img: HTMLImageElement): string {
-  const bw = SPRITE_W * UP;
-  const bh = SPRITE_H * UP;
+function rasterize(img: HTMLImageElement, W: number, H: number): string {
+  const bw = W * UP;
+  const bh = H * UP;
   const big = document.createElement('canvas');
   big.width = bw;
   big.height = bh;
@@ -47,8 +47,6 @@ function rasterize(img: HTMLImageElement): string {
   const src = bg.getImageData(0, 0, bw, bh).data;
 
   // 1) Blockweise Mehrheitsfarbe
-  const W = SPRITE_W;
-  const H = SPRITE_H;
   const col = new Array<[number, number, number] | null>(W * H).fill(null);
   for (let y = 0; y < H; y++) {
     for (let x = 0; x < W; x++) {

@@ -56,10 +56,28 @@ export interface Series {
   customerId: string;
   /** regelmaessige Zahlung / Abo mit Vertragsdaten (fuer "Abo kuendigen") */
   contract?: Contract;
+  /** Garantie eines gekauften Gegenstands: Kunde kommt kurz vor Ablauf */
+  warranty?: Warranty;
   /** Termine, deren Kunde von Hand geloescht wurde (kommt nicht wieder) */
   dismissed: string[];
   createdAt: number;
 }
+
+export interface Warranty {
+  /** was gekauft wurde, z. B. "Waschmaschine" */
+  item: string;
+  store?: string;
+  /** Kaufdatum YYYY-MM-DD */
+  purchased?: string;
+  /** letzter Garantietag YYYY-MM-DD */
+  until: string;
+  price?: number;
+  /** Quittung als Bild gespeichert (Foto mit taskId "garantie:<seriesId>") */
+  hasReceipt?: boolean;
+}
+
+/** Erinnerung so viele Tage vor Ablauf der Garantie */
+export const WARRANTY_LEAD_DAYS = 7;
 
 export interface Contract {
   /** Anbieter, z. B. "Streamingdienst" */
@@ -147,11 +165,15 @@ export function appearAt(s: Series, o: Occurrence): number {
 
 /** Frist: Tonnen muessen frueh draussen sein, sonst Ende des Tages */
 export function dueOf(s: Series, o: Occurrence): number {
+  // Garantie: Frist ist der letzte Garantietag
+  if (s.warranty) return dayStart(s.warranty.until) + DAY - 60_000;
   return dayStart(o.date) + (isWaste(s) ? 7 * HOUR : DAY - 60_000);
 }
 
 /** Danach geht der Kunde still wieder (verpasst, ohne Strafe) */
 export function expiresAt(s: Series, o: Occurrence): number {
+  // Garantie: der Kunde bleibt bis die Garantie abgelaufen ist
+  if (s.warranty) return dayStart(s.warranty.until) + DAY + 5 * HOUR;
   return dayStart(o.date) + (isWaste(s) ? 12 * HOUR : DAY + 5 * HOUR);
 }
 

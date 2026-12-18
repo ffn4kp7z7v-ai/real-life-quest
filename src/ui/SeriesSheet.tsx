@@ -1,4 +1,7 @@
-import { useMemo, useRef, useState } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { db } from '../data/db';
+import { receiptKey } from '../data/series';
 import {
   dateKey,
   dayStart,
@@ -21,6 +24,60 @@ interface Props {
   now: number;
   onDelete: () => void;
   onCancelAbo?: () => void;
+}
+
+const fmtDay = (iso: string) =>
+  new Date(dayStart(iso)).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+
+/** Garantie: Gegenstand, Kaufdatum, Ablauf, Erinnerung und das Quittungsbild */
+function WarrantyFacts({ series, now }: { series: Series; now: number }) {
+  const w = series.warranty!;
+  const photo = useLiveQuery(() => db.photos.where('taskId').equals(receiptKey(series.id)).first(), [series.id]);
+  const url = useMemo(() => (photo ? URL.createObjectURL(photo.blob) : undefined), [photo]);
+  useEffect(() => () => void (url && URL.revokeObjectURL(url)), [url]);
+  const [big, setBig] = useState(false);
+  const remind = series.occurrences[0]?.date;
+  const over = dayStart(w.until) + 86_400_000 <= now;
+  return (
+    <>
+      <dl className="facts">
+        <dt>Gegenstand</dt>
+        <dd>{w.item}</dd>
+        {w.store && (
+          <>
+            <dt>Gekauft bei</dt>
+            <dd>{w.store}</dd>
+          </>
+        )}
+        {w.purchased && (
+          <>
+            <dt>Kaufdatum</dt>
+            <dd>{fmtDay(w.purchased)}</dd>
+          </>
+        )}
+        {w.price !== undefined && (
+          <>
+            <dt>Preis</dt>
+            <dd>{w.price.toFixed(2).replace('.', ',')} €</dd>
+          </>
+        )}
+        <dt>Garantie bis</dt>
+        <dd>{over ? `${fmtDay(w.until)} (abgelaufen)` : fmtDay(w.until)}</dd>
+        {remind && !over && (
+          <>
+            <dt>Erinnerung</dt>
+            <dd>{fmtDay(remind)}</dd>
+          </>
+        )}
+      </dl>
+      {url && (
+        <button className="btn btn-ghost btn-block" onClick={() => setBig((b) => !b)}>
+          🧾 {big ? 'Quittung zuklappen' : 'Quittung ansehen'}
+        </button>
+      )}
+      {url && big && <img className="receipt-full" src={url} alt={`Quittung: ${w.item}`} />}
+    </>
+  );
 }
 
 function downloadIcs(s: Series, now: number) {
@@ -100,6 +157,7 @@ export function SeriesSheet({ series, now, onDelete, onCancelAbo }: Props) {
           )}
         </dl>
       )}
+      {series.warranty && <WarrantyFacts series={series} now={now} />}
       {onCancelAbo && (
         <button className="btn btn-cancel-abo btn-block" onClick={onCancelAbo}>
           ✂️ Abo kündigen
@@ -113,9 +171,11 @@ export function SeriesSheet({ series, now, onDelete, onCancelAbo }: Props) {
         erinnert dich das Handy auch, wenn die App geschlossen ist.
       </p>
 
-      <h3 className="section-title dark">{allDates ? `Terminplan (${upcoming.length})` : 'Nächste Termine'}</h3>
-      {upcoming.length === 0 && <p className="muted">Keine weiteren Termine.</p>}
-      {[...byMonth.entries()].map(([month, list]) => (
+      {!series.warranty && (
+        <h3 className="section-title dark">{allDates ? `Terminplan (${upcoming.length})` : 'Nächste Termine'}</h3>
+      )}
+      {!series.warranty && upcoming.length === 0 && <p className="muted">Keine weiteren Termine.</p>}
+      {!series.warranty && [...byMonth.entries()].map(([month, list]) => (
         <div key={month} className="month">
           <div className="month-name">{month}</div>
           <ul className="dates">
@@ -138,7 +198,7 @@ export function SeriesSheet({ series, now, onDelete, onCancelAbo }: Props) {
         </div>
       ))}
 
-      {upcoming.length > 5 && (
+      {!series.warranty && upcoming.length > 5 && (
         <button className="btn btn-ghost btn-block plan-toggle" onClick={() => setAllDates((v) => !v)} aria-expanded={allDates}>
           {allDates ? '▲ Terminplan einklappen' : `▼ Alle ${upcoming.length} Termine zeigen`}
         </button>
@@ -367,11 +427,12 @@ interface AddProps {
   now: number;
   onPickPlan: () => void;
   onPayment: () => void;
+  onWarranty: () => void;
   onCreate: (s: NewSeries) => void;
 }
 
 /** Stammkunde hinzufuegen: selbst eintragen, per Foto oder fertiger Abfallplan */
-export function AddSeriesSheet({ now, onPickPlan, onPayment, onCreate }: AddProps) {
+export function AddSeriesSheet({ now, onPickPlan, onPayment, onWarranty, onCreate }: AddProps) {
   const today = dateKey(now);
   const [title, setTitle] = useState('');
   const [rep, setRep] = useState<Repeat>(() => initRepeat(now));
@@ -438,6 +499,13 @@ export function AddSeriesSheet({ now, onPickPlan, onPayment, onCreate }: AddProp
           <span className="list-text">
             <strong>Zahlung / Abo</strong>
             <span className="muted small">Mit Kündigen-Knopf</span>
+          </span>
+        </button>
+        <button className="plan-opt" onClick={onWarranty}>
+          <span className="list-emoji">🧾</span>
+          <span className="list-text">
+            <strong>Garantie</strong>
+            <span className="muted small">Quittung hochladen, Erinnerung vor Ablauf</span>
           </span>
         </button>
       </div>

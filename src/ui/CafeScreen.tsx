@@ -68,6 +68,12 @@ export function gistOf(task: Task): string | undefined {
 }
 
 export function speechLine(task: Task, now: number): string {
+  if (task.seriesKey && task.dueAt && /^Garantie für .+ läuft am /.test(task.title)) {
+    const day = (t: number) => new Date(new Date(t).toDateString()).getTime();
+    const days = Math.max(0, Math.round((day(task.dueAt) - day(now)) / 86_400_000));
+    const when = days <= 0 ? 'heute' : days === 1 ? 'morgen' : `in ${days} Tagen`;
+    return `Achtung, deine Garantie läuft ${when} aus! ${task.title}. Falls etwas kaputt ist: jetzt reklamieren, die Quittung hab ich dabei.`;
+  }
   if (task.seriesKey && task.dueAt) {
     const today = new Date(task.dueAt).toDateString() === new Date(now).toDateString();
     const waste = task.title.endsWith('rausstellen');

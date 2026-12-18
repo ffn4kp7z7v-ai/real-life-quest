@@ -2001,18 +2001,17 @@ a.btn { display: flex; align-items: center; justify-content: center; text-decora
 .scene-cyber .btn-serve { background: #031a12; color: #c8ffe2; box-shadow: inset 0 0 0 2px #3dff9a, 0 0 10px rgba(61, 255, 154, 0.4), 4px 4px 0 #05090c; }
 .scene-cyber .btn-snooze { background: #1c1606; color: #fff2c0; box-shadow: inset 0 0 0 2px #ffd14a, 0 0 10px rgba(255, 209, 74, 0.35), 4px 4px 0 #05090c; }
 .scene-cyber .round-btn { border-radius: 0; }
-/* Figuren und Deko verpixelt, mit dunkler Kontur */
-.scene-cyber .animal,
-.scene-cyber .deco-item,
-.scene-cyber .coin-jar { filter: url(#pixelate); }
+/* Figuren und Deko sind echte Pixel-Sprites (pixelSprite.ts) – kein SVG-Filter, den zeigt das iPhone nicht zuverlaessig */
+.scene-cyber .coin-jar { filter: drop-shadow(0 0 6px rgba(62, 242, 255, 0.45)); }
+.scene-cyber .deco-item.px-sprite { filter: drop-shadow(0 0 4px rgba(62, 242, 255, 0.35)); }
 /* Strich bzw. Pixel auch fuer wartende und angetippte Figuren behalten */
 .figure:not(.is-front) .figure-emoji { filter: url(#storybook) brightness(0.93) drop-shadow(0 5px 3px rgba(0, 0, 0, 0.28)); }
 .figure.is-selected .figure-emoji { filter: url(#storybook) drop-shadow(0 0 6px #fff) drop-shadow(0 5px 3px rgba(0, 0, 0, 0.28)); }
-.scene-cyber .figure:not(.is-front) .figure-emoji { filter: url(#pixelate) brightness(0.93) drop-shadow(0 5px 0 rgba(0, 0, 0, 0.35)); }
-.scene-cyber .figure.is-selected .figure-emoji { filter: url(#pixelate) drop-shadow(0 0 6px #3dff9a); }
+.scene-cyber .figure:not(.is-front) .figure-emoji { filter: brightness(0.93) drop-shadow(0 5px 0 rgba(0, 0, 0, 0.35)); }
+.scene-cyber .figure.is-selected .figure-emoji { filter: drop-shadow(0 0 6px #3dff9a); }
 
 /* Neon-Bar: der vorderste Kunde steht direkt am Fenster – gross, nur Oberkoerper sichtbar */
-.scene-cyber .figure.is-front .figure-emoji { filter: url(#pixelate) drop-shadow(0 0 10px rgba(0, 240, 255, 0.35)); }
+.scene-cyber .figure.is-front .figure-emoji { filter: drop-shadow(0 0 10px rgba(0, 240, 255, 0.35)); }
 
 /* Bilderbuch: feine Tusche-Linien an jeder Flaeche (Dschungel + Stadt), nicht an Linien und Augen */
 .scene-jungle .animal :is(ellipse, circle, rect, path, polygon):not([stroke]):not([fill="#2a1d14"]):not([fill="#fff8e8"]):not([fill="#111"]):not([fill="#fff"]):not([fill="#1b1410"]):not([fill^="rgba"]),
@@ -2078,3 +2077,25 @@ a.btn { display: flex; align-items: center; justify-content: center; text-decora
 .sill-row .z-bank .deco-item { width: 42px; height: 48px; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.3)); }
 .editing .sill-row .z-fenster.empty { height: 90px; }
 .editing .sill-row .z-bank.empty { height: 40px; }
+
+/* Garantie: Quittung als kleine Vorschau */
+.receipt-thumb { display: block; max-width: 140px; max-height: 180px; margin: 6px 0; border-radius: 8px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25); object-fit: cover; }
+.receipt-full { display: block; width: 100%; border-radius: 10px; margin: 8px 0; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+/* Vorschlag im "Neuer Kunde"-Menü: Quittung mit Garantie */
+.suggest-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  border: 2px dashed #d9c59a;
+  background: #fffaf0;
+  color: var(--c-ink);
+  border-radius: 14px;
+  padding: 10px 12px;
+  margin: 10px 0 2px;
+  font: inherit;
+  cursor: pointer;
+}
+.suggest-row .list-text { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.suggest-row .list-emoji { font-size: 24px; }

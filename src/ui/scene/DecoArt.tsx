@@ -1,5 +1,6 @@
 // Gezeichnete Deko-Teile. Haengend: viewBox 60x100 (Schnur oben), Topf: 60x70, Fenster: 100x160.
-import type { ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { makeSprite, spriteFor } from './pixelSprite';
 import { DECO_CITY } from './decoCity';
 import { DECO_CYBER } from './decoCyber';
 
@@ -423,11 +424,48 @@ const ART: Record<string, { view: string; draw: () => ReactNode }> = {
 
 export function DecoArt({ id, className }: { id: string; className?: string }) {
   const a = ART[id] ?? DECO_CYBER[id] ?? DECO_CITY[id];
+  // Neon-Deko wird wie die Neon-Kunden zu einem echten Pixel-Sprite (kein SVG-Filter: iPhone zeigt den nicht)
+  const pixel = !!DECO_CYBER[id];
+  const key = `deco:${id}`;
+  const [sprite, setSprite] = useState(() => (pixel ? spriteFor(key) : undefined));
+  const ref = useRef<SVGSVGElement>(null);
+  useEffect(() => {
+    if (!pixel || !a) return setSprite(undefined);
+    const ready = spriteFor(key);
+    if (ready) return setSprite(ready);
+    const el = ref.current;
+    if (!el) return;
+    const [, , vw, vh] = a.view.split(' ').map(Number);
+    const clone = el.cloneNode(true) as SVGSVGElement;
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    clone.setAttribute('width', String(vw));
+    clone.setAttribute('height', String(vh));
+    clone.removeAttribute('class');
+    let alive = true;
+    // gleiche Pixeldichte wie die Kunden (72 Pixel auf 100 Einheiten)
+    makeSprite(key, new XMLSerializer().serializeToString(clone), Math.round(vw * 0.72), Math.round(vh * 0.72))
+      .then((url) => alive && setSprite(url))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [pixel, key, a]);
   if (!a) return null;
+  const [, , vw, vh] = a.view.split(' ').map(Number);
   return (
     // Haengendes und Bilder haengen oben, alles Stehende steht unten auf seinem Platz
-    <svg className={className} viewBox={a.view} preserveAspectRatio={a.view.endsWith(' 100') ? 'xMidYMin meet' : 'xMidYMax meet'} aria-hidden="true">
-      {a.draw()}
+    <svg
+      ref={ref}
+      className={sprite ? `${className ?? ''} px-sprite` : className}
+      viewBox={a.view}
+      preserveAspectRatio={a.view.endsWith(' 100') ? 'xMidYMin meet' : 'xMidYMax meet'}
+      aria-hidden="true"
+    >
+      {sprite ? (
+        <image href={sprite} x="0" y="0" width={vw} height={vh} preserveAspectRatio="none" style={{ imageRendering: 'pixelated' }} />
+      ) : (
+        a.draw()
+      )}
     </svg>
   );
 }

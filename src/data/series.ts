@@ -1,5 +1,18 @@
 import { DAY } from '../domain/logic';
-import { appearAt, dueOf, expiresAt, occurrencesOf, occurrenceTitle, type Occurrence, type Rule, type Series } from '../domain/series';
+import {
+  appearAt,
+  dateKey,
+  dueOf,
+  expiresAt,
+  occurrencesOf,
+  occurrenceTitle,
+  WARRANTY_LEAD_DAYS,
+  type Occurrence,
+  type Rule,
+  type Series,
+  type Warranty,
+} from '../domain/series';
+import { addPhotos, type PendingPhoto } from './photos';
 import type { Task } from '../domain/types';
 import { theme } from '../theme';
 import { db } from './db';
@@ -55,11 +68,37 @@ export async function updateSeries(id: string, patch: Partial<Series>): Promise<
 }
 
 export async function deleteSeries(id: string): Promise<void> {
-  await db.transaction('rw', db.series, db.tasks, async () => {
+  await db.transaction('rw', db.series, db.tasks, db.photos, async () => {
     const open = await db.tasks.filter((t) => t.seriesKey?.startsWith(`${id}|`) === true && t.status !== 'erledigt').toArray();
     await db.tasks.bulkDelete(open.map((t) => t.id));
+    await db.photos.where('taskId').equals(receiptKey(id)).delete();
     await db.series.delete(id);
   });
+}
+
+/** Unter diesem Schluessel liegt das Quittungsbild eines Garantie-Stammkunden */
+export function receiptKey(seriesId: string): string {
+  return `garantie:${seriesId}`;
+}
+
+/** Garantie eintragen: ein Kunde kommt eine Woche vor Ablauf und bleibt bis zum letzten Tag */
+export async function addWarrantySeries(w: Warranty, receipt?: PendingPhoto, customerId?: string): Promise<Series> {
+  const [y, m, d] = w.until.split('-').map(Number);
+  // eine Woche vorher – laeuft sie frueher ab, kommt der Kunde gleich heute
+  const remind = new Date(Math.max(new Date(y, m - 1, d - WARRANTY_LEAD_DAYS, 12).getTime(), Date.now()));
+  const untilText = new Date(y, m - 1, d).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  const title = `Garantie für ${w.item} läuft am ${untilText} ab`;
+  const s = await addCustomSeries({
+    title,
+    dates: [dateKey(remind.getTime())],
+    timing: 'tag',
+    remindHour: 10,
+    customerId,
+  });
+  const warranty: Warranty = { ...w, hasReceipt: !!receipt };
+  await db.series.update(s.id, { warranty, name: `Garantie: ${w.item}` });
+  if (receipt) await addPhotos(receiptKey(s.id), [receipt]);
+  return { ...s, warranty, name: `Garantie: ${w.item}` };
 }
 
 export interface SyncResult {
@@ -88,7 +127,9 @@ export async function syncSeries(now = Date.now()): Promise<SyncResult> {
     }
     // 2. Neue Termine ab Vorabend anstellen
     for (const s of await db.series.toArray()) {
-      for (const o of occurrencesOf(s, now - 2 * DAY, now + 2 * DAY)) {
+      // Garantie-Kunden bleiben bis zum Ablauf: auch einen etwas aelteren Termin noch anstellen
+      const back = s.warranty ? (WARRANTY_LEAD_DAYS + 2) * DAY : 2 * DAY;
+      for (const o of occurrencesOf(s, now - back, now + 2 * DAY)) {
         if (appearAt(s, o) > now || expiresAt(s, o) <= now) continue;
         const key = `${s.id}|${o.date}`;
         if (s.dismissed.includes(key)) continue;
@@ -96,7 +137,7 @@ export async function syncSeries(now = Date.now()): Promise<SyncResult> {
         const task: Task = {
           id: newId(),
           title: occurrenceTitle(s, o),
-          kind: s.contract ? 'rechnung' : 'termin',
+          kind: s.contract ? 'rechnung' : s.warranty ? 'frist' : 'termin',
           effort: 'klein',
           dueAt: dueOf(s, o),
           amount: s.contract?.amount,

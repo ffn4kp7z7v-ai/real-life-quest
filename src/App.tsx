@@ -24,7 +24,7 @@ import { addPhotos, type PendingPhoto } from './data/photos';
 import { PhotoPicker, PhotoStrip } from './photo/PhotoStrip';
 import { RedactEditor, type RedactResult } from './photo/RedactEditor';
 import { mergeExtractions, type Extraction } from './domain/extract';
-import { addCustomSeries, addSeries, deleteSeries, syncSeries, updateSeries } from './data/series';
+import { addCustomSeries, addSeries, addWarrantySeries, deleteSeries, syncSeries, updateSeries } from './data/series';
 import { muell2027 } from './data/plans/muell-2027';
 import { AddSeriesSheet, SeriesSheet, type NewSeries } from './ui/SeriesSheet';
 import { useSettings } from './data/settings';
@@ -38,6 +38,7 @@ import { KasseScreen } from './ui/KasseScreen';
 import { Sheet } from './ui/Sheet';
 import { SnoozeSheet } from './ui/SnoozeSheet';
 import { TaskForm } from './ui/TaskForm';
+import { WarrantySetup } from './ui/WarrantySetup';
 import { CalendarSheet, buildEntries } from './ui/CalendarSheet';
 import { DecoShop } from './ui/DecoShop';
 import { WaitingSheet } from './ui/WaitingSheet';
@@ -47,7 +48,7 @@ import { WasteSetup } from './ui/WasteSetup';
 import { PaymentSetup, type NewPayment } from './ui/PaymentSetup';
 import { CancelSheet } from './ui/CancelSheet';
 import { Coach, TUT, TUT_STEPS, type CoachAction } from './ui/Tutorial';
-import type { Occurrence } from './domain/series';
+import type { Occurrence, Warranty } from './domain/series';
 import type { ReactNode } from 'react';
 
 type Tab = 'cafe' | 'dschungel' | 'kasse';
@@ -65,6 +66,7 @@ type SheetState =
   | { type: 'theme' }
   | { type: 'waste' }
   | { type: 'payment' }
+  | { type: 'warranty' }
   | { type: 'cancel'; seriesId: string; practice?: boolean }
   | null;
 
@@ -268,6 +270,16 @@ export default function App() {
         </span>
         <PhotoPicker onPick={(file) => setPhotoJob({ file, target: { kind: 'newPage' } })} compact />
       </div>
+      {newCustomer.photos.length === 0 && (
+        <button type="button" className="suggest-row" onClick={() => setSheet({ type: 'warranty' })} data-testid="suggest-warranty">
+          <span className="list-emoji">🧾</span>
+          <span className="list-text">
+            <strong>Quittung mit Garantie?</strong>
+            <span className="muted small">Hochladen – ich erinnere dich, bevor die Garantie abläuft</span>
+          </span>
+          <span aria-hidden="true">›</span>
+        </button>
+      )}
     </div>
   );
 
@@ -284,6 +296,17 @@ export default function App() {
     if (tutOn && step === TUT.muell) setStep(TUT.abo);
     setSheet({ type: 'series', id: s.id });
     showToast(`${customerOf(s.customerId).emoji} „${n.title}“ ist jetzt Stammkunde!`);
+  };
+
+  // Quittung mit Garantie: Kunde kommt eine Woche vor Ablauf
+  const saveWarranty = async (w: Warranty, receipt: PendingPhoto | undefined, customerId: string) => {
+    const s = await addWarrantySeries(w, receipt, customerId);
+    await syncSeries(Date.now());
+    showToast(`${customerOf(s.customerId).emoji} Garantie für ${w.item} gemerkt – ich komme eine Woche vorher!`);
+    if (tutOn && step === TUT.garantie) {
+      setSheet(null);
+      setStep(TUT.foto);
+    } else setSheet({ type: 'series', id: s.id });
   };
 
   const saveWaste = async (name: string, occ: Occurrence[]) => {
@@ -441,7 +464,7 @@ export default function App() {
           ),
           actions: [
             { label: 'Zahlung eintragen', primary: true, onClick: () => setSheet({ type: 'payment' }) },
-            { label: 'Später', onClick: () => setStep(TUT.foto) },
+            { label: 'Später', onClick: () => setStep(TUT.garantie) },
           ],
         };
       case TUT.aboKuendigen: {
@@ -458,10 +481,25 @@ export default function App() {
             ...(sid
               ? [{ label: '✂️ Abo kündigen', primary: true, onClick: () => setSheet({ type: 'cancel', seriesId: sid, practice: true }) }]
               : []),
-            { label: 'Weiter ›', onClick: () => setStep(TUT.foto) },
+            { label: 'Weiter ›', onClick: () => setStep(TUT.garantie) },
           ],
         };
       }
+      case TUT.garantie:
+        return {
+          customerId: tutCustomer(3),
+          text: (
+            <>
+              Hast du etwas mit <b>Garantie</b> gekauft – Handy, Waschmaschine, Kopfhörer? Gib mir die <b>🧾 Quittung</b>, ich lese
+              Kaufdatum und Garantie heraus und komme <b>eine Woche bevor sie abläuft</b> – auch wenn das erst in zwei Jahren
+              ist. Später findest du das unter <b>＋</b> → „Quittung mit Garantie“.
+            </>
+          ),
+          actions: [
+            { label: '🧾 Quittung hochladen', primary: true, onClick: () => setSheet({ type: 'warranty' }) },
+            { label: 'Später', onClick: () => setStep(TUT.foto) },
+          ],
+        };
       case TUT.foto:
         return {
           customerId: tutCustomer(3),
@@ -837,6 +875,7 @@ export default function App() {
             onCreate={(n) => void createSeries(n)}
             onPickPlan={() => setSheet({ type: 'waste' })}
             onPayment={() => setSheet({ type: 'payment' })}
+            onWarranty={() => setSheet({ type: 'warranty' })}
           />
         </Sheet>
       )}
@@ -850,6 +889,15 @@ export default function App() {
               if (!tutOn) setSheet({ type: 'series', id: s.id });
             }}
             onManual={() => setSheet({ type: 'addSeries' })}
+          />
+        </Sheet>
+      )}
+      {sheet?.type === 'warranty' && (
+        <Sheet title="🧾 Garantie merken" onClose={() => setSheet(null)}>
+          <WarrantySetup
+            now={now}
+            customerId={tutOn && step === TUT.garantie ? tutCustomer(3) : undefined}
+            onSave={(w, r, c) => void saveWarranty(w, r, c)}
           />
         </Sheet>
       )}
@@ -869,7 +917,7 @@ export default function App() {
               const sid = sheet.seriesId;
               setSheet(null);
               if (sheet.practice) {
-                if (tutOn && step === TUT.aboKuendigen) setStep(TUT.foto);
+                if (tutOn && step === TUT.aboKuendigen) setStep(TUT.garantie);
                 return;
               }
               const x = seriesList.find((y) => y.id === sid);

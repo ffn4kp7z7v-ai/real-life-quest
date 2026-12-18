@@ -166,3 +166,115 @@ export function cancelLetter(c: { provider: string; customerNo?: string; name?: 
   ].join('\n');
   return { subject, body };
 }
+
+// ---------- Quittung / Garantie ----------
+
+export interface WarrantyGuess {
+  /** was gekauft wurde */
+  item?: string;
+  /** Geschaeft */
+  store?: string;
+  /** Kaufdatum YYYY-MM-DD */
+  purchased?: string;
+  /** Garantie in Monaten */
+  months?: number;
+  /** ausdruecklich genanntes Ende ("Garantie bis …"), YYYY-MM-DD */
+  until?: string;
+  price?: number;
+}
+
+const STORES =
+  /(?<![\p{L}])(media ?markt|saturn|amazon|otto|ikea|lidl|aldi(?: süd| nord)?|dm|rossmann|kaufland|rewe|edeka|netto|penny|obi|bauhaus|hornbach|toom|apple|cyberport|conrad|expert|euronics|notebooksbilliger|galaxus|decathlon|thalia|tchibo|xxxlutz|höffner|zalando|h&m|zara|douglas|müller|globus|real|bosch|samsung|miele|ikea)(?![\p{L}])/iu;
+const NOT_ITEM = /(?<![\p{L}])(summe|gesamt|total|zwischensumme|mwst|ust|steuer|netto|brutto|bar|ec[- ]?karte|kartenzahlung|girocard|visa|mastercard|rückgeld|rueckgeld|gegeben|zu zahlen|betrag|rabatt|pfand|datum|uhrzeit|kasse|bon|kassenbon|beleg|filiale|tel|telefon|www|danke|ust-id|steuer-nr|lieferkosten|versand|versandkosten|porto|liefergebühr)(?![\p{L}])/iu;
+const PRICE_IN_LINE = /(-?\d{1,5}(?:[.,]\d{3})*[.,]\d{2})\s*(?:€|eur|euro|[ab]\b)?\s*$/i;
+
+const pad = (n: number) => String(n).padStart(2, '0');
+const isoOf = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
+function datesIn(line: string): Date[] {
+  const out: Date[] = [];
+  for (const m of line.matchAll(/\b(\d{1,2})\s?\.\s?(\d{1,2})\s?\.\s?(\d{4}|\d{2})\b/g)) {
+    let y = +m[3];
+    if (y < 100) y += 2000;
+    const d = new Date(y, +m[2] - 1, +m[1], 12);
+    if (d.getMonth() === +m[2] - 1) out.push(d);
+  }
+  for (const m of line.matchAll(/\b(\d{4})-(\d{2})-(\d{2})\b/g)) {
+    const d = new Date(+m[1], +m[2] - 1, +m[3], 12);
+    if (d.getMonth() === +m[2] - 1) out.push(d);
+  }
+  return out;
+}
+
+/** Liest eine Quittung/Rechnung: Gegenstand, Geschaeft, Kaufdatum, Garantiedauer, Preis */
+export function guessWarranty(text: string, now: number): WarrantyGuess {
+  const g: WarrantyGuess = {};
+  const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const all = lines.join('\n');
+
+  // Garantie bis …
+  for (const l of lines) {
+    if (!/garantie|gewährleistung|gewaehrleistung/i.test(l) || !/bis|ende|endet|gültig|gueltig/i.test(l)) continue;
+    const d = datesIn(l).find((x) => x.getTime() > now - 400 * 86_400_000);
+    if (d) {
+      g.until = isoOf(d);
+      break;
+    }
+  }
+  // Garantiedauer: "2 Jahre Garantie", "Garantie: 24 Monate", "3 J. Herstellergarantie"
+  const dur =
+    all.match(/(\d{1,2})\s*(jahre?|j\.|monate?|mon\.)\s*(?:hersteller-?|händler-?|haendler-?|verlängerte |erweiterte )?(?:garantie|gewährleistung|gewaehrleistung)/i) ??
+    all.match(/(?:garantie|gewährleistung|gewaehrleistung)[^\d\n]{0,25}(\d{1,2})\s*(jahre?|j\.|monate?|mon\.)/i);
+  if (dur) {
+    const n = +dur[1];
+    const months = /^j/i.test(dur[2]) ? n * 12 : n;
+    if (months > 0 && months <= 240) g.months = months;
+  }
+
+  // Kaufdatum: Zeile mit Datum-Wort, sonst erstes Datum in der Vergangenheit
+  const past = (d: Date) => d.getTime() <= now + 86_400_000 && d.getTime() > now - 15 * 365 * 86_400_000;
+  const dateLine = lines.find((l) => /(kaufdatum|rechnungsdatum|belegdatum|datum|verkauft am|gekauft am)/i.test(l) && datesIn(l).some(past));
+  const purchased = (dateLine ? datesIn(dateLine) : lines.flatMap(datesIn)).find(past);
+  if (purchased) g.purchased = isoOf(purchased);
+
+  // Geschaeft: bekannter Name, sonst die erste Textzeile oben
+  const st = all.match(STORES);
+  if (st) g.store = st[1].replace(/\b\p{L}/gu, (c) => c.toUpperCase());
+  else {
+    const head = lines.slice(0, 4).find((l) => /\p{L}{3}/u.test(l) && !NOT_ITEM.test(l) && !/\d{3,}/.test(l) && !PRICE_IN_LINE.test(l));
+    if (head) g.store = head.slice(0, 40);
+  }
+
+  // Gegenstand: teuerste Artikelzeile (nicht Summe, MwSt, Zahlung …)
+  let best: { name: string; price: number } | undefined;
+  for (const l of lines) {
+    if (NOT_ITEM.test(l) || /garantie/i.test(l)) continue;
+    const m = l.match(PRICE_IN_LINE);
+    if (!m) continue;
+    const price = Number(m[1].replace(/\.(?=\d{3})/g, '').replace(',', '.'));
+    const name = l
+      .slice(0, m.index)
+      .replace(/^\s*\d+\s*(x|stk\.?|st\.?)\s*/i, '')
+      .replace(/\s+\d+\s*(x|stk\.?)\s*$/i, '')
+      .replace(/[\s.:*-]+$/, '')
+      .trim();
+    if (!/\p{L}{3}/u.test(name) || !(price > 0)) continue;
+    if (!best || price > best.price) best = { name, price };
+  }
+  if (best) {
+    g.item = best.name.slice(0, 40);
+    g.price = best.price;
+  }
+  const total = findAmount(lines);
+  if (total !== undefined && g.price === undefined) g.price = total;
+  return g;
+}
+
+/** Ende der Garantie: ausdruecklich genannt, sonst Kaufdatum + Monate */
+export function warrantyEnd(purchased: string, months: number): string {
+  const [y, m, d] = purchased.split('-').map(Number);
+  const end = new Date(y, m - 1 + months, d, 12);
+  // 31.01. + 1 Monat -> Monatsende statt 03.03.
+  if (end.getDate() !== d) end.setDate(0);
+  return isoOf(end);
+}
