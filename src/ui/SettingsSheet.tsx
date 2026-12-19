@@ -1,3 +1,4 @@
+import { BUILD, hardReload } from '../update';
 import { useState } from 'react';
 import type { Settings } from '../data/settings';
 
@@ -66,6 +67,13 @@ export function SettingsSheet({ settings, onChange, onTutorial, onResetAll }: Pr
           🎓 Tutorial nochmal spielen
         </button>
         <small className="muted">Das Startgeld gibt es nur beim ersten Mal.</small>
+      </div>
+      <div className="field">
+        <span>App-Version</span>
+        <button className="btn btn-ghost" onClick={() => void hardReload()} data-testid="hard-reload">
+          🔄 Neueste Version laden
+        </button>
+        <small className="muted">Stand: {BUILD}. Deine Kunden, Münzen und Deko bleiben erhalten.</small>
       </div>
       <div className="field">
         <span>Alles zurücksetzen</span>

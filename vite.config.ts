@@ -5,11 +5,20 @@ import { VitePWA } from 'vite-plugin-pwa';
 // BASE_PATH wird fuer GitHub Pages gesetzt (z. B. /real-life-quest/).
 // Lokal und spaeter in Capacitor bleibt es '/'.
 const base = process.env.BASE_PATH ?? '/';
+// Versionskennung: steht im Code und in version.json. Weicht sie ab, holt sich die App die neue Version.
+const build = new Date().toISOString().slice(0, 16).replace('T', ' ');
 
 export default defineConfig({
   base,
+  define: { __BUILD__: JSON.stringify(build) },
   plugins: [
     react(),
+    {
+      name: 'version-json',
+      generateBundle() {
+        this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ build }) });
+      },
+    },
     VitePWA({
       registerType: 'autoUpdate',
       workbox: {
