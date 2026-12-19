@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { mood } from '../domain/logic';
 import { formatDue, formatEuro } from '../domain/format';
 import type { Task } from '../domain/types';
@@ -112,6 +112,15 @@ export function CafeScreen(props: Props) {
   const selectedTask = queue.find((t) => t.id === selected);
   // Einrichten: angetipptes Teil
   const [picked, setPicked] = useState<string | null>(null);
+  // Bei wenig Platz wird das Fenster kleiner: Figuren im gleichen Verhaeltnis mitverkleinern (--k = 1 bei voller Hoehe)
+  const innerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = innerRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => el.style.setProperty('--k', String(Math.min(1, el.clientHeight / FULL_WINDOW_H))));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   useEffect(() => {
     if (focus) setSelected(focus.id);
@@ -309,7 +318,7 @@ export function CafeScreen(props: Props) {
         </div>
         <div className="window-body">
           {wall('l')}
-          <div className={`window-inner phase-${phase}`}>
+          <div ref={innerRef} className={`window-inner phase-${phase}`}>
             <WindowView phase={phase} />
             {effect && (
               <div key={effect.key} className={`leaving leaving-${effect.kind}`} aria-live="polite">
@@ -364,7 +373,8 @@ export function CafeScreen(props: Props) {
           </div>
         </div>
         <div className="counter-pole" />
-        {front && !effect && !editing && (
+        {/* Platz fuer die Knoepfe bleibt immer frei, damit der Laden nicht springt */}
+        {front && !effect && !editing ? (
           <div className="counter">
             <button className="btn btn-serve" onClick={() => onServe(front)}>
               ✓ Bedienen
@@ -372,6 +382,10 @@ export function CafeScreen(props: Props) {
             <button className="btn btn-snooze" onClick={() => onSnooze(front)}>
               {theme.away.icon} Wegschicken
             </button>
+          </div>
+        ) : (
+          <div className="counter counter-empty" aria-hidden="true">
+            <span className="btn btn-serve">✓</span>
           </div>
         )}
       </div>
@@ -411,11 +425,14 @@ export function slotOf(i: number) {
 
 /** Neon-Bar: der vorderste Kunde steht direkt hinter der Scheibe – gross, Kopf oben im Fenster, Beine abgeschnitten */
 const AT_WINDOW = 330;
+/** Innenhoehe des Fensters bei vollem Platz (Masse der Figuren gelten dafuer) */
+const FULL_WINDOW_H = 268;
+const px = (n: number) => `calc(${n}px * var(--k, 1))`;
 function frontAtWindow(customerId: string) {
   const [, headY] = headBoxOf(customerId);
   const scale = AT_WINDOW / 150;
   // Oberkante des Kopfes ~44px unter der Fensteroberkante
-  return { left: '50%', height: AT_WINDOW, bottom: `calc(100% - ${Math.round(AT_WINDOW + 44 - (headY - 2) * scale)}px)`, zIndex: 12 };
+  return { left: '50%', height: px(AT_WINDOW), bottom: `calc(100% - ${px(Math.round(AT_WINDOW + 44 - (headY - 2) * scale))})`, zIndex: 12 };
 }
 
 function Crowd({ queue, now, hideFront, selected, onSelect }: {
@@ -438,7 +455,7 @@ function Crowd({ queue, now, hideFront, selected, onSelect }: {
           <button
             key={t.id}
             className={`figure mood-${m}${i === 0 ? ' is-front' : ''}${selected === t.id ? ' is-selected' : ''}`}
-            style={atWindow ? frontAtWindow(t.customerId) : { left: `${slot.x}%`, bottom: `${slot.y}%`, height: slot.size, zIndex: 10 - i }}
+            style={atWindow ? frontAtWindow(t.customerId) : { left: `${slot.x}%`, bottom: `${slot.y}%`, height: px(slot.size), zIndex: 10 - i }}
             onClick={() => onSelect(t.id)}
             aria-label={`${c.name}: ${t.title}`}
           >

@@ -2178,3 +2178,16 @@ a.btn { display: flex; align-items: center; justify-content: center; text-decora
 .spend-total { border-top: 1px solid rgba(0, 0, 0, 0.12); padding-top: 6px; }
 .receipt-sheet .photo-head { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
 .chip { color: var(--c-ink, #2b2014); }
+
+/* ---------- Laden passt immer ohne Scrollen auf den Bildschirm ---------- */
+/* Feste Teile (Dach, Knoepfe, Tisch) behalten ihre Groesse, das Fenster schrumpft bei wenig Platz. */
+.app.on-cafe { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
+.on-cafe .main { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding-bottom: calc(env(safe-area-inset-bottom) + 80px); }
+.on-cafe .cafe { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.on-cafe .cafe > * { flex-shrink: 0; }
+.on-cafe .cafe > .shop-window { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.on-cafe .shop-window > * { flex-shrink: 0; }
+.on-cafe .shop-window > .window-body { flex: 0 1 338px; min-height: 190px; }
+.on-cafe .window-inner { min-height: 0; }
+.on-cafe .wall .z-wand { min-height: 0; }
+.counter-empty { visibility: hidden; pointer-events: none; }

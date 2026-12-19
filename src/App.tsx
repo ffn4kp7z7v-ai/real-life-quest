@@ -636,7 +636,7 @@ export default function App() {
   const sheetSeries = sheet?.type === 'series' ? seriesList.find((x) => x.id === sheet.id) : undefined;
 
   return (
-    <div className={`app scene-${theme.scene}${settings.motion ? '' : ' no-motion'}`} style={theme.colors as CSSProperties}>
+    <div className={`app scene-${theme.scene}${settings.motion ? '' : ' no-motion'}${tab === 'cafe' ? ' on-cafe' : ''}`} style={theme.colors as CSSProperties}>
       {/* Bilderbuch-Strich: Tuschekontur mit leichtem Zittern fuer alle Tiere */}
       <SceneFilters />
       <div className="deco" aria-hidden="true">
