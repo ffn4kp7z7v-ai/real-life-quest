@@ -52,10 +52,11 @@ import { DecoShop } from './ui/DecoShop';
 import { WaitingSheet } from './ui/WaitingSheet';
 import { StatsSheet } from './ui/StatsSheet';
 import { statsOf } from './domain/stats';
-import { activeContracts, aboCheckDue, isHelper, planDue, planPicks } from './domain/helpers';
+import { activeContracts, aboCheckDue, isHelper, planDue, planPicks, postDue } from './domain/helpers';
 import { AboCheckView, PlanView } from './ui/HelperSheet';
 import { LetterSheet } from './ui/LetterSheet';
 import { MailSheet } from './ui/MailSheet';
+import { fetchGmail, gmailClientId, gmailDisconnect, gmailToken } from './domain/gmail';
 import { inMailbox, mailToDraft, nextMailDay, parsePasted } from './domain/mail';
 import { perMonth } from './domain/stats';
 import type { Special } from './ui/CafeScreen';
@@ -488,10 +489,38 @@ export default function App() {
       const wk = planDue(tasks, now, settings.planDay);
       if (wk && (await addHelperTask(`helper:plan:${wk}`, 'Dein Wochenplan', planPicks(tasks).map((t) => t.id))))
         showToast('🌅 Der Wochen-Kunde ist da!');
+      const gm = settings.gmail;
+      const pk = gm?.connected && gmailClientId(gm.clientId) ? postDue(tasks, now, settings.mailDay, gm.lastCheck) : undefined;
+      if (pk && (await addHelperTask(`helper:post:${pk}`, 'Post-Tag'))) showToast('📬 Post-Tag! Der Postbote ist da.');
       const mk = aboCheckDue(tasks, seriesList, now);
       if (mk && (await addHelperTask(`helper:abo:${mk}`, 'Abo-Check'))) showToast('✂️ Zeit für den Abo-Check!');
     })();
   }, [now, tutOn, tasks === undefined, seriesList.length, settings.planDay]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // ---------- Postfach (Gmail) abrufen: direkt vom Handy, ohne Server ----------
+  const [mailBusy, setMailBusy] = useState(false);
+  const checkMailbox = async (helper?: Task) => {
+    const clientId = gmailClientId(settings.gmail?.clientId);
+    if (!clientId) return setSheet({ type: 'mail' });
+    setMailBusy(true);
+    try {
+      const at = await gmailToken(clientId);
+      const since = settings.gmail?.lastCheck ?? Date.now() - 14 * DAY;
+      const known = new Set((tasks ?? []).map((t) => t.extId).filter((x): x is string => !!x));
+      const mails = await fetchGmail(at, since, known);
+      const postDay = new Date().getDay() === settings.mailDay % 7;
+      // am Post-Tag (oder beim Postboten) gleich ans Fenster, sonst in den Briefkasten bis zum Post-Tag
+      const until = helper || postDay ? Date.now() - 1 : nextMailDay(Date.now(), settings.mailDay);
+      await addMailTasks(mails.map((m) => ({ ...mailToDraft(m, Date.now()), extId: m.id })), until);
+      updateSettings({ gmail: { ...settings.gmail, connected: true, lastCheck: Date.now() } });
+      if (helper) await serve(helper);
+      showToast(mails.length ? `📬 ${mails.length} neue ${mails.length === 1 ? 'Mail' : 'Mails'} gefunden!` : '📭 Keine neue Papierkram-Post – super!');
+    } catch (e) {
+      showToast(`📭 ${(e as Error).message}`);
+    } finally {
+      setMailBusy(false);
+    }
+  };
 
   const specialOf = (t: Task): Special | undefined => {
     if (t.source.startsWith('helper:plan:')) {
@@ -516,6 +545,11 @@ export default function App() {
         ),
       };
     }
+    if (t.source.startsWith('helper:post:'))
+      return {
+        serveLabel: '✓ Ja, bitte',
+        speech: <p>Post-Tag! 📬 Soll ich in deinem Postfach nach neuen Rechnungen, Abos und Verträgen schauen? Alles Neue stelle ich dir dann ans Fenster.</p>,
+      };
     if (t.source.startsWith('helper:abo:')) {
       const list = activeContracts(seriesList);
       const sum = list.reduce((a, x) => a + (x.contract?.amount ?? 0) * perMonth(x, now), 0);
@@ -666,7 +700,8 @@ export default function App() {
           text: (
             <>
               Und Rechnungen per <b>E-Mail</b>? Wirf sie in den <b>📬 Briefkasten</b>: Mail-Text kopieren und einfügen (oder auf Android „Teilen“). Am{' '}
-              <b>Post-Tag</b> bringe ich dir alle auf einmal als Kunden ans Fenster – Betrag und Frist lese ich selbst heraus.
+              <b>Post-Tag</b> bringe ich dir alle auf einmal als Kunden ans Fenster – Betrag und Frist lese ich selbst heraus. Mit <b>Gmail</b> kannst du dein
+              Postfach sogar <b>verbinden</b>, dann schaut der 📬 Postbote jede Woche selbst nach.
             </>
           ),
           actions: [next(TUT.glas)],
@@ -866,14 +901,20 @@ export default function App() {
             queue={queue}
             now={now}
             effect={effect}
-            onServe={(t) => (t.source.startsWith('helper:abo:') ? setSheet({ type: 'helper', id: t.id }) : serve(t))}
+            onServe={(t) =>
+              t.source.startsWith('helper:abo:')
+                ? setSheet({ type: 'helper', id: t.id })
+                : t.source.startsWith('helper:post:')
+                  ? void checkMailbox(t)
+                  : serve(t)
+            }
             special={specialOf}
             onMail={() => setSheet({ type: 'mail' })}
             mailCount={mailbox.length}
             onSnooze={(t) =>
               t.source.startsWith('tutorial:') ? snooze(t, Date.now() + 60_000) : setSheet({ type: 'snooze', id: t.id })
             }
-            onOpen={(t) => setSheet({ type: isHelper(t) ? 'helper' : 'detail', id: t.id })}
+            onOpen={(t) => (t.source.startsWith('helper:post:') ? setSheet({ type: 'mail' }) : setSheet({ type: isHelper(t) ? 'helper' : 'detail', id: t.id }))}
             cancelable={cancelable}
             onCancelAbo={(sid) => setSheet({ type: 'cancel', seriesId: sid })}
             onNew={() => {
@@ -1155,6 +1196,21 @@ export default function App() {
             }}
             onDelete={(id) => void deleteTask(id)}
             onDay={() => setSheet({ type: 'settings' })}
+            gmail={{
+              ready: !!gmailClientId(settings.gmail?.clientId),
+              fromBuild: !!gmailClientId(undefined),
+              clientId: settings.gmail?.clientId ?? '',
+              connected: !!settings.gmail?.connected,
+              lastCheck: settings.gmail?.lastCheck,
+              busy: mailBusy,
+            }}
+            onClientId={(clientId) => updateSettings({ gmail: { ...settings.gmail, clientId: clientId.trim() || undefined } })}
+            onCheck={() => void checkMailbox()}
+            onDisconnect={() => {
+              gmailDisconnect();
+              updateSettings({ gmail: { clientId: settings.gmail?.clientId } });
+              showToast('🔌 Postfach getrennt');
+            }}
           />
         </Sheet>
       )}

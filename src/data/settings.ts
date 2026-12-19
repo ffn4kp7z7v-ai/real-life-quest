@@ -22,6 +22,8 @@ export interface Settings {
   mailDay: number;
   /** Wochenrueckblick dieser Woche schon angeschaut (Wochen-Kennung) */
   reviewSeen?: string;
+  /** Gmail-Verbindung (der Zugangsschluessel selbst wird nie gespeichert) */
+  gmail?: { clientId?: string; connected?: boolean; lastCheck?: number };
 }
 
 const KEY = 'rlq-settings';

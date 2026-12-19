@@ -46,6 +46,8 @@ export interface Task {
   expiresAt?: number;
   /** Nur beim Wochen-Kunden: die 3 vorgeschlagenen Kunden (IDs) */
   picks?: string[];
+  /** Herkunft ausserhalb der App, z. B. "gmail:<id>" (damit nichts doppelt kommt) */
+  extId?: string;
 }
 
 /** Das, was beim Anlegen/Bearbeiten eingegeben wird – egal aus welcher Quelle. */

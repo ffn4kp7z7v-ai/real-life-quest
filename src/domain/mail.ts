@@ -120,6 +120,9 @@ export function mailToDraft(m: Mail, now: number): TaskDraft {
   const ex = extractDraft(ocr, now);
   const d = ex.draft;
   let title = d.title && d.title.length > 2 ? d.title : (m.subject ?? 'E-Mail').slice(0, 60);
+  // neues Abo erkannt (Willkommens-/Vertragsmail): als Abo pruefen
+  const all = `${m.subject ?? ''}\n${m.body}`;
+  if (/\babo(nnement)?\b|mitgliedschaft|pro monat|monatlich|\/\s?monat/i.test(all) && !/mahnung|zahlungserinnerung/i.test(all)) title = 'Neues Abo prüfen';
   // allgemeine Titel mit dem Absender ergaenzen ("Rechnung bezahlen – Musterstrom")
   const who = (ex.sender ?? m.from)?.replace(/\s+(gmbh|ag|kg|se|ug|e\.?\s?v\.?)$/i, '').trim();
   if (who && who.length < 30 && !title.toLowerCase().includes(who.toLowerCase().split(' ')[0])) title = `${title} – ${who}`;

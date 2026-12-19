@@ -240,7 +240,7 @@ export async function pinTasks(ids: string[]): Promise<void> {
 }
 
 /** E-Mails in den Briefkasten: sie kommen am Post-Tag als Kunden ans Fenster */
-export async function addMailTasks(drafts: TaskDraft[], until: number): Promise<void> {
+export async function addMailTasks(drafts: (TaskDraft & { extId?: string })[], until: number): Promise<void> {
   const now = Date.now();
   for (const d of drafts) {
     await db.tasks.add({
@@ -253,6 +253,7 @@ export async function addMailTasks(drafts: TaskDraft[], until: number): Promise<
       snoozeCount: 0,
       customerId: await pickCustomer(),
       source: 'email',
+      extId: d.extId,
     });
   }
 }

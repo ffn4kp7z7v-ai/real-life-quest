@@ -57,3 +57,12 @@ export function aboCheckDue(tasks: Task[], series: Series[], now: number): strin
 
 export const WEEKDAY_NAMES = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
 
+
+/** Post-Tag mit verbundenem Postfach: der Postbote fragt, ob er nachsehen soll */
+export function postDue(tasks: Task[], now: number, mailDay: number, lastCheck: number | undefined): string | undefined {
+  const wk = weekKey(now);
+  if (tasks.some((t) => t.source === `helper:post:${wk}`)) return undefined;
+  const arrive = weekStart(now) + (mailDay - 1) * DAY + 8 * HOUR;
+  if (now < arrive || (lastCheck ?? 0) >= arrive) return undefined;
+  return wk;
+}
