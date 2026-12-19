@@ -48,8 +48,11 @@ interface Props {
   onShop: () => void;
   /** Zettel antippen: Liste aller Wartenden */
   onWaiting: () => void;
+  onStats: () => void;
   /** Diesen Kunden ans Fenster holen und seine Sprechblase zeigen */
   focus?: { id: string; key: number };
+  /** Tutorial: Sprechblase des vordersten Kunden offen halten */
+  autoSelect?: boolean;
   buttonSide: 'right' | 'left';
   /** Einrichten-Modus */
   places: Place[];
@@ -103,7 +106,7 @@ function zonesOf(key: string, deco: PlacedDeco[]): Zone[] {
 export function CafeScreen(props: Props) {
   const {
     queue, now, effect, onServe, onSnooze, onOpen, cancelable, onCancelAbo, onNew, onCamera, photoCounts, onCalendar, soon, coins, deco,
-    onShop, onWaiting, focus, buttonSide, places, arrangement, editing, onMove, onMoveButtons, onRemoveDeco, onEditDone,
+    onShop, onWaiting, onStats, focus, autoSelect, buttonSide, places, arrangement, editing, onMove, onMoveButtons, onRemoveDeco, onEditDone,
   } = props;
   const [front, ...rest] = queue;
   const phase = phaseAt(new Date(now));
@@ -117,7 +120,7 @@ export function CafeScreen(props: Props) {
   useEffect(() => {
     const el = innerRef.current;
     if (!el || typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(() => el.style.setProperty('--k', String(Math.min(1, el.clientHeight / FULL_WINDOW_H))));
+    const ro = new ResizeObserver(() => el.style.setProperty('--k', String(Math.min(1.3, el.clientHeight / FULL_WINDOW_H))));
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
@@ -125,6 +128,9 @@ export function CafeScreen(props: Props) {
   useEffect(() => {
     if (focus) setSelected(focus.id);
   }, [focus]);
+  useEffect(() => {
+    if (autoSelect && front && !selectedTask) setSelected(front.id);
+  }, [autoSelect, front, selectedTask]);
   useEffect(() => {
     if (!editing) setPicked(null);
     else setSelected(null);
@@ -172,6 +178,19 @@ export function CafeScreen(props: Props) {
       return (
         <button className="jar-btn" onClick={onShop} aria-label="Münzglas: Deko kaufen">
           <CoinJar coins={coins} />
+        </button>
+      );
+    if (key === 'x:notiz')
+      return (
+        <button className="stats-note" onClick={onStats} aria-label="Statistik-Zettel: Ausgaben und Abos zusammengerechnet" data-testid="stats-note">
+          <span className="sn-rings" />
+          <span className="sn-bars">
+            <i style={{ height: '45%' }} />
+            <i style={{ height: '80%' }} />
+            <i style={{ height: '30%' }} />
+            <i style={{ height: '60%' }} />
+          </span>
+          <span className="sn-label">Zahlen</span>
         </button>
       );
     if (key === 'x:zettel')
@@ -353,6 +372,11 @@ export function CafeScreen(props: Props) {
                 </div>
               )
             )}
+            {front && !selectedTask && !effect && !editing && (
+              <button className="tap-hint" onClick={() => setSelected(front.id)}>
+                👆 Tipp mich an
+              </button>
+            )}
             {selectedTask && !effect && !editing && (
               <Bubble
                 key={selectedTask.id}
@@ -361,6 +385,8 @@ export function CafeScreen(props: Props) {
                 photos={photoCounts.get(selectedTask.id) ?? 0}
                 arrowX={slotOf(queue.indexOf(selectedTask)).x}
                 onOpen={() => onOpen(selectedTask)}
+                onServe={() => onServe(selectedTask)}
+                onSnooze={() => onSnooze(selectedTask)}
                 onCancelAbo={cancelable(selectedTask) ? () => onCancelAbo(cancelable(selectedTask)!) : undefined}
                 onClose={() => setSelected(null)}
               />
@@ -373,21 +399,6 @@ export function CafeScreen(props: Props) {
           </div>
         </div>
         <div className="counter-pole" />
-        {/* Platz fuer die Knoepfe bleibt immer frei, damit der Laden nicht springt */}
-        {front && !effect && !editing ? (
-          <div className="counter">
-            <button className="btn btn-serve" onClick={() => onServe(front)}>
-              ✓ Bedienen
-            </button>
-            <button className="btn btn-snooze" onClick={() => onSnooze(front)}>
-              {theme.away.icon} Wegschicken
-            </button>
-          </div>
-        ) : (
-          <div className="counter counter-empty" aria-hidden="true">
-            <span className="btn btn-serve">✓</span>
-          </div>
-        )}
       </div>
 
       <section className="sales-table" aria-label="Verkaufstisch">
@@ -467,12 +478,14 @@ function Crowd({ queue, now, hideFront, selected, onSelect }: {
   );
 }
 
-function Bubble({ task, now, photos, arrowX, onOpen, onCancelAbo, onClose }: {
+function Bubble({ task, now, photos, arrowX, onOpen, onServe, onSnooze, onCancelAbo, onClose }: {
   task: Task;
   now: number;
   photos: number;
   arrowX: number;
   onOpen: () => void;
+  onServe: () => void;
+  onSnooze: () => void;
   onCancelAbo?: () => void;
   onClose: () => void;
 }) {
@@ -501,6 +514,14 @@ function Bubble({ task, now, photos, arrowX, onOpen, onCancelAbo, onClose }: {
         <PatienceBar task={task} now={now} />
         <span className="bubble-more">Details ›</span>
       </button>
+      <div className="bubble-actions">
+        <button className="btn btn-serve" onClick={onServe}>
+          ✓ Bedienen
+        </button>
+        <button className="btn btn-snooze" onClick={onSnooze}>
+          <span className="btn-icon">{theme.away.icon}</span> Wegschicken
+        </button>
+      </div>
       {onCancelAbo && (
         <div className="bubble-foot">
           <button className="bubble-cancel" onClick={onCancelAbo}>

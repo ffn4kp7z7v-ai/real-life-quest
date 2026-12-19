@@ -45,6 +45,8 @@ import { WarrantySetup } from './ui/WarrantySetup';
 import { CalendarSheet, buildEntries } from './ui/CalendarSheet';
 import { DecoShop } from './ui/DecoShop';
 import { WaitingSheet } from './ui/WaitingSheet';
+import { StatsSheet } from './ui/StatsSheet';
+import { statsOf } from './domain/stats';
 import { arrange, decoOfScene, freePlace, placesFor, thingsOf, type Fixture } from './domain/deco';
 import { moveDeco, removeDeco } from './data/deco';
 import { WasteSetup } from './ui/WasteSetup';
@@ -73,6 +75,7 @@ type SheetState =
   | { type: 'warranty' }
   | { type: 'cancel'; seriesId: string; practice?: boolean }
   | { type: 'receipt'; key: string }
+  | { type: 'stats' }
   | null;
 
 type PhotoTarget = { kind: 'new' } | { kind: 'newPage' } | { kind: 'task'; taskId: string };
@@ -412,7 +415,7 @@ export default function App() {
           text: (
             <>
               Hallo und willkommen {theme.shopIn}! Jeder Kunde am Fenster bringt eine <b>Aufgabe aus deinem echten Leben</b> –
-              Rechnung, Brief, Termin. Ist sie erledigt, tippst du auf <b>✓ Bedienen</b> und bekommst {coin}. Probier's mit mir!
+              Rechnung, Brief, Termin. Tippst du einen Kunden an, erzählt er dir sein Anliegen. Ist es erledigt, tippst du in seiner Sprechblase auf <b>✓ Bedienen</b> und bekommst {coin}. Probier's mit mir!
             </>
           ),
           actions: [],
@@ -570,8 +573,21 @@ export default function App() {
               Geld im Monat oder Jahr draufging.
             </>
           ),
-          actions: [next(TUT.zettel)],
+          actions: [next(TUT.statistik)],
           highlight: '.tabbar .tab:nth-child(3)',
+        };
+      case TUT.statistik:
+        return {
+          customerId: tutCustomer(3),
+          text: (
+            <>
+              Und der <b>Zettel mit den bunten Balken</b>? Da rechne ich alles für dich zusammen: <b>feste Kosten</b> deiner Abos im
+              Monat, <b>Ausgaben</b> nach Kategorie, was noch <b>offen</b> ist – und eine Strichliste, was du schon geschafft hast. Nur
+              wenn du draufguckst. Versprochen!
+            </>
+          ),
+          actions: [next(TUT.zettel)],
+          highlight: '.stats-note',
         };
       case TUT.zettel:
         return {
@@ -697,7 +713,9 @@ export default function App() {
             deco={shopDeco}
             onShop={() => setSheet({ type: 'shop' })}
             onWaiting={() => setSheet({ type: 'waiting' })}
+            onStats={() => setSheet({ type: 'stats' })}
             focus={focus}
+            autoSelect={tutOn && (step === TUT.hallo || step === TUT.weg)}
             buttonSide={settings.buttonSide}
             places={places}
             arrangement={arrangement}
@@ -731,6 +749,7 @@ export default function App() {
             receipts={receipts}
             photoCounts={photoCounts}
             onOpenReceipt={(r) => setSheet({ type: 'receipt', key: r.key })}
+            onStats={() => setSheet({ type: 'stats' })}
             onReopen={async (t) => {
               await reopenTask(t.id);
               showToast('↩ Wieder in der Schlange');
@@ -930,6 +949,18 @@ export default function App() {
       {sheet?.type === 'payment' && (
         <Sheet title="Regelmäßige Zahlung" onClose={() => setSheet(null)}>
           <PaymentSetup now={now} customerId={tutOn && step === TUT.abo ? tutCustomer(2) : undefined} onSave={(p) => void savePayment(p)} />
+        </Sheet>
+      )}
+      {sheet?.type === 'stats' && (
+        <Sheet title="📝 Zahlen-Zettel" onClose={() => setSheet(null)}>
+          <StatsSheet
+            stats={statsOf(tasks ?? [], seriesList, now)}
+            onOpenSeries={(id) => setSheet({ type: 'series', id })}
+            onKasse={() => {
+              setSheet(null);
+              setTab('kasse');
+            }}
+          />
         </Sheet>
       )}
       {sheet?.type === 'receipt' && receipts.find((r) => r.key === sheet.key) && (() => {

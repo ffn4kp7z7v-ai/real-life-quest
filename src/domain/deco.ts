@@ -155,11 +155,12 @@ export const KIND_LABEL: Record<DecoKind, string> = {
 };
 
 /** Feste Teile, die man nur umstellen (nicht kaufen) kann */
-export type Fixture = 'kalender' | 'glas' | 'zettel';
+export type Fixture = 'kalender' | 'glas' | 'zettel' | 'notiz';
 export const FIXTURES: Record<Fixture, { name: string; zones: Zone[]; home: string }> = {
   kalender: { name: 'Kalender', zones: ['tisch', 'wand'], home: 't1' },
   glas: { name: 'Münzglas', zones: ['tisch'], home: 't2' },
   zettel: { name: 'Zettel', zones: ['tisch', 'wand'], home: 't4' },
+  notiz: { name: 'Statistik-Zettel', zones: ['wand', 'tisch'], home: 'wl1' },
 };
 export const FIXTURE_IDS = Object.keys(FIXTURES) as Fixture[];
 
@@ -207,11 +208,15 @@ export interface Thing {
 }
 
 export function thingsOf(deco: PlacedDeco[], layout: Partial<Record<Fixture, string>>): Thing[] {
+  const fx = (f: Fixture) => ({ key: `x:${f}`, zones: FIXTURES[f].zones, want: layout[f] ?? FIXTURES[f].home });
+  // Neue feste Teile (noch nie umgestellt) verdraengen keine gekaufte Deko: sie kommen zuletzt
+  const late = FIXTURE_IDS.filter((f) => f === 'notiz' && !layout[f]);
   return [
-    ...FIXTURE_IDS.map((f) => ({ key: `x:${f}`, zones: FIXTURES[f].zones, want: layout[f] ?? FIXTURES[f].home })),
+    ...FIXTURE_IDS.filter((f) => !late.includes(f)).map(fx),
     ...[...deco]
       .sort((a, b) => a.boughtAt - b.boughtAt)
       .map((d) => ({ key: `d:${d.id}`, zones: itemOf(d.itemId)?.zones ?? [], want: LEGACY[d.slot] ?? d.slot })),
+    ...late.map(fx),
   ];
 }
 

@@ -279,16 +279,23 @@ export function repeatValid(r: Repeat): boolean {
 }
 
 /** Aus Titel und Wiederholung einen neuen Stammkunden machen */
-export function repeatToSeries(title: string, r: Repeat): NewSeries {
+export function repeatToSeries(title: string, r: Repeat, amount?: number): NewSeries {
   return {
     title: title.trim(),
     rule: repeatRule(r),
     dates: r.freq === 'termine' ? r.dates : undefined,
     timing: r.timing,
     remindHour: r.hour,
-    contract: r.abo.on
-      ? { provider: title.trim(), email: r.abo.email.trim() || undefined, customerNo: r.abo.customerNo.trim() || undefined }
-      : undefined,
+    // Abo-Haken oder ein Betrag: als regelmaessige Zahlung merken (zaehlt dann zu den festen Kosten)
+    contract:
+      r.abo.on || amount !== undefined
+        ? {
+            provider: title.trim(),
+            amount,
+            email: (r.abo.on && r.abo.email.trim()) || undefined,
+            customerNo: (r.abo.on && r.abo.customerNo.trim()) || undefined,
+          }
+        : undefined,
   };
 }
 

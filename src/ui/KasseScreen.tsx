@@ -13,9 +13,10 @@ interface Props {
   /** Anzahl Fotos je Kunde / Garantie (fuer das Quittungs-Symbol) */
   photoCounts: Map<string, number>;
   onOpenReceipt: (r: Receipt) => void;
+  onStats: () => void;
 }
 
-export function KasseScreen({ done, now, onReopen, receipts, photoCounts, onOpenReceipt }: Props) {
+export function KasseScreen({ done, now, onReopen, receipts, photoCounts, onOpenReceipt, onStats }: Props) {
   const coins = done.reduce((s, t) => s + (t.coinsEarned ?? 0), 0);
   const today = dayKey(now);
   const todayDone = done.filter((t) => t.completedAt && dayKey(t.completedAt) === today);
@@ -46,6 +47,9 @@ export function KasseScreen({ done, now, onReopen, receipts, photoCounts, onOpen
         </div>
       </div>
 
+      <button className="btn btn-small kasse-stats" onClick={onStats} data-testid="kasse-stats">
+        📝 Zahlen-Zettel: alles zusammengerechnet
+      </button>
       <Receipts list={receipts} now={now} photoCounts={photoCounts} onOpen={onOpenReceipt} />
 
       <h3 className="section-title">Zuletzt bedient</h3>

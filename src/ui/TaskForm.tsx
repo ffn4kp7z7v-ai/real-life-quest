@@ -75,7 +75,8 @@ export function TaskForm({ initial, isEdit, auto, top, onSubmit, onSubmitSeries 
     e.preventDefault();
     if (!title.trim()) return;
     if (repeating && onSubmitSeries) {
-      if (repeatValid(rep)) onSubmitSeries(repeatToSeries(title, rep));
+      const a = amount.trim() ? Number(amount.replace(',', '.')) : undefined;
+      if (repeatValid(rep)) onSubmitSeries(repeatToSeries(title, rep, a !== undefined && Number.isFinite(a) ? a : undefined));
       return;
     }
     const parsedAmount = amount.trim() ? Number(amount.replace(',', '.')) : undefined;
