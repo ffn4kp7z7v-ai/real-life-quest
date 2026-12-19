@@ -399,11 +399,6 @@ export function CafeScreen(props: Props) {
                 </div>
               )
             )}
-            {front && !selectedTask && !effect && !editing && (
-              <button className="tap-hint" onClick={() => setSelected(front.id)}>
-                👆 Tipp mich an
-              </button>
-            )}
             {selectedTask && !effect && !editing && (
               <Bubble
                 key={selectedTask.id}

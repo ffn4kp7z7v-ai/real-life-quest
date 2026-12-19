@@ -2198,15 +2198,6 @@ a.btn { display: flex; align-items: center; justify-content: center; text-decora
 .bubble-actions { display: flex; gap: 8px; padding: 4px 12px 10px; flex: 0 0 auto; }
 .bubble-actions .btn { flex: 1; padding: 10px 6px; font-size: 15px; min-height: 44px; }
 .bubble.pop .bubble-foot { padding-top: 0; }
-.tap-hint { white-space: nowrap;
-  position: absolute; z-index: 15; left: 50%; bottom: 8px; translate: -50% 0;
-  border: 0; border-radius: 999px; padding: 6px 14px; font: inherit; font-weight: 800; font-size: 14px;
-  background: rgba(255, 252, 240, 0.94); color: #2b2014; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
-  animation: hint-bob 1.8s ease-in-out infinite;
-}
-@keyframes hint-bob { 0%, 100% { translate: -50% 0; } 50% { translate: -50% -5px; } }
-.no-motion .tap-hint { animation: none; }
-.scene-cyber .tap-hint { background: #15121f; color: #3ef2ff; border: 2px solid #3ef2ff; border-radius: 0; font-family: inherit; }
 .on-cafe .cafe > .shop-window { flex: 1 1 auto; max-height: 640px; }
 .bubble.pop, .bubble.pop.has-abo { max-height: calc(100% - 40px); }
 .bubble-actions .btn { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 4px; min-width: 0; white-space: nowrap; font-size: 14px; padding: 8px 4px; min-height: 42px; }
