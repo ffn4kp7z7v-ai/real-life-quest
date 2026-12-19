@@ -16,10 +16,16 @@ export interface Settings {
   tutorialDone: boolean;
   /** Name fuer Kuendigungsschreiben (nur auf diesem Handy) */
   name: string;
+  /** Wochen-Kunde: an diesem Wochentag (1=Mo … 7=So) kommt er mit dem Wochenplan */
+  planDay: number;
+  /** Post-Tag: an diesem Wochentag kommen die gesammelten E-Mails als Kunden */
+  mailDay: number;
+  /** Wochenrueckblick dieser Woche schon angeschaut (Wochen-Kennung) */
+  reviewSeen?: string;
 }
 
 const KEY = 'rlq-settings';
-const DEFAULTS: Settings = { buttonSide: 'right', motion: true, layout: {}, theme: 'jungle-cafe', tutorialStep: 0, tutorialDone: false, name: '' };
+const DEFAULTS: Settings = { buttonSide: 'right', motion: true, layout: {}, theme: 'jungle-cafe', tutorialStep: 0, tutorialDone: false, name: '', planDay: 1, mailDay: 6 };
 
 function load(): Settings {
   try {

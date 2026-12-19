@@ -18,6 +18,8 @@ export interface DecoItem {
   zones: Zone[];
   /** in welchem Laden es im Deko-Shop angeboten wird */
   scenes: Scene[];
+  /** nur mit dieser Auszeichnung zu haben (Geschenk) */
+  badge?: string;
 }
 
 const HANG: Zone[] = ['decke', 'wand'];
@@ -139,6 +141,12 @@ export const DECO_ITEMS: DecoItem[] = [
   ...CY.map((i) => ({ ...i, scenes: ['cyber'] as Scene[] })),
   ...CI.map((i) => ({ ...i, scenes: ['city'] as Scene[] })),
   ...FA.map((i) => ({ ...i, scenes: ['farm'] as Scene[] })),
+  // Belohnungen: in jedem Laden, gratis, sobald man die Auszeichnung hat
+  ...[
+    { id: 'pokal', name: 'Pokal „Kündigungs-Held“', kind: 'tisch' as DecoKind, price: 0, zones: TABLE, badge: 'abo-gekuendigt' },
+    { id: 'medaille', name: 'Medaille „Eine Woche am Stück“', kind: 'haengend' as DecoKind, price: 0, zones: HANG, badge: 'serie7' },
+    { id: 'urkunde', name: 'Urkunde „Wochen-Held“', kind: 'wandbild' as DecoKind, price: 0, zones: ['wand' as Zone], badge: 'wochenheld' },
+  ].map((i) => ({ ...i, scenes: ['jungle', 'cyber', 'city', 'farm'] as Scene[] })),
 ];
 
 /** Jeder Laden hat seine eigene Einrichtung: nur Deko, die zu diesem Laden gehoert */

@@ -5,6 +5,8 @@ interface Props {
   stats: Stats;
   onOpenSeries: (id: string) => void;
   onKasse: () => void;
+  /** Sonntag: Wochenrueckblick oben */
+  sunday?: boolean;
 }
 
 /** Strichliste wie auf einem echten Zettel: je 5 ein Bündel */
@@ -34,11 +36,27 @@ function comment(s: Stats): string {
 }
 
 /** Statistik auf einem Notizzettel: wird nur angezeigt, wenn man den Zettel antippt */
-export function StatsSheet({ stats: s, onOpenSeries, onKasse }: Props) {
+export function StatsSheet({ stats: s, onOpenSeries, onKasse, sunday }: Props) {
   const fixMax = Math.max(1, ...s.fix.map((f) => f.monthly));
   const spendMax = Math.max(1, ...s.spend.map((c) => c.sum));
   return (
     <div className="stats-paper" data-testid="stats-paper">
+      <section className={`paper-week${sunday ? ' is-sunday' : ''}`} data-testid="stats-week">
+        <h4>{sunday ? '🗓 Wochenrückblick' : '🗓 Deine Woche bis jetzt'}</h4>
+        <ul className="paper-week-list">
+          <li>✅ <b>{s.doneWeek}</b> {s.doneWeek === 1 ? 'Kunde' : 'Kunden'} bedient</li>
+          <li>🪙 <b>+{s.week.coins}</b> verdient</li>
+          {s.week.paid > 0 && <li>💶 <b>{euro(s.week.paid)}</b> bezahlt</li>}
+          <li>🚪 <b>{s.week.added}</b> neu dazugekommen</li>
+          {s.openBills > 0 && <li>⏳ <b>{s.openBills}</b> {s.openBills === 1 ? 'Rechnung' : 'Rechnungen'} noch offen</li>}
+          {s.saved > 0 && <li>🐷 <b>{euro(s.saved)}</b> / Monat gespart</li>}
+        </ul>
+        {sunday && (
+          <p className="paper-comment">
+            {s.doneWeek >= 5 ? '✏️ Starke Woche! Gönn dir was Schönes.' : s.doneWeek > 0 ? '✏️ Gut gemacht – jeder erledigte Kunde zählt!' : '✏️ Diese Woche war ruhig. Nächste Woche packen wir es gemeinsam an!'}
+          </p>
+        )}
+      </section>
       <section>
         <h4>📌 Feste Kosten im Monat</h4>
         {s.fix.length === 0 ? (

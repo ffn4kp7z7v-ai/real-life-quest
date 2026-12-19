@@ -136,7 +136,7 @@ export async function deleteTask(id: string): Promise<void> {
 }
 
 /** Kunden, deren Wegschick-Zeit abgelaufen ist, zurueck in die Schlange stellen. */
-export async function wakeReturned(now = Date.now()): Promise<number> {
+export async function wakeReturned(now = Date.now()): Promise<{ n: number; mail: number }> {
   const due = await db.tasks
     .where('status')
     .equals('weg')
@@ -152,7 +152,8 @@ export async function wakeReturned(now = Date.now()): Promise<number> {
       }),
     ),
   );
-  return due.length;
+  const mail = due.filter((t) => t.source === 'email' && t.snoozeCount === 0).length;
+  return { n: due.length - mail, mail };
 }
 
 /** Uebungskunde fuers Tutorial (steht gleich vorn am Fenster) */
@@ -186,7 +187,7 @@ export async function clearTutorialTasks(): Promise<void> {
 }
 
 /** Geschenk (z. B. Startgeld): erledigter Eintrag mit Muenzen */
-export async function addBonus(title: string, coins: number): Promise<void> {
+export async function addBonus(title: string, coins: number, source = 'tutorial:bonus'): Promise<void> {
   const now = Date.now();
   await db.tasks.add({
     id: newId(),
@@ -200,7 +201,7 @@ export async function addBonus(title: string, coins: number): Promise<void> {
     coinsEarned: coins,
     snoozeCount: 0,
     customerId: theme.customers[0].id,
-    source: 'tutorial:bonus',
+    source,
   });
 }
 
@@ -209,4 +210,55 @@ export async function resetAll(): Promise<void> {
   await db.transaction('rw', db.tasks, db.photos, db.series, db.deco, async () => {
     await Promise.all([db.tasks.clear(), db.photos.clear(), db.series.clear(), db.deco.clear()]);
   });
+}
+
+/** Helfer-Kunde (Wochen-Kunde, Abo-Check) anstellen – er steht gleich vorn am Fenster */
+export async function addHelperTask(source: string, title: string, picks?: string[]): Promise<boolean> {
+  if (await db.tasks.filter((t) => t.source === source).count()) return false;
+  const now = Date.now();
+  await db.tasks.add({
+    id: newId(),
+    title,
+    kind: 'sonstiges',
+    effort: 'klein',
+    status: 'wartet',
+    createdAt: now,
+    updatedAt: now,
+    pinnedAt: now,
+    snoozeCount: 0,
+    customerId: await pickCustomer(),
+    source,
+    picks,
+  });
+  return true;
+}
+
+/** Kunden ans Fenster holen (ganz nach vorn) */
+export async function pinTasks(ids: string[]): Promise<void> {
+  const now = Date.now();
+  await Promise.all(ids.map((id, i) => db.tasks.update(id, { pinnedAt: now - i, status: 'wartet', snoozedUntil: undefined })));
+}
+
+/** E-Mails in den Briefkasten: sie kommen am Post-Tag als Kunden ans Fenster */
+export async function addMailTasks(drafts: TaskDraft[], until: number): Promise<void> {
+  const now = Date.now();
+  for (const d of drafts) {
+    await db.tasks.add({
+      ...clean(d),
+      id: newId(),
+      status: 'weg',
+      snoozedUntil: until,
+      createdAt: now,
+      updatedAt: now,
+      snoozeCount: 0,
+      customerId: await pickCustomer(),
+      source: 'email',
+    });
+  }
+}
+
+/** Briefkasten jetzt leeren: alle E-Mails sofort ans Fenster */
+export async function emptyMailbox(ids: string[]): Promise<void> {
+  const now = Date.now();
+  await Promise.all(ids.map((id) => db.tasks.update(id, { snoozedUntil: now - 1 })));
 }

@@ -11,16 +11,19 @@ export const TUT = {
   aboKuendigen: 4,
   garantie: 5,
   foto: 6,
-  glas: 7,
-  einrichten: 8,
-  kalender: 9,
-  belege: 10,
-  statistik: 11,
-  zettel: 12,
-  schild: 13,
-  ende: 14,
+  post: 7,
+  glas: 8,
+  einrichten: 9,
+  kalender: 10,
+  belege: 11,
+  belohnung: 12,
+  statistik: 13,
+  helfer: 14,
+  zettel: 15,
+  schild: 16,
+  ende: 17,
 } as const;
-export const TUT_STEPS = 15;
+export const TUT_STEPS = 18;
 
 export interface CoachAction {
   label: string;

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { mood } from '../domain/logic';
+import { mood, reward } from '../domain/logic';
 import { formatDue, formatEuro } from '../domain/format';
 import type { Task } from '../domain/types';
 import { customerOf, fill, pickStable, theme } from '../theme';
@@ -49,6 +49,13 @@ interface Props {
   /** Zettel antippen: Liste aller Wartenden */
   onWaiting: () => void;
   onStats: () => void;
+  /** Briefkasten fuer E-Mails (Post-Tag) */
+  onMail: () => void;
+  mailCount: number;
+  /** Sonntag: Wochenrueckblick wartet (roter Punkt am Zettel) */
+  statsBadge?: boolean;
+  /** Helfer-Kunden (Wochen-Kunde, Abo-Check) sprechen anders */
+  special?: (t: Task) => Special | undefined;
   /** Diesen Kunden ans Fenster holen und seine Sprechblase zeigen */
   focus?: { id: string; key: number };
   /** Tutorial: Sprechblase des vordersten Kunden offen halten */
@@ -62,6 +69,21 @@ interface Props {
   onMoveButtons: (side: 'left' | 'right') => void;
   onRemoveDeco: (id: string) => void;
   onEditDone: () => void;
+}
+
+/** Lockt mit Trinkgeld: wer frueh bedient, bekommt mehr */
+function tipHint(task: Task, now: number): string | undefined {
+  if (task.source.startsWith('tutorial')) return undefined;
+  const r = reward(task, now);
+  const m = mood(task, now);
+  if (m === 'grummelig') return `😤 Zu spät – nur noch ${r.total} ${theme.currency.emoji}. Aber besser als nie!`;
+  if (r.tip > 0) return `${m === 'entspannt' ? '😊' : '🙂'} Jetzt bedienen: +${r.tip} ${theme.currency.emoji} Trinkgeld`;
+  return undefined;
+}
+
+export interface Special {
+  speech: ReactNode;
+  serveLabel: string;
 }
 
 /** Kernaussage des Briefs (erste Zeile der Zusammenfassung), falls vorhanden */
@@ -106,7 +128,7 @@ function zonesOf(key: string, deco: PlacedDeco[]): Zone[] {
 export function CafeScreen(props: Props) {
   const {
     queue, now, effect, onServe, onSnooze, onOpen, cancelable, onCancelAbo, onNew, onCamera, photoCounts, onCalendar, soon, coins, deco,
-    onShop, onWaiting, onStats, focus, autoSelect, buttonSide, places, arrangement, editing, onMove, onMoveButtons, onRemoveDeco, onEditDone,
+    onShop, onWaiting, onStats, onMail, mailCount, statsBadge, special, focus, autoSelect, buttonSide, places, arrangement, editing, onMove, onMoveButtons, onRemoveDeco, onEditDone,
   } = props;
   const [front, ...rest] = queue;
   const phase = phaseAt(new Date(now));
@@ -191,6 +213,7 @@ export function CafeScreen(props: Props) {
             <i style={{ height: '60%' }} />
           </span>
           <span className="sn-label">Zahlen</span>
+          {statsBadge && <span className="desk-cal-badge sn-badge">!</span>}
         </button>
       );
     if (key === 'x:zettel')
@@ -251,6 +274,10 @@ export function CafeScreen(props: Props) {
           : undefined
       }
     >
+      <button className="round-btn mail" onClick={onMail} aria-label={`Briefkasten für E-Mails${mailCount ? ` (${mailCount})` : ''}`} data-testid="mail-btn">
+        📬
+        {mailCount > 0 && <span className="desk-cal-badge mail-badge">{mailCount}</span>}
+      </button>
       <label className="round-btn cam" aria-label="Kunden per Foto anlegen">
         📷
         <input
@@ -388,6 +415,7 @@ export function CafeScreen(props: Props) {
                 onServe={() => onServe(selectedTask)}
                 onSnooze={() => onSnooze(selectedTask)}
                 onCancelAbo={cancelable(selectedTask) ? () => onCancelAbo(cancelable(selectedTask)!) : undefined}
+                special={special?.(selectedTask)}
                 onClose={() => setSelected(null)}
               />
             )}
@@ -471,6 +499,7 @@ function Crowd({ queue, now, hideFront, selected, onSelect }: {
             aria-label={`${c.name}: ${t.title}`}
           >
             <Animal id={t.customerId} className="animal figure-emoji" />
+            {(m === 'ungeduldig' || m === 'grummelig') && <span className="mood-emote" aria-hidden="true">{m === 'grummelig' ? '💢' : '⏰'}</span>}
           </button>
         );
       })}
@@ -478,7 +507,8 @@ function Crowd({ queue, now, hideFront, selected, onSelect }: {
   );
 }
 
-function Bubble({ task, now, photos, arrowX, onOpen, onServe, onSnooze, onCancelAbo, onClose }: {
+function Bubble({ task, now, photos, arrowX, onOpen, onServe, onSnooze, onCancelAbo, onClose, special }: {
+  special?: Special;
   task: Task;
   now: number;
   photos: number;
@@ -501,6 +531,10 @@ function Bubble({ task, now, photos, arrowX, onOpen, onServe, onSnooze, onCancel
         <span className="bubble-name">
           {c.emoji} {c.name}
         </span>
+        {special ? (
+          <div className="bubble-special">{special.speech}</div>
+        ) : (
+          <>
         <p>{speechLine(task, now)}</p>
         {gist && <p className="bubble-gist">{gist}</p>}
         <span className="bubble-meta">
@@ -512,11 +546,14 @@ function Bubble({ task, now, photos, arrowX, onOpen, onServe, onSnooze, onCancel
           {photos > 0 && <span className="tag">📷 {photos}</span>}
         </span>
         <PatienceBar task={task} now={now} />
+        {tipHint(task, now) && <span className="bubble-tip">{tipHint(task, now)}</span>}
+          </>
+        )}
         <span className="bubble-more">Details ›</span>
       </button>
       <div className="bubble-actions">
         <button className="btn btn-serve" onClick={onServe}>
-          ✓ Bedienen
+          {special?.serveLabel ?? '✓ Bedienen'}
         </button>
         <button className="btn btn-snooze" onClick={onSnooze}>
           <span className="btn-icon">{theme.away.icon}</span> Wegschicken

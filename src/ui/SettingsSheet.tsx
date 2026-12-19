@@ -1,6 +1,20 @@
 import { useState } from 'react';
 import type { Settings } from '../data/settings';
 
+const DAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+
+function DayPick({ value, onPick, testid }: { value: number; onPick: (d: number) => void; testid: string }) {
+  return (
+    <div className="chips day-pick" data-testid={testid}>
+      {DAYS.map((d, i) => (
+        <button key={d} className={`chip ${value === i + 1 ? 'on' : ''}`} onClick={() => onPick(i + 1)}>
+          {d}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 interface Props {
   settings: Settings;
   onChange: (patch: Partial<Settings>) => void;
@@ -35,6 +49,16 @@ export function SettingsSheet({ settings, onChange, onTutorial, onResetAll }: Pr
           </button>
         </div>
         <small className="muted">Aus: Wellen, Palmen, Sterne und Kunden stehen still.</small>
+      </div>
+      <div className="field">
+        <span>🌅 Wochen-Kunde kommt am</span>
+        <DayPick value={settings.planDay} onPick={(d) => onChange({ planDay: d })} testid="plan-day" />
+        <small className="muted">Er bringt morgens die 3 wichtigsten Aufgaben der Woche mit.</small>
+      </div>
+      <div className="field">
+        <span>📬 Post-Tag (E-Mails als Kunden)</span>
+        <DayPick value={settings.mailDay} onPick={(d) => onChange({ mailDay: d })} testid="mail-day" />
+        <small className="muted">An diesem Tag kommen alle gesammelten E-Mails als Kunden ans Fenster.</small>
       </div>
       <div className="field">
         <span>Tutorial</span>

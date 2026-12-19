@@ -23,9 +23,11 @@ interface Props {
   onAddPhoto: (file: File) => void;
   /** Stammkunde mit Vertrag: Kuendigung vorbereiten */
   onCancelAbo?: () => void;
+  /** Brief-Vorlage (Widerspruch, Ratenzahlung …) */
+  onLetter?: () => void;
 }
 
-export function CustomerSheet({ task, now, isFront, onServe, onSnooze, onPin, onRecall, onEdit, onDelete, onAddPhoto, onCancelAbo }: Props) {
+export function CustomerSheet({ task, now, isFront, onServe, onSnooze, onPin, onRecall, onEdit, onDelete, onAddPhoto, onCancelAbo, onLetter }: Props) {
   const photos = useLiveQuery(() => db.photos.where('taskId').equals(task.id).sortBy('createdAt'), [task.id]) ?? [];
   const [confirmDelete, setConfirmDelete] = useState(false);
   const c = customerOf(task.customerId);
@@ -121,6 +123,11 @@ export function CustomerSheet({ task, now, isFront, onServe, onSnooze, onPin, on
         {onCancelAbo && (
           <button className="btn btn-cancel-abo" onClick={onCancelAbo}>
             ✂️ Abo kündigen
+          </button>
+        )}
+        {onLetter && task.status !== 'erledigt' && (
+          <button className="btn" onClick={onLetter} data-testid="btn-letter">
+            ✉️ Brief-Vorlage
           </button>
         )}
         <button className="btn" onClick={onEdit}>

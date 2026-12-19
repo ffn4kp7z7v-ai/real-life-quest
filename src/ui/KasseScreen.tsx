@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
+import { isBonus } from '../domain/rewards';
 import { dayKey, streak } from '../domain/logic';
 import { CATS, catOf, euro, sumByCat, type Period, type Receipt, type SpendCat } from '../domain/spend';
 import { formatMoment } from '../domain/format';
@@ -14,15 +15,18 @@ interface Props {
   photoCounts: Map<string, number>;
   onOpenReceipt: (r: Receipt) => void;
   onStats: () => void;
+  /** Wochen-Aufgaben und Auszeichnungen */
+  rewards?: ReactNode;
 }
 
-export function KasseScreen({ done, now, onReopen, receipts, photoCounts, onOpenReceipt, onStats }: Props) {
+export function KasseScreen({ done, now, onReopen, receipts, photoCounts, onOpenReceipt, onStats, rewards }: Props) {
   const coins = done.reduce((s, t) => s + (t.coinsEarned ?? 0), 0);
   const today = dayKey(now);
-  const todayDone = done.filter((t) => t.completedAt && dayKey(t.completedAt) === today);
+  const served = done.filter((t) => !isBonus(t));
+  const todayDone = served.filter((t) => t.completedAt && dayKey(t.completedAt) === today);
   const todayCoins = todayDone.reduce((s, t) => s + (t.coinsEarned ?? 0), 0);
   const days = streak(
-    done.map((t) => t.completedAt ?? 0),
+    served.map((t) => t.completedAt ?? 0),
     now,
   );
   const recent = [...done].sort((a, b) => (b.completedAt ?? 0) - (a.completedAt ?? 0)).slice(0, 30);
@@ -50,6 +54,7 @@ export function KasseScreen({ done, now, onReopen, receipts, photoCounts, onOpen
       <button className="btn btn-small kasse-stats" onClick={onStats} data-testid="kasse-stats">
         📝 Zahlen-Zettel: alles zusammengerechnet
       </button>
+      {rewards}
       <Receipts list={receipts} now={now} photoCounts={photoCounts} onOpen={onOpenReceipt} />
 
       <h3 className="section-title">Zuletzt bedient</h3>

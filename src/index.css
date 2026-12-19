@@ -2276,3 +2276,78 @@ a.btn { display: flex; align-items: center; justify-content: center; text-decora
 .paper-comment { margin: 4px 0 10px; font-size: 18px; color: #1f4f8a; rotate: -0.6deg; }
 .paper-more { font-family: system-ui, sans-serif; }
 .kasse-stats { display: block; width: 100%; margin: 4px 0 10px; }
+
+/* ---------- Belohnungen ---------- */
+.deco-card.is-locked .deco-preview { filter: grayscale(1) brightness(0.6); opacity: 0.6; }
+.deco-card.is-locked .deco-buy { font-size: 11px; line-height: 1.2; white-space: normal; }
+.reward-backdrop { position: fixed; inset: 0; z-index: 200; background: rgba(0, 0, 0, 0.55); display: grid; place-items: center; padding: 20px; animation: fade-in 0.2s ease-out; }
+.reward-pop { position: relative; width: min(340px, 100%); background: #fffaf0; color: #2b2014; border-radius: 22px; padding: 22px 18px 16px; text-align: center; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4); overflow: hidden; animation: reward-in 0.45s cubic-bezier(0.2, 1.6, 0.4, 1); }
+@keyframes reward-in { from { scale: 0.5; opacity: 0; } }
+.reward-rays { position: absolute; left: 50%; top: 58px; width: 420px; height: 420px; margin: -210px 0 0 -210px; background: repeating-conic-gradient(rgba(255, 200, 60, 0.28) 0 10deg, transparent 10deg 22deg); animation: spin 14s linear infinite; pointer-events: none; }
+.no-motion .reward-rays, .no-motion .reward-pop { animation: none; }
+.reward-medal { position: relative; font-size: 64px; line-height: 1; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.25)); animation: medal-bob 1.6s ease-in-out infinite; }
+@keyframes medal-bob { 50% { translate: 0 -6px; rotate: 6deg; } }
+.reward-pop h3 { position: relative; margin: 8px 0 10px; font-size: 22px; }
+.reward-list { position: relative; list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; text-align: left; max-height: 40vh; overflow-y: auto; }
+.reward-list li { display: flex; align-items: center; gap: 8px; background: #fff; border-radius: 12px; padding: 8px 10px; box-shadow: 0 1px 0 rgba(0, 0, 0, 0.1); font-size: 14px; }
+.reward-coins { margin-left: auto; font-weight: 800; color: #a06a00; white-space: nowrap; }
+.reward-total, .reward-unlock { position: relative; margin: 0 0 10px; font-size: 14px; }
+.reward-unlock { color: #2f7d3a; font-weight: 700; }
+.reward-pop .btn { position: relative; }
+
+.quests { padding: 12px; margin: 10px 0; }
+.quests .section-title { margin: 0; }
+.quest-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+.quest-list li { display: grid; grid-template-columns: 28px 1fr auto; gap: 8px; align-items: center; font-size: 14px; font-weight: 600; }
+.quest-emoji { font-size: 20px; text-align: center; }
+.quest-bar { display: block; height: 8px; margin-top: 4px; border-radius: 4px; background: rgba(0, 0, 0, 0.1); overflow: hidden; }
+.quest-bar span { display: block; height: 100%; background: var(--c-calm, #4caf6a); border-radius: 4px; transition: width 0.4s; }
+.quest-count { font-weight: 800; text-align: right; line-height: 1.1; }
+.quest-count small { display: block; font-size: 11px; opacity: 0.7; }
+.quest-list .is-done .quest-text { text-decoration: line-through; opacity: 0.7; }
+.award-grid { list-style: none; margin: 8px 0 14px; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.award { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; padding: 10px 4px; border-radius: 14px; background: rgba(0, 0, 0, 0.06); font-size: 12px; line-height: 1.2; }
+.award strong { font-size: 12px; }
+.award .small { font-size: 10.5px; }
+.award-medal { font-size: 28px; line-height: 1.1; filter: grayscale(1); opacity: 0.5; }
+.award.is-owned { background: linear-gradient(180deg, #fff4c8, #ffe18a); color: #3a2a00; box-shadow: 0 2px 0 rgba(160, 110, 0, 0.35); }
+.badge.is-owned .award-medal { filter: none; opacity: 1; }
+.award.is-owned .muted { color: #7a5a00; }
+
+/* Stimmung ueber dem Kopf, Trinkgeld-Hinweis, Helfer-Kunden */
+.mood-emote { position: absolute; top: 2%; right: 8%; font-size: calc(20px * var(--k, 1)); animation: emote-pop 1.4s ease-in-out infinite; pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,0.4)); }
+@keyframes emote-pop { 0%, 100% { scale: 1; } 50% { scale: 1.25; } }
+.no-motion .mood-emote { animation: none; }
+.bubble-tip { font-size: 12.5px; font-weight: 700; color: #7a5a00; background: #fff4c8; border-radius: 8px; padding: 3px 7px; align-self: flex-start; }
+.bubble-special p { margin: 0 0 4px !important; font-size: 15px; line-height: 1.3; font-weight: 600; }
+.bubble-plan { margin: 2px 0 4px; padding-left: 20px; font-size: 14px; font-weight: 700; line-height: 1.35; }
+.bubble-plan .is-done { text-decoration: line-through; opacity: 0.6; }
+.helper-sheet { display: grid; gap: 12px; }
+.helper-sheet p { margin: 0; line-height: 1.45; }
+.plan-list, .abo-check-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.plan-list li, .abo-check-list li { display: flex; align-items: center; gap: 10px; background: rgba(0,0,0,0.05); border-radius: 12px; padding: 10px; }
+.plan-list .is-done { opacity: 0.6; }
+.plan-list .is-done strong { text-decoration: line-through; }
+.plan-emoji { font-size: 24px; }
+.abo-check-list .list-text { flex: 1; min-width: 0; }
+.abo-check-list .chip { white-space: nowrap; }
+.abo-check-list .is-kept { background: #e3f4e1; }
+.assist { display: flex; align-items: flex-end; gap: 6px; margin-bottom: 10px; }
+.assist-animal { width: 64px; height: auto; flex: 0 0 64px; }
+.assist-bubble { position: relative; flex: 1; display: grid; gap: 6px; background: #fff; color: #2b2014; border-radius: 16px 16px 16px 4px; padding: 10px 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.15); font-size: 14px; }
+.assist-bubble ul { margin: 0; padding-left: 18px; font-weight: 700; }
+.assist-bubble .btn { justify-self: start; }
+.letter-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.letter-opt { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; border: 2px solid transparent; border-radius: 14px; background: rgba(0,0,0,0.05); padding: 10px; font: inherit; color: inherit; cursor: pointer; }
+.letter-opt.on { border-color: var(--c-calm, #4caf6a); background: #e9f6e6; }
+.letter-emoji { font-size: 22px; }
+.sn-badge { position: absolute; top: -8px; right: -8px; z-index: 2; }
+.paper-week-list { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 2px; font-size: 18px; }
+.paper-week.is-sunday h4 { color: #b3261e; }
+.round-btn.mail { position: relative; width: 46px; height: 46px; align-self: center; font-size: 22px; background: #fff6e0; box-shadow: 0 3px 0 rgba(0,0,0,0.25); }
+.mail-badge { position: absolute; top: -6px; right: -6px; }
+.scene-cyber .side-rail .round-btn.mail { background: #1c1830; box-shadow: 0 0 0 2px #ffd14a, 0 4px 0 #0d0a1c; }
+.mail-text { min-height: 110px; resize: vertical; font-size: 14px; }
+.file-btn { text-align: center; cursor: pointer; }
+.link-btn { border: 0; background: none; padding: 0; font: inherit; color: #2f8f46; text-decoration: underline; cursor: pointer; }
+.mail-later { margin-top: 6px; }

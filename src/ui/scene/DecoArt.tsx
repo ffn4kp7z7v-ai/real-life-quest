@@ -36,6 +36,51 @@ function Pot({ c = '#c2643b', rim = '#d9784d' }: { c?: string; rim?: string }) {
 }
 
 const ART: Record<string, { view: string; draw: () => ReactNode }> = {
+  // Belohnungs-Deko (in jedem Laden, nur mit Auszeichnung)
+  pokal: {
+    view: '0 0 60 70',
+    draw: () => (
+      <g>
+        <rect x="18" y="58" width="24" height="9" rx="1.5" fill="#6b4a2a" />
+        <rect x="21" y="60.5" width="18" height="4" rx="1" fill="#e9c46a" />
+        <path d="M26 58 L27 48 L33 48 L34 58 Z" fill="#d4a020" />
+        <path d="M14 14 C 6 14 6 30 18 32" stroke="#d4a020" strokeWidth="3.5" fill="none" />
+        <path d="M46 14 C 54 14 54 30 42 32" stroke="#d4a020" strokeWidth="3.5" fill="none" />
+        <path d="M14 8 H46 C 46 30 40 46 30 48 C 20 46 14 30 14 8 Z" fill="#f2c230" />
+        <path d="M19 12 C 19 28 23 38 27 42" stroke="#fff3b0" strokeWidth="2.5" fill="none" strokeLinecap="round" opacity="0.8" />
+        <path d="M30 18 l 3 6 6.5 1 -4.8 4.5 1.2 6.5 -5.9 -3.1 -5.9 3.1 1.2 -6.5 -4.8 -4.5 6.5 -1 Z" fill="#fff6cc" />
+      </g>
+    ),
+  },
+  medaille: {
+    view: '0 0 60 100',
+    draw: () => (
+      <g>
+        <path d="M18 4 L30 50 L42 4" stroke="none" fill="none" />
+        <path d="M16 2 L26 50 L34 50 L24 2 Z" fill="#d9443a" />
+        <path d="M44 2 L34 50 L26 50 L36 2 Z" fill="#2f6fbf" />
+        <circle cx="30" cy="66" r="19" fill="#d4a020" />
+        <circle cx="30" cy="66" r="15" fill="#f2c230" />
+        <path d="M30 55 l 3.2 6.6 7.2 1 -5.2 5 1.3 7.2 -6.5 -3.4 -6.5 3.4 1.3 -7.2 -5.2 -5 7.2 -1 Z" fill="#fff3b0" />
+      </g>
+    ),
+  },
+  urkunde: {
+    view: '0 0 60 100',
+    draw: () => (
+      <g>
+        <path d="M30 8 L 10 30 M30 8 L 50 30" stroke="#d9c08f" strokeWidth="1.2" />
+        <circle cx="30" cy="8" r="2.4" fill="#6b5a45" />
+        <rect x="5" y="28" width="50" height="64" rx="2" fill="#c9a24a" />
+        <rect x="9" y="32" width="42" height="56" fill="#fffaf0" />
+        <text x="30" y="46" textAnchor="middle" fontSize="7.5" fontWeight="800" fill="#7a4f2a" fontFamily="Georgia, serif">URKUNDE</text>
+        <path d="M15 54 H45 M15 60 H45 M15 66 H38" stroke="#b8a888" strokeWidth="1.4" />
+        <circle cx="40" cy="78" r="7" fill="#d9443a" />
+        <path d="M36 83 L34 90 L38 88 L40 91 L41 84 Z" fill="#b8322a" />
+        <path d="M40 74 l 1.4 2.8 3 .4 -2.2 2.1 .5 3 -2.7 -1.4 -2.7 1.4 .5 -3 -2.2 -2.1 3 -.4 Z" fill="#ffd9a0" />
+      </g>
+    ),
+  },
   hibiskus: {
     view: '0 0 60 100',
     draw: () => (

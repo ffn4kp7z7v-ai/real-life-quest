@@ -2,6 +2,7 @@
 import { DAY } from './logic';
 import type { Task } from './types';
 import { occurrencesOf, type Series } from './series';
+import { isBonus, weekStart } from './rewards';
 import { receiptsOf, sumByCat, type SpendCat } from './spend';
 
 export interface FixCost {
@@ -52,12 +53,14 @@ export interface Stats {
   openSum: number;
   doneWeek: number;
   doneTotal: number;
+  /** Wochenrueckblick (seit Montag) */
+  week: { coins: number; added: number; snoozed: number; paid: number };
 }
 
 export function statsOf(tasks: Task[], series: Series[], now: number): Stats {
   const fix = fixCosts(series, now);
   const spend = sumByCat(receiptsOf(tasks, series), 'monat', now);
-  const real = tasks.filter((t) => !t.source.startsWith('tutorial'));
+  const real = tasks.filter((t) => !t.source.startsWith('tutorial') && !isBonus(t) && !t.source.startsWith('helper:'));
   const open = real.filter((t) => t.status !== 'erledigt' && t.amount !== undefined);
   return {
     fix,
@@ -67,7 +70,17 @@ export function statsOf(tasks: Task[], series: Series[], now: number): Stats {
     spendMonth: spend.reduce((a, c) => a + c.sum, 0),
     openBills: open.length,
     openSum: open.reduce((a, t) => a + (t.amount ?? 0), 0),
-    doneWeek: real.filter((t) => t.status === 'erledigt' && (t.completedAt ?? 0) > now - 7 * DAY).length,
+    doneWeek: real.filter((t) => t.status === 'erledigt' && (t.completedAt ?? 0) >= weekStart(now)).length,
     doneTotal: real.filter((t) => t.status === 'erledigt').length,
+    week: (() => {
+      const from = weekStart(now);
+      const doneW = tasks.filter((t) => t.status === 'erledigt' && (t.completedAt ?? 0) >= from && !t.source.startsWith('tutorial'));
+      return {
+        coins: doneW.reduce((a, t) => a + (t.coinsEarned ?? 0), 0),
+        added: real.filter((t) => t.createdAt >= from).length,
+        snoozed: real.filter((t) => t.status !== 'erledigt' && t.snoozeCount > 0 && t.updatedAt >= from).length,
+        paid: doneW.filter((t) => !isBonus(t) && t.amount !== undefined).reduce((a, t) => a + (t.amount ?? 0), 0),
+      };
+    })(),
   };
 }

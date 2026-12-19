@@ -44,6 +44,8 @@ export interface Task {
   seriesKey?: string;
   /** Nur bei Stammkunden: danach geht der Kunde still wieder */
   expiresAt?: number;
+  /** Nur beim Wochen-Kunden: die 3 vorgeschlagenen Kunden (IDs) */
+  picks?: string[];
 }
 
 /** Das, was beim Anlegen/Bearbeiten eingegeben wird – egal aus welcher Quelle. */

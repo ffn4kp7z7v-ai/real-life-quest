@@ -6,6 +6,10 @@ import {
   completeTask,
   createTask,
   addBonus,
+  addHelperTask,
+  addMailTasks,
+  emptyMailbox,
+  pinTasks,
   addTutorialTask,
   clearPracticeTasks,
   clearTutorialTasks,
@@ -32,6 +36,7 @@ import { useSettings } from './data/settings';
 import { SettingsSheet } from './ui/SettingsSheet';
 import { customerOf, pickStable, setTheme, theme } from './theme';
 import { ThemeSheet } from './ui/ThemeSheet';
+import { Animal } from './ui/scene/Animal';
 import { CafeScreen, type LeaveEffect } from './ui/CafeScreen';
 import { CustomerSheet } from './ui/CustomerSheet';
 import { JungleScreen } from './ui/JungleScreen';
@@ -47,6 +52,15 @@ import { DecoShop } from './ui/DecoShop';
 import { WaitingSheet } from './ui/WaitingSheet';
 import { StatsSheet } from './ui/StatsSheet';
 import { statsOf } from './domain/stats';
+import { activeContracts, aboCheckDue, isHelper, planDue, planPicks } from './domain/helpers';
+import { AboCheckView, PlanView } from './ui/HelperSheet';
+import { LetterSheet } from './ui/LetterSheet';
+import { MailSheet } from './ui/MailSheet';
+import { inMailbox, mailToDraft, nextMailDay, parsePasted } from './domain/mail';
+import { perMonth } from './domain/stats';
+import type { Special } from './ui/CafeScreen';
+import { badgeOf, isBonus, newlyEarned, weekKey, type Ctx, type Earned } from './domain/rewards';
+import { BadgeShelf, QuestList, RewardPop } from './ui/Rewards';
 import { arrange, decoOfScene, freePlace, placesFor, thingsOf, type Fixture } from './domain/deco';
 import { moveDeco, removeDeco } from './data/deco';
 import { WasteSetup } from './ui/WasteSetup';
@@ -76,6 +90,9 @@ type SheetState =
   | { type: 'cancel'; seriesId: string; practice?: boolean }
   | { type: 'receipt'; key: string }
   | { type: 'stats' }
+  | { type: 'helper'; id: string }
+  | { type: 'letter'; id: string }
+  | { type: 'mail' }
   | null;
 
 type PhotoTarget = { kind: 'new' } | { kind: 'newPage' } | { kind: 'task'; taskId: string };
@@ -138,9 +155,10 @@ export default function App() {
   // Zurueckkehrende Kunden wieder in die Schlange stellen, Stammkunden anstellen
   useEffect(() => {
     (async () => {
-      const n = await wakeReturned(now);
+      const { n, mail } = await wakeReturned(now);
       const { arrived, last } = await syncSeries(now);
-      if (arrived > 0 && last) {
+      if (mail > 0) showToast(`📬 Post-Tag! ${mail === 1 ? 'Eine E-Mail steht' : `${mail} E-Mails stehen`} am Fenster.`);
+      else if (arrived > 0 && last) {
         const c = customerOf(last.customerId);
         showToast(arrived > 1 ? `🛎 ${arrived} Stammkunden sind da!` : `${c.emoji} ${c.name} ist da: ${last.title}`);
       }
@@ -148,14 +166,15 @@ export default function App() {
     })();
   }, [now]);
 
-  const { queue, away, done } = useMemo(() => {
+  const { queue, away, done, mailbox } = useMemo(() => {
     const all = tasks ?? [];
     return {
       queue: sortQueue(all.filter((t) => isWaiting(t, now))),
       away: all
-        .filter((t) => t.status === 'weg' && !isWaiting(t, now))
+        .filter((t) => t.status === 'weg' && !isWaiting(t, now) && !inMailbox(t))
         .sort((a, b) => (a.snoozedUntil ?? 0) - (b.snoozedUntil ?? 0)),
       done: all.filter((t) => t.status === 'erledigt'),
+      mailbox: all.filter(inMailbox),
     };
   }, [tasks, now]);
 
@@ -266,7 +285,22 @@ export default function App() {
   const newPhotoTop = (
     <div className="photo-section">
       {newCustomer.photos.length > 0 && autoFill && (
-        <p className="found">🔍 Erkannt: {autoFill.found.join(' · ')}. Bitte kurz prüfen.</p>
+        <div className="assist" data-testid="assist">
+          <Animal id={theme.customers[2 % theme.customers.length].id} className="animal assist-animal" />
+          <div className="assist-bubble">
+            <b>Ich hab den Brief gelesen 🔍</b>
+            <ul>
+              {autoFill.found.map((f) => (
+                <li key={f}>{f}</li>
+              ))}
+            </ul>
+            <span>Passt das? Dann stell ich den Kunden gleich an.</span>
+            <button type="submit" className="btn btn-primary btn-small" data-testid="assist-ok">
+              ✓ Passt – anstellen
+            </button>
+            <small className="muted">Sonst unten kurz ändern.</small>
+          </div>
+        </div>
       )}
       {newCustomer.photos.length > 0 && !autoFill && (
         <p className="found">Auf dem Foto wurde kein Text erkannt – bitte kurz eintippen.</p>
@@ -399,6 +433,105 @@ export default function App() {
     return () => window.clearTimeout(id);
   }, [tutOn, tutAway, showToast]);
 
+  // ---------- Belohnungen: Auszeichnungen und Wochen-Aufgaben ----------
+  const ownedRewards = useMemo(() => new Set((tasks ?? []).filter(isBonus).map((t) => t.source)), [tasks]);
+  const badgeIds = useMemo(
+    () => new Set([...ownedRewards].filter((x) => x.startsWith('bonus:')).map((x) => x.slice(6))),
+    [ownedRewards],
+  );
+  const rewardCtx: Ctx = useMemo(
+    () => ({
+      tasks: (tasks ?? []).filter((t) => !t.source.startsWith('tutorial') && !isBonus(t)),
+      series: seriesList,
+      photoIds: new Set(photoCounts.keys()),
+      now,
+    }),
+    [tasks, seriesList, photoCounts, now],
+  );
+  const [party, setParty] = useState<Earned[]>([]);
+  const awarding = useRef(new Set<string>());
+  const grant = useCallback(async (list: Earned[]) => {
+    const fresh = list.filter((e) => !awarding.current.has(e.source));
+    if (!fresh.length) return;
+    fresh.forEach((e) => awarding.current.add(e.source));
+    for (const e of fresh) await addBonus(e.title, e.coins, e.source);
+    setParty((p) => [...p, ...fresh]);
+    navigator.vibrate?.([30, 60, 30]);
+  }, []);
+  useEffect(() => {
+    if (tutOn || tasks === undefined || photoTaskIds === undefined) return;
+    void grant(newlyEarned(rewardCtx, ownedRewards));
+  }, [rewardCtx, ownedRewards, tutOn, grant]); // eslint-disable-line react-hooks/exhaustive-deps
+  /** Auszeichnung fuer ein Ereignis (z. B. erste Brief-Vorlage) */
+  const awardBadge = (id: string) => {
+    const b = badgeOf(id);
+    if (!b || tutOn || ownedRewards.has(`bonus:${id}`)) return;
+    void grant([{ source: `bonus:${id}`, title: `🏅 ${b.name}`, coins: b.coins, emoji: b.emoji, badge: b }]);
+  };
+
+  // Android: E-Mail aus der Mail-App "teilen" -> landet im Briefkasten
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    if (!q.has('share')) return;
+    const text = [q.get('title') ? `Betreff: ${q.get('title')}` : '', q.get('text') ?? '', q.get('url') ?? ''].filter(Boolean).join('\n');
+    window.history.replaceState(null, '', window.location.pathname);
+    if (text.trim().length < 10) return;
+    void addMailTasks([mailToDraft(parsePasted(text), Date.now())], nextMailDay(Date.now(), settings.mailDay)).then(() =>
+      showToast('📬 E-Mail eingeworfen – sie kommt am Post-Tag!'),
+    );
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // ---------- Helfer-Kunden: Wochen-Kunde und Abo-Check ----------
+  useEffect(() => {
+    if (tutOn || tasks === undefined) return;
+    void (async () => {
+      const wk = planDue(tasks, now, settings.planDay);
+      if (wk && (await addHelperTask(`helper:plan:${wk}`, 'Dein Wochenplan', planPicks(tasks).map((t) => t.id))))
+        showToast('🌅 Der Wochen-Kunde ist da!');
+      const mk = aboCheckDue(tasks, seriesList, now);
+      if (mk && (await addHelperTask(`helper:abo:${mk}`, 'Abo-Check'))) showToast('✂️ Zeit für den Abo-Check!');
+    })();
+  }, [now, tutOn, tasks === undefined, seriesList.length, settings.planDay]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const specialOf = (t: Task): Special | undefined => {
+    if (t.source.startsWith('helper:plan:')) {
+      const picks = (t.picks ?? []).map((id) => tasks?.find((x) => x.id === id)).filter((x): x is Task => !!x);
+      return {
+        serveLabel: '✓ Abgemacht!',
+        speech: picks.length ? (
+          <>
+            <p>Guten Morgen! Das ist dein Plan für diese Woche:</p>
+            <ol className="bubble-plan">
+              {picks.map((x) => (
+                <li key={x.id} className={x.status === 'erledigt' ? 'is-done' : ''}>
+                  {x.status === 'erledigt' ? '✅ ' : ''}
+                  {x.title}
+                </li>
+              ))}
+            </ol>
+            <p className="bubble-gist">Alle geschafft = +20 {theme.currency.emoji} extra!</p>
+          </>
+        ) : (
+          <p>Guten Morgen! Diese Woche ist nichts offen – genieß die Ruhe! 🌴</p>
+        ),
+      };
+    }
+    if (t.source.startsWith('helper:abo:')) {
+      const list = activeContracts(seriesList);
+      const sum = list.reduce((a, x) => a + (x.contract?.amount ?? 0) * perMonth(x, now), 0);
+      return {
+        serveLabel: '✓ Prüfen',
+        speech: (
+          <p>
+            Monats-Check! Du hast {list.length} {list.length === 1 ? 'Abo' : 'Abos'}
+            {sum > 0 ? ` für ${sum.toFixed(2).replace('.', ',')} € im Monat` : ''}. Schauen wir drüber, ob du alle noch brauchst?
+          </p>
+        ),
+      };
+    }
+    return undefined;
+  };
+
   const skipTutorial = async () => {
     updateSettings({ tutorialDone: true, tutorialStep: 0 });
     await clearTutorialTasks();
@@ -430,8 +563,8 @@ export default function App() {
             customerId: cust,
             text: (
               <>
-                Da bin ich wieder! So funktioniert's: Weggeschickte Kunden kommen zur gewählten Zeit zurück. Jetzt bedien mich
-                mit <b>✓ Bedienen</b>.
+                Da bin ich wieder! So funktioniert's: Weggeschickte Kunden kommen zur gewählten Zeit zurück. Aber Achtung: Wer früh
+                bedient wird, gibt <b>mehr Trinkgeld</b> 😊 – wer zu lange wartet, wird grummelig 💢. Jetzt bedien mich mit <b>✓ Bedienen</b>.
               </>
             ),
             actions: [],
@@ -486,7 +619,8 @@ export default function App() {
             <>
               Eingetragen! Ich komme am Abend vor jeder Abbuchung. Tippst du mich an, hab ich einen Knopf dabei: <b>✂️ Abo kündigen</b>. Dann schreibe ich die Kündigung
               für dich – du schickst sie nur noch ab. Den Knopf haben <b>alle wiederkehrenden Kunden</b> (außer Müll und Miete) – fehlt
-              die Adresse, trägst du sie einfach dort ein. Schau's dir an (es wird nichts verschickt):
+              die Adresse, trägst du sie einfach dort ein. Und für <b>Widerspruch, Ratenzahlung oder mehr Zeit</b> hat jeder Kunde unter Details eine
+              <b>✉️ Brief-Vorlage</b>. Schau's dir an (es wird nichts verschickt):
             </>
           ),
           actions: [
@@ -523,8 +657,20 @@ export default function App() {
               sogar mit Kündigen-Knopf.
             </>
           ),
-          actions: [next(TUT.glas, 'Verstanden ›')],
-          highlight: '.round-btn',
+          actions: [next(TUT.post, 'Verstanden ›')],
+          highlight: '.round-btn.cam',
+        };
+      case TUT.post:
+        return {
+          customerId: tutCustomer(5),
+          text: (
+            <>
+              Und Rechnungen per <b>E-Mail</b>? Wirf sie in den <b>📬 Briefkasten</b>: Mail-Text kopieren und einfügen (oder auf Android „Teilen“). Am{' '}
+              <b>Post-Tag</b> bringe ich dir alle auf einmal als Kunden ans Fenster – Betrag und Frist lese ich selbst heraus.
+            </>
+          ),
+          actions: [next(TUT.glas)],
+          highlight: '[data-testid=mail-btn]',
         };
       case TUT.glas:
         return {
@@ -573,6 +719,19 @@ export default function App() {
               Geld im Monat oder Jahr draufging.
             </>
           ),
+          actions: [next(TUT.belohnung)],
+          highlight: '.tabbar .tab:nth-child(3)',
+        };
+      case TUT.belohnung:
+        return {
+          customerId: tutCustomer(6),
+          text: (
+            <>
+              In der Kasse wartet noch mehr: <b>🏅 Auszeichnungen</b>! Alles, was du <b>zum ersten Mal</b> machst – erstes Foto, erste Garantie, erstes Abo
+              gekündigt – gibt <b>Bonus-{theme.currency.name}</b>. Dazu jede Woche <b>📋 3 Wochen-Aufgaben</b>. Manche Auszeichnungen schalten sogar einen{' '}
+              <b>Pokal</b> für deinen Laden frei!
+            </>
+          ),
           actions: [next(TUT.statistik)],
           highlight: '.tabbar .tab:nth-child(3)',
         };
@@ -586,8 +745,21 @@ export default function App() {
               wenn du draufguckst. Versprochen!
             </>
           ),
-          actions: [next(TUT.zettel)],
+          actions: [next(TUT.helfer)],
           highlight: '.stats-note',
+        };
+      case TUT.helfer:
+        return {
+          customerId: tutCustomer(7),
+          text: (
+            <>
+              Ich hab noch zwei Freunde, die dir helfen: Der <b>🌅 Wochen-Kunde</b> kommt einmal pro Woche und bringt die <b>3 wichtigsten Aufgaben</b> mit –
+              schaffst du alle, gibt's extra {coin}. Und einmal im Monat kommt der <b>✂️ Abo-Check</b> und fragt, ob du alle Abos noch brauchst. An welchem Tag
+              sie kommen, stellst du unter <b>⚙️</b> ein.
+            </>
+          ),
+          actions: [next(TUT.zettel)],
+          highlight: '[aria-label="Einstellungen"]',
         };
       case TUT.zettel:
         return {
@@ -694,11 +866,14 @@ export default function App() {
             queue={queue}
             now={now}
             effect={effect}
-            onServe={serve}
+            onServe={(t) => (t.source.startsWith('helper:abo:') ? setSheet({ type: 'helper', id: t.id }) : serve(t))}
+            special={specialOf}
+            onMail={() => setSheet({ type: 'mail' })}
+            mailCount={mailbox.length}
             onSnooze={(t) =>
               t.source.startsWith('tutorial:') ? snooze(t, Date.now() + 60_000) : setSheet({ type: 'snooze', id: t.id })
             }
-            onOpen={(t) => setSheet({ type: 'detail', id: t.id })}
+            onOpen={(t) => setSheet({ type: isHelper(t) ? 'helper' : 'detail', id: t.id })}
             cancelable={cancelable}
             onCancelAbo={(sid) => setSheet({ type: 'cancel', seriesId: sid })}
             onNew={() => {
@@ -713,7 +888,11 @@ export default function App() {
             deco={shopDeco}
             onShop={() => setSheet({ type: 'shop' })}
             onWaiting={() => setSheet({ type: 'waiting' })}
-            onStats={() => setSheet({ type: 'stats' })}
+            onStats={() => {
+              setSheet({ type: 'stats' });
+              updateSettings({ reviewSeen: weekKey(now) });
+            }}
+            statsBadge={new Date(now).getDay() === 0 && settings.reviewSeen !== weekKey(now)}
             focus={focus}
             autoSelect={tutOn && (step === TUT.hallo || step === TUT.weg)}
             buttonSide={settings.buttonSide}
@@ -750,6 +929,12 @@ export default function App() {
             photoCounts={photoCounts}
             onOpenReceipt={(r) => setSheet({ type: 'receipt', key: r.key })}
             onStats={() => setSheet({ type: 'stats' })}
+            rewards={
+              <>
+                <QuestList ctx={rewardCtx} />
+                <BadgeShelf owned={badgeIds} />
+              </>
+            }
             onReopen={async (t) => {
               await reopenTask(t.id);
               showToast('↩ Wieder in der Schlange');
@@ -773,6 +958,7 @@ export default function App() {
       {coach && <Coach step={step} {...coach} onSkip={skipTutorial} />}
 
       {toast && <div className="toast">{toast}</div>}
+      {party.length > 0 && !coach && !sheet && !photoJob && !editing && <RewardPop list={party} onClose={() => setParty([])} />}
 
       {sheet?.type === 'new' && (
         <Sheet title="Neuer Kunde" onClose={() => setSheet(null)}>
@@ -810,6 +996,7 @@ export default function App() {
             }}
             onEdit={() => setSheet({ type: 'edit', id: sheetTask.id })}
             onCancelAbo={cancelable(sheetTask) ? () => setSheet({ type: 'cancel', seriesId: cancelable(sheetTask)! }) : undefined}
+            onLetter={isHelper(sheetTask) ? undefined : () => setSheet({ type: 'letter', id: sheetTask.id })}
             onAddPhoto={(file) => setPhotoJob({ file, target: { kind: 'task', taskId: sheetTask.id } })}
             onDelete={async () => {
               await deleteTask(sheetTask.id);
@@ -823,6 +1010,7 @@ export default function App() {
         <Sheet title="Deko für den Laden" onClose={() => setSheet(null)}>
           <DecoShop
             balance={coins}
+            badges={badgeIds}
             placed={shopDeco}
             freeFor={(zones) => freePlace(zones, arrangement, places)}
             onDone={(msg) => {
@@ -951,10 +1139,58 @@ export default function App() {
           <PaymentSetup now={now} customerId={tutOn && step === TUT.abo ? tutCustomer(2) : undefined} onSave={(p) => void savePayment(p)} />
         </Sheet>
       )}
+      {sheet?.type === 'mail' && (
+        <Sheet title="📬 Briefkasten" onClose={() => setSheet(null)}>
+          <MailSheet
+            mailbox={mailbox}
+            mailDay={settings.mailDay}
+            now={now}
+            onAdd={async (drafts) => {
+              await addMailTasks(drafts, nextMailDay(Date.now(), settings.mailDay));
+              showToast(drafts.length === 1 ? '📬 Eingeworfen!' : `📬 ${drafts.length} E-Mails eingeworfen!`);
+            }}
+            onNow={async () => {
+              await emptyMailbox(mailbox.map((t) => t.id));
+              setSheet(null);
+            }}
+            onDelete={(id) => void deleteTask(id)}
+            onDay={() => setSheet({ type: 'settings' })}
+          />
+        </Sheet>
+      )}
+      {sheet?.type === 'letter' && sheetTask && (
+        <Sheet title="✉️ Brief-Vorlage" onClose={() => setSheet({ type: 'detail', id: sheetTask.id })}>
+          <LetterSheet task={sheetTask} name={settings.name} onName={(name) => updateSettings({ name })} onUsed={() => awardBadge('vorlage')} />
+        </Sheet>
+      )}
+      {sheet?.type === 'helper' && sheetTask && (
+        <Sheet title={sheetTask.source.startsWith('helper:plan:') ? '🌅 Dein Wochenplan' : '✂️ Abo-Check'} onClose={() => setSheet(null)}>
+          {sheetTask.source.startsWith('helper:plan:') ? (
+            <PlanView
+              helper={sheetTask}
+              tasks={tasks ?? []}
+              now={now}
+              onPin={async (ids) => {
+                await serve(sheetTask);
+                await pinTasks(ids);
+              }}
+              onDone={() => serve(sheetTask)}
+            />
+          ) : (
+            <AboCheckView
+              series={seriesList}
+              now={now}
+              onCancel={(sid) => setSheet({ type: 'cancel', seriesId: sid })}
+              onDone={() => serve(sheetTask)}
+            />
+          )}
+        </Sheet>
+      )}
       {sheet?.type === 'stats' && (
         <Sheet title="📝 Zahlen-Zettel" onClose={() => setSheet(null)}>
           <StatsSheet
             stats={statsOf(tasks ?? [], seriesList, now)}
+            sunday={new Date(now).getDay() === 0}
             onOpenSeries={(id) => setSheet({ type: 'series', id })}
             onKasse={() => {
               setSheet(null);
