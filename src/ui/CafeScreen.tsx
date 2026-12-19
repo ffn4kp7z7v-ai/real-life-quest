@@ -469,6 +469,12 @@ function frontAtWindow(customerId: string) {
   return { left: '50%', height: px(AT_WINDOW), bottom: `calc(100% - ${px(Math.round(AT_WINDOW + 44 - (headY - 2) * scale))})`, zIndex: 12 };
 }
 
+/** Stimmungs-Zeichen direkt neben dem Kopf (Kopf-Box in Figur-Koordinaten 100x150) */
+function emoteAt(customerId: string): CSSProperties {
+  const [x, y, w] = headBoxOf(customerId);
+  return { top: `${((y + w * 0.05) / 150) * 100}%`, left: `${Math.min(88, ((x + w * 0.85) / 100) * 100)}%`, right: 'auto' };
+}
+
 function Crowd({ queue, now, hideFront, selected, onSelect }: {
   queue: Task[];
   now: number;
@@ -494,7 +500,11 @@ function Crowd({ queue, now, hideFront, selected, onSelect }: {
             aria-label={`${c.name}: ${t.title}`}
           >
             <Animal id={t.customerId} className="animal figure-emoji" />
-            {(m === 'ungeduldig' || m === 'grummelig') && <span className="mood-emote" aria-hidden="true">{m === 'grummelig' ? '💢' : '⏰'}</span>}
+            {(m === 'ungeduldig' || m === 'grummelig') && (
+              <span className="mood-emote" style={emoteAt(t.customerId)} aria-hidden="true">
+                {m === 'grummelig' ? '💢' : '⏰'}
+              </span>
+            )}
           </button>
         );
       })}
